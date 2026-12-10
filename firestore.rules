@@ -90,9 +90,15 @@ service cloud.firestore {
     }
 
     // ---- chat -----------------------------------------------------------
+    // A chat belongs to the two people named on it. The list screens query by
+    // fromId (shopper) and toId (vendor), so those are the fields this rule
+    // reads; a rule on the users map cannot be proven for a list query.
     match /chats/{chatId} {
-      allow read, update: if signedIn() && me() in resource.data.users;
-      allow create: if signedIn() && me() in request.resource.data.users;
+      allow read, update: if signedIn()
+        && (resource.data.fromId == me() || resource.data.toId == me());
+      allow create: if signedIn()
+        && request.resource.data.fromId == me()
+        && me() in request.resource.data.users;
       allow delete: if false;
 
       match /messages/{messageId} {

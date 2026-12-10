@@ -14,7 +14,7 @@ with the Firebase CLI:
     firebase deploy --only firestore:rules
 
 The rules were checked against the Firestore emulator before being handed
-over: 38 assertions, 0 failures (see `test/rules/`). Once deployed, an
+over: 53 assertions, 0 failures (see `test/rules/`). Once deployed, an
 unauthenticated read of `/products`, `/orders` or `/users` must be refused. The seller app (`seller_app`) talks to the same database and
 is covered by the same rules.
 
