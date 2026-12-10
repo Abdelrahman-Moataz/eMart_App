@@ -26,3 +26,11 @@ Two follow-ups that the rules cannot do for you:
 2. `android/app/google-services.json` is committed to this repository. The key
    in it should be restricted in Google Cloud (APIs & Services > Credentials)
    to this app's package name and signing certificate.
+
+## Download the app
+
+The Android APK is built from `main` by GitHub Actions on every push and attached to the `apk-latest` release:
+
+https://github.com/Abdelrahman-Moataz/eMart_App/releases/download/apk-latest/ordbek-buyer.apk
+
+It is signed with the debug key, so it installs on any phone for testing. The app opens in Arabic with an English toggle in the profile screen, and checkout is cash on delivery only.
