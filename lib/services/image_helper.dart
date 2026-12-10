@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 
 /// Product image helpers.
@@ -45,6 +46,23 @@ Widget productImage(
 }) {
   final String? url = productImageUrl(data, index: index);
   if (url == null) return imagePlaceholder(width: width, height: height);
+  // Product photos can be a normal URL (seeded demo products) or a base64
+  // data URI written straight into the document by the seller app.
+  if (url.startsWith('data:image')) {
+    try {
+      final raw = url.contains(',') ? url.split(',').last : url;
+      return Image.memory(
+        base64Decode(raw),
+        width: width,
+        height: height,
+        fit: fit,
+        errorBuilder: (context, error, stack) =>
+            imagePlaceholder(width: width, height: height),
+      );
+    } catch (_) {
+      return imagePlaceholder(width: width, height: height);
+    }
+  }
   return Image.network(
     url,
     width: width,

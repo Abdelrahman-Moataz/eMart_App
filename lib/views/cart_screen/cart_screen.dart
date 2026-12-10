@@ -1,5 +1,6 @@
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
+import 'package:emart/services/image_helper.dart';
 import 'package:emart/controllers/cart_controller.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/views/cart_screen/shipping_screen.dart';
@@ -58,10 +59,10 @@ class CartScreen extends StatelessWidget {
                           itemCount: data.length,
                           itemBuilder: (BuildContext context, int index) {
                             return ListTile(
-                              leading: Image.network(
-                                '${data[index]['img']}',
+                              leading: productImage(
+                                {'p_imgs': [data[index]['img']]},
                                 width: 80,
-                                fit: BoxFit.cover,
+                                height: 80,
                               ),
                               title:
                                   "${data[index]['title']} ( x${data[index]['qty']} )"
