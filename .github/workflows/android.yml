@@ -31,6 +31,12 @@ jobs:
       - name: Build the release APK
         run: flutter build apk --release
 
+      - name: Check the SDK levels inside the APK
+        run: |
+          AAPT="$(ls -d "$ANDROID_SDK_ROOT"/build-tools/* | sort -V | tail -1)/aapt"
+          "$AAPT" dump badging build/app/outputs/flutter-apk/app-release.apk | grep -E "^package:|sdkVersion:|targetSdkVersion:"
+          "$AAPT" dump badging build/app/outputs/flutter-apk/app-release.apk | grep -q "targetSdkVersion:'34'" || { echo "targetSdkVersion is not 34"; exit 1; }
+
       - name: Publish the APK as a release asset
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
