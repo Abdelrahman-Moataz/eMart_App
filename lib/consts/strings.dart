@@ -73,3 +73,8 @@ const logout = "Log out",
 const paypal = "PayPay",
     visa = "Visa",
     cash = "cash";
+
+//checkout strings
+
+const cashOnDelivery = "Cash on Delivery";
+const paymentStatusUnpaid = "Unpaid";

@@ -3,6 +3,7 @@ import 'package:emart/services/firestore_services.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
 
 import '../category_screen/items_details.dart';
+import 'package:emart/services/image_helper.dart';
 
 class SearchScreen extends StatelessWidget {
   final String? title;
@@ -42,8 +43,8 @@ class SearchScreen extends StatelessWidget {
                       (currentValue, index) => Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Image.network(
-                            filtered[index]['p_imgs'][0],
+                          productImage(
+                            filtered[index],
                             width: 200,
                             height: 200,
                             fit: BoxFit.cover,

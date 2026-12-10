@@ -99,13 +99,13 @@ class ProductController extends GetxController{
   }
 
 
-  checkIfFav(data)async {
-    if(data['p_wishlist'].cotains(currentUser!.uid)){
-      isFav(true);
-    }
-    else{
-      isFav(false);
-    }
+  checkIfFav(data) async {
+    // Firestore field names are case sensitive and older products were saved
+    // with 'p_wishList', so accept either spelling and never assume the field
+    // exists.
+    final dynamic raw = data['p_wishlist'] ?? data['p_wishList'];
+    final List wishList = raw is List ? raw : const [];
+    isFav(wishList.contains(currentUser!.uid));
   }
 
 

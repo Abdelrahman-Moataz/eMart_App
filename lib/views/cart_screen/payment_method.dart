@@ -1,11 +1,15 @@
 import 'package:emart/consts/consts.dart';
-import 'package:emart/consts/list.dart';
 import 'package:emart/controllers/cart_controller.dart';
 import 'package:emart/views/home_screen/home.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
 
 import '../../widgets_common/our_button.dart';
 
+/// Checkout supports cash on delivery only.
+///
+/// There is no payment gateway wired up, so the app never claims an order was
+/// paid. Card and wallet payment is shown as unavailable instead of being a
+/// label that does nothing.
 class PaymentMethods extends StatelessWidget {
   const PaymentMethods({Key? key}) : super(key: key);
 
@@ -13,106 +17,106 @@ class PaymentMethods extends StatelessWidget {
   Widget build(BuildContext context) {
     var controller = Get.find<CartController>();
 
-    return Obx(
-      ()=> Scaffold(
-        backgroundColor: whiteColor,
-        bottomNavigationBar: SizedBox(
-          height: 60,
-          child: controller.placingOrder.value
-              ? Center(
-                  child: loadingIndicator(),
-                )
-              : ourButton(
-                  onPress: () async {
-                   await controller.placeMyOrder(
-                        orderPaymentMethod:
-                            paymentMethodsStrings[controller.paymentIndex.value],
-                        totalAmount: controller.totalP.value);
-
-                   await controller.clearCart();
-                   VxToast.show(context, msg: "Order placed successfully ");
-                   Get.offAll(const Home());
-                  },
-                  color: redColor,
-                  textColor: whiteColor,
-                  title: "Place my order",
-                ),
-        ),
-        appBar: AppBar(
-          title: "Choose Payment Method"
-              .text
-              .fontFamily(semibold)
-              .color(darkFontGrey)
-              .make(),
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: Obx(
-            () => Column(
-              children: List.generate(
-                paymentMethodsImg.length,
-                (index) {
-                  return GestureDetector(
-                    onTap: () {
-                      controller.changePaymentIndex(index);
-                    },
-                    child: Container(
-                      clipBehavior: Clip.antiAlias,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: controller.paymentIndex.value == index
-                              ? redColor
-                              : Colors.transparent,
-                          width: 4,
-                        ),
-                      ),
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: Stack(
-                        alignment: Alignment.topRight,
-                        children: [
-                          Image.asset(
-                            paymentMethodsImg[index],
-                            width: double.infinity,
-                            height: 120,
-                            fit: BoxFit.cover,
-                            colorBlendMode: controller.paymentIndex.value == index
-                                ? BlendMode.darken
-                                : BlendMode.color,
-                            color: controller.paymentIndex.value == index
-                                ? Colors.black.withOpacity(0.4)
-                                : Colors.transparent,
-                          ),
-                          controller.paymentIndex.value == index
-                              ? Transform.scale(
-                                  scale: 1.3,
-                                  child: Checkbox(
-                                    activeColor: Colors.green,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(50)),
-                                    value: true,
-                                    onChanged: (value) {},
-                                  ),
-                                )
-                              : Container(),
-                          Positioned(
-                            bottom: 10,
-                            right: 10,
-                            child: paymentMethodsStrings[index]
-                                .text
-                                .white
-                                .fontFamily(semibold)
-                                .size(16)
-                                .make(),
-                          ),
-                        ],
-                      ),
-                    ),
+    return Scaffold(
+      backgroundColor: whiteColor,
+      appBar: AppBar(
+        title: "Payment".text.fontFamily(semibold).color(darkFontGrey).make(),
+      ),
+      bottomNavigationBar: SizedBox(
+        height: 60,
+        child: controller.placingOrder.value
+            ? Center(child: loadingIndicator())
+            : ourButton(
+                onPress: () async {
+                  await controller.placeMyOrder(
+                    orderPaymentMethod: cashOnDelivery,
+                    totalAmount: controller.totalP.value,
                   );
+                  await controller.clearCart();
+                  VxToast.show(context, msg: "Order placed. Pay on delivery.");
+                  Get.offAll(const Home());
                 },
+                color: redColor,
+                textColor: whiteColor,
+                title: "Place my order",
+              ),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            "How you will pay"
+                .text
+                .fontFamily(semibold)
+                .color(darkFontGrey)
+                .make(),
+            10.heightBox,
+            Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: redColor, width: 2),
+              ),
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Image.asset(imgCod, width: 80, height: 50, fit: BoxFit.cover),
+                  12.widthBox,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        "Cash on delivery"
+                            .text
+                            .fontFamily(semibold)
+                            .color(darkFontGrey)
+                            .make(),
+                        4.heightBox,
+                        "Pay the courier in cash when your order arrives."
+                            .text
+                            .color(darkFontGrey)
+                            .make(),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.check_circle, color: Colors.green),
+                ],
               ),
             ),
-          ),
+            20.heightBox,
+            "Amount due on delivery".text.color(darkFontGrey).make(),
+            4.heightBox,
+            "${controller.totalP.value}"
+                .numCurrency
+                .text
+                .color(redColor)
+                .fontFamily(bold)
+                .size(22)
+                .make(),
+            20.heightBox,
+            Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: textfieldGrey),
+              ),
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  const Icon(Icons.credit_card, color: Colors.grey),
+                  12.widthBox,
+                  Expanded(
+                    child: "Card or wallet payment"
+                        .text
+                        .color(Colors.grey)
+                        .make(),
+                  ),
+                  "Coming soon".text.color(Colors.grey).size(12).make(),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

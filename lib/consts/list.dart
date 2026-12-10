@@ -51,14 +51,6 @@ const categoriesImages = [
 ];
 
 
-const itemDetailsButtonList = [
-  video,
-  review,
-  sellerPolicy,
-  returnPolicy,
-  supportPolicy,
-];
-
 const profileButtonsList = [
   orders,
   wishList,

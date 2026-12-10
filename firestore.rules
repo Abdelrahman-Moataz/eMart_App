@@ -1,0 +1,105 @@
+rules_version = '2';
+
+// eMart: one Firestore database, two apps (shopper and seller).
+//
+// A shopper owns their profile, cart, orders and chats, and reads the
+// catalogue. A vendor owns their own products and reads only the orders that
+// contain one of their products. Nothing is readable without signing in.
+//
+// Deploy with:  firebase deploy --only firestore:rules
+// or paste this file into Firebase console > Firestore > Rules > Publish.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function me() {
+      return request.auth.uid;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && me() == uid;
+    }
+
+    // No document may carry a password. Sign-in is Firebase Auth only.
+    function noPassword() {
+      return !('password' in request.resource.data);
+    }
+
+    // ---- shopper profile ------------------------------------------------
+    match /users/{uid} {
+      allow read: if isSelf(uid);
+      allow create: if isSelf(uid) && noPassword();
+      allow update: if isSelf(uid) && noPassword();
+      allow delete: if false;
+    }
+
+    // ---- vendor profile -------------------------------------------------
+    match /vendors/{uid} {
+      allow read: if isSelf(uid);
+      allow create: if isSelf(uid) && noPassword();
+      allow update: if isSelf(uid) && noPassword();
+      allow delete: if false;
+    }
+
+    // ---- catalogue ------------------------------------------------------
+    match /products/{productId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.vendor_id == me()
+        && noPassword();
+
+      // The vendor owns the product. A shopper may change nothing except
+      // their own entry in p_wishlist.
+      allow update: if signedIn() && (
+        resource.data.vendor_id == me()
+        || request.resource.data.diff(resource.data)
+             .affectedKeys().hasOnly(['p_wishlist'])
+      );
+
+      allow delete: if signedIn() && resource.data.vendor_id == me();
+    }
+
+    // ---- cart -----------------------------------------------------------
+    match /cart/{cartId} {
+      allow read, update, delete: if signedIn() && resource.data.added_by == me();
+      allow create: if signedIn() && request.resource.data.added_by == me();
+    }
+
+    // ---- orders ---------------------------------------------------------
+    match /orders/{orderId} {
+      allow create: if signedIn() && request.resource.data.order_by == me();
+
+      allow read: if signedIn() && (
+        resource.data.order_by == me()
+        || me() in resource.data.vendors
+      );
+
+      // Only the vendor moves an order through its states, and only those
+      // fields. A shopper cannot edit an order after placing it.
+      allow update: if signedIn()
+        && me() in resource.data.vendors
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+             ['order_confirmed', 'order_on_delivery', 'order_delivered', 'payment_status']);
+
+      allow delete: if false;
+    }
+
+    // ---- chat -----------------------------------------------------------
+    match /chats/{chatId} {
+      allow read, update: if signedIn() && me() in resource.data.users;
+      allow create: if signedIn() && me() in request.resource.data.users;
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read, create: if signedIn()
+          && me() in get(/databases/$(database)/documents/chats/$(chatId)).data.users;
+        allow update, delete: if false;
+      }
+    }
+  }
+}

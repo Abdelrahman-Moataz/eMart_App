@@ -40,9 +40,10 @@ class AuthController extends GetxController {
   storeUserData({name, password, email}) async {
     DocumentReference store =
         fireStore.collection(userCollection).doc(currentUser!.uid);
+    // The password is never written to the database. Sign-in goes through
+    // Firebase Auth, which stores only a hash of it.
     store.set({
       'name': name,
-      'password': password,
       'email': email,
       'imageUrl': '',
       'id': currentUser!.uid,

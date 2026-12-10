@@ -63,11 +63,11 @@ class OrdersDetails extends StatelessWidget {
                       d1: intl.DateFormat()
                           .add_yMd()
                           .format((data['order_date'].toDate())),
-                      d2: data['shipping_method'],
+                      d2: data['payment_method'] ?? cashOnDelivery,
                       title1: "Order Date",
                       title2: "Payment method"),
                   orderPlaceDetails(
-                      d1: "Unpaid",
+                      d1: data['payment_status'] ?? paymentStatusUnpaid,
                       d2: 'order placed',
                       title1: "Payment Status",
                       title2: "Delivery Status"),
@@ -86,7 +86,6 @@ class OrdersDetails extends StatelessWidget {
                             "${data['order_by_address']}".text.make(),
                             "${data['order_by_city']}".text.make(),
                             "${data['order_by_state']}".text.make(),
-                            "${data['order_by_phone']}".text.make(),
                             "${data['order_by_phone']}".text.make(),
                             "${data['order_by_postalCode']}".text.make(),
                           ],

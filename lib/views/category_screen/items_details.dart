@@ -4,6 +4,7 @@ import 'package:emart/views/chat_screen/chat_screen.dart';
 import 'package:emart/widgets_common/our_button.dart';
 
 import '../../consts/list.dart';
+import 'package:emart/services/image_helper.dart';
 
 class ItemsDetails extends StatelessWidget {
   final dynamic data;
@@ -63,20 +64,24 @@ class ItemsDetails extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ///swiper section
-                      VxSwiper.builder(
-                        autoPlay: true,
-                        height: 350,
-                        itemCount: data['p_imgs'].length,
-                        aspectRatio: 16 / 9,
-                        viewportFraction: 1.0,
-                        itemBuilder: (context, index) {
-                          return Image.network(
-                            data['p_imgs'][index],
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                          );
-                        },
-                      ),
+                      productImageCount(data) == 0
+                          ? imagePlaceholder(
+                              width: double.infinity, height: 350)
+                          : VxSwiper.builder(
+                              autoPlay: true,
+                              height: 350,
+                              itemCount: productImageCount(data),
+                              aspectRatio: 16 / 9,
+                              viewportFraction: 1.0,
+                              itemBuilder: (context, index) {
+                                return productImage(
+                                  data,
+                                  index: index,
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
+                                );
+                              },
+                            ),
 
                       10.heightBox,
 
@@ -166,15 +171,15 @@ class ItemsDetails extends StatelessWidget {
                                 ),
                                 Row(
                                   children: List.generate(
-                                      data['p_colors'].length,
+                                      productColors(data).length,
                                       (index) => Stack(
                                             alignment: Alignment.center,
                                             children: [
                                               VxBox()
                                                   .size(40, 40)
                                                   .roundedFull
-                                                  .color(Color(data['p_colors']
-                                                          [index])
+                                                  .color(Color(productColors(
+                                                          data)[index])
                                                       .withOpacity(1.0))
                                                   .margin(const EdgeInsets
                                                       .symmetric(horizontal: 4))
@@ -275,25 +280,6 @@ class ItemsDetails extends StatelessWidget {
                       10.heightBox,
                       "${data['p_desc']}".text.color(darkFontGrey).make(),
 
-                      /// Buttons section
-
-                      10.heightBox,
-                      ListView(
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        children: List.generate(
-                          itemDetailsButtonList.length,
-                          (index) => ListTile(
-                            title: itemDetailsButtonList[index]
-                                .text
-                                .fontFamily(semibold)
-                                .color(darkFontGrey)
-                                .make(),
-                            trailing: const Icon(Icons.arrow_forward),
-                          ).box.make(),
-                        ),
-                      ),
-
                       20.heightBox,
 
                       /// product you may like
@@ -357,10 +343,14 @@ class ItemsDetails extends StatelessWidget {
                     onPress: () {
                       if(controller.quantity.value > 0){
                         controller.addToCart(
-                            color: data['p_colors'][controller.colorIndex.value],
+                            color: productColors(data).isEmpty
+                                ? null
+                                : productColors(data)[controller
+                                    .colorIndex.value
+                                    .clamp(0, productColors(data).length - 1)],
                             context: context,
                             vendorId: data['vendor_id'],
-                            img: data['p_imgs'][0],
+                            img: productImageUrl(data) ?? '',
                             qty: controller.quantity.value,
                             sellerName: data['p_name'],
                             title: data['p_name'],
