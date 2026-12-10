@@ -1,4 +1,4 @@
-const appName = "Ordr";
+const appName = "Ordbek";
 const appVersion = "Version 1.0.0";
 const credits = "@Baaba Devs";
 const email = "Email";

@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.emart">
+    package="com.ordbek.buyer">
    <application
-        android:label="Ordr"
+        android:label="Ordbek"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

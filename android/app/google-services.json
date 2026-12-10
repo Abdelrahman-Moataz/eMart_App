@@ -8,9 +8,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:861641568873:android:bab2d38a40b82a7ead68f8",
+        "mobilesdk_app_id": "1:861641568873:android:209b9029738c4dfdad68f8",
         "android_client_info": {
-          "package_name": "com.shopdemo.buyer"
+          "package_name": "com.ordbek.buyer"
         }
       },
       "oauth_client": [],
