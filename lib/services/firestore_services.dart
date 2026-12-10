@@ -6,8 +6,11 @@ class FireStoreServices {
 
 
   ///get users data
+  /// The user document is read by its id. The rules only allow reading
+  /// users/<uid>, so a query filtered on an 'id' field is refused and the
+  /// profile screen used to sit on a spinner forever.
   static getUser (uid){
-    return fireStore.collection(userCollection).where('id', isEqualTo: uid).snapshots();
+    return fireStore.collection(userCollection).doc(uid).snapshots();
   }
 
   ///get products according to category

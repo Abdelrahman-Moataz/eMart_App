@@ -1,7 +1,9 @@
 
 
 import 'package:emart/consts/consts.dart';
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/models/categories_model.dart';
+import 'package:emart/views/auth_screen/login_screen.dart';
 import 'package:flutter/services.dart';
 
 class ProductController extends GetxController{
@@ -50,6 +52,11 @@ class ProductController extends GetxController{
   }
 
   addToCart({title, img, sellerName, color, qty, tPrice, context, vendorId})async{
+    if (auth.currentUser == null) {
+      VxToast.show(context, msg: tr("Sign in to add items to the cart"));
+      Get.to(() => const LoginScreen());
+      return;
+    }
     await fireStore.collection(cartCollection).doc().set({
 
       'title': title,

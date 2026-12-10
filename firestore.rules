@@ -2,9 +2,10 @@ rules_version = '2';
 
 // eMart: one Firestore database, two apps (shopper and seller).
 //
-// A shopper owns their profile, cart, orders and chats, and reads the
-// catalogue. A vendor owns their own products and reads only the orders that
-// contain one of their products. Nothing is readable without signing in.
+// The catalogue is public so a fresh install shows the shop before anyone
+// signs in. Everything else needs an account: a shopper owns their profile,
+// cart, orders and chats; a vendor owns their own products and reads only the
+// orders that contain one of their products.
 //
 // Deploy with:  firebase deploy --only firestore:rules
 // or paste this file into Firebase console > Firestore > Rules > Publish.
@@ -47,7 +48,8 @@ service cloud.firestore {
 
     // ---- catalogue ------------------------------------------------------
     match /products/{productId} {
-      allow read: if signedIn();
+      // Public: the shop has to render before sign-in.
+      allow read: if true;
 
       allow create: if signedIn()
         && request.resource.data.vendor_id == me()

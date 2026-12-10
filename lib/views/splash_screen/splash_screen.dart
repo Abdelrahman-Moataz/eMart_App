@@ -24,14 +24,10 @@ class _SplashScreenState extends State<SplashScreen> {
         // using getX
         //Get.to(() => const LoginScreen());
 
-        /// if user is logged in or not
-        auth.authStateChanges().listen((User? user) {
-          if (user == null && mounted) {
-            Get.to(() => const LoginScreen());
-          } else {
-            Get.to(() => const Home());
-          }
-        });
+        /// The catalogue is readable without an account, so the shop opens
+        /// straight away. Signing in is only needed for cart, wishlist,
+        /// orders and the profile.
+        if (mounted) Get.offAll(() => const Home());
       },
     );
   }

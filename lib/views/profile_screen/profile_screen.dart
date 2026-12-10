@@ -15,6 +15,7 @@ import 'package:emart/views/wishlist_screen/wishlist_screen.dart';
 import 'package:emart/widgets_common/bg_widget.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
 import 'package:emart/widgets_common/our_button.dart';
+import 'package:emart/widgets_common/sign_in_required.dart';
 
 import 'components/details_cart.dart';
 
@@ -23,6 +24,9 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (auth.currentUser == null) {
+      return const SignInRequired(what: 'Your account');
+    }
     var controller = Get.put(ProfileController());
 
     return bgWidget(Scaffold(
@@ -30,7 +34,7 @@ class ProfileScreen extends StatelessWidget {
       padding: const EdgeInsets.only(top: 5.0),
       child: StreamBuilder(
         stream: FireStoreServices.getUser(currentUser!.uid),
-        builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
+        builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot> snapshot) {
           if (!snapshot.hasData) {
             return const Center(
               child: CircularProgressIndicator(
@@ -38,7 +42,7 @@ class ProfileScreen extends StatelessWidget {
               ),
             );
           } else {
-            var data = snapshot.data!.docs[0];
+            var data = snapshot.data!;
 
             return SafeArea(
               child: Column(

@@ -18,13 +18,23 @@ class HomeController extends GetxController{
 
   getUserName()async{
 
-    var n = await fireStore.collection(userCollection).where('id', isEqualTo: currentUser!.uid).get().then((value) {
-      if(value.docs.isNotEmpty){
-        return value.docs.single['name'];
+    // Nobody signed in yet: the shop is browsable without an account.
+    final user = auth.currentUser;
+    if (user == null) {
+      userName = '';
+      return;
+    }
+
+    // Read the document by id: the rules only allow users/<uid>, so a query
+    // filtered on an 'id' field is refused.
+    var n = await fireStore.collection(userCollection).doc(user.uid).get().then((value) {
+      final data = value.data();
+      if (data != null && data['name'] != null) {
+        return data['name'];
       }
     });
 
-    userName = n;
+    userName = n ?? '';
 
   }
 

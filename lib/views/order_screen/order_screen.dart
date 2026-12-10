@@ -3,12 +3,16 @@ import 'package:emart/consts/consts.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/views/order_screen/orders_details.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
+import 'package:emart/widgets_common/sign_in_required.dart';
 
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    if (auth.currentUser == null) {
+      return const SignInRequired(what: 'Your orders');
+    }
     return Scaffold(
       backgroundColor: whiteColor,
       appBar: AppBar(

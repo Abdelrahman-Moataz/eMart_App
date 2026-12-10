@@ -6,12 +6,16 @@ import 'package:emart/services/firestore_services.dart';
 import 'package:emart/views/cart_screen/shipping_screen.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
 import 'package:emart/widgets_common/our_button.dart';
+import 'package:emart/widgets_common/sign_in_required.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    if (auth.currentUser == null) {
+      return const SignInRequired(what: 'Your cart');
+    }
     var controller = Get.put(CartController());
 
     return Scaffold(

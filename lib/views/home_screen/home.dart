@@ -5,6 +5,7 @@ import 'package:emart/views/category_screen/category_screen.dart';
 import 'package:emart/views/home_screen/homeScreen.dart';
 import 'package:emart/views/profile_screen/profile_screen.dart';
 import 'package:emart/widgets_common/exit_dialog.dart';
+import 'package:emart/widgets_common/sign_in_required.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
@@ -24,11 +25,15 @@ class Home extends StatelessWidget {
       BottomNavigationBarItem(icon: Image.asset(icProfile,width: 26),label: account),
     ];
 
+    // Read the live user: the `currentUser` global is captured when the app
+    // starts, before anyone signs in.
+    final signedIn = auth.currentUser != null;
+
     var navBody = [
       const HomeScreen(),
       const CategoryScreen(),
-      const CartScreen(),
-      const ProfileScreen(),
+      signedIn ? const CartScreen() : const SignInRequired(what: 'Your cart'),
+      signedIn ? const ProfileScreen() : const SignInRequired(what: 'Your account'),
     ];
 
 
