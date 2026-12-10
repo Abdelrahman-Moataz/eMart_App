@@ -15,29 +15,53 @@ import 'package:emart/widgets_common/ordbek_widgets.dart';
 /// [HomeScreen] only fetches; [HomeBody] draws. That split lets the layout be
 /// rendered with sample data outside the app (screenshots, previews) and keeps
 /// the Firestore wiring in one small place.
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  // Created once. Building a future or a stream inside build() restarts the
+  // subscription on every frame, so the snapshot never settles and the shop
+  // sits on skeletons forever, which on a phone looks like an empty shop.
+  late Future<List<Map<String, dynamic>>> _featured;
+  late Stream<List<Map<String, dynamic>>> _products;
+
+  @override
+  void initState() {
+    super.initState();
+    _listen();
+  }
+
+  void _listen() {
+    _featured = ShopApi.featured();
+    _products = ShopApi.products();
+  }
+
+  Future<void> _refresh() async {
+    await Future<void>.delayed(const Duration(milliseconds: 650));
+    if (!mounted) return;
+    setState(_listen);
+  }
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(HomeController());
 
     return FutureBuilder<List<Map<String, dynamic>>>(
-      future: ShopApi.featured(),
+      future: _featured,
       builder: (context, featuredSnapshot) {
         return StreamBuilder<List<Map<String, dynamic>>>(
-          stream: ShopApi.products(),
+          stream: _products,
           builder: (context, productsSnapshot) {
-            final bool loading = !productsSnapshot.hasData ||
-                featuredSnapshot.connectionState == ConnectionState.waiting;
             return HomeBody(
               featured: featuredSnapshot.data ?? const [],
               products: productsSnapshot.data ?? const [],
-              loading: loading,
+              loading: !productsSnapshot.hasData,
               greeting: controller.userName,
-              onRefresh: () async {
-                await Future.delayed(const Duration(milliseconds: 650));
-              },
+              onRefresh: _refresh,
             );
           },
         );
@@ -215,19 +239,27 @@ class _HomeBodyState extends State<HomeBody> {
                         color: whiteColor, size: 19),
                   ),
                   10.widthBox,
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text('Ordbek',
-                          style: Ordbek.title.copyWith(fontSize: 17)),
-                      Text(
-                        widget.greeting.isEmpty
-                            ? tr('Everything you need, delivered')
-                            : tr('Welcome back'),
-                        style: Ordbek.caption,
-                      ),
-                    ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Ordbek',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Ordbek.title.copyWith(fontSize: 17),
+                        ),
+                        Text(
+                          widget.greeting.isEmpty
+                              ? tr('Everything you need, delivered')
+                              : tr('Welcome back'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Ordbek.caption,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

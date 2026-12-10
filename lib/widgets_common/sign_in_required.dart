@@ -17,24 +17,25 @@ class SignInRequired extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return bgWidget(Scaffold(
+        backgroundColor: Colors.transparent,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.lock_outline, size: 56, color: redColor),
+              const Icon(Icons.lock_outline, size: 56, color: whiteColor),
               16.heightBox,
-              what.text.fontFamily(semibold).size(18).color(darkFontGrey).make(),
+              what.text.fontFamily(semibold).size(18).color(whiteColor).makeCentered(),
               8.heightBox,
               tr("Sign in to see this page.")
                   .text
-                  .color(darkFontGrey)
+                  .color(whiteColor)
                   .makeCentered(),
               24.heightBox,
               ourButton(
-                color: redColor,
-                textColor: whiteColor,
+                color: whiteColor,
+                textColor: brandColor,
                 title: tr("Sign in"),
                 onPress: () => Get.to(() => const LoginScreen()),
               ).box.width(context.screenWidth - 100).make(),

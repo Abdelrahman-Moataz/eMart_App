@@ -20,6 +20,7 @@ class EditProfileImage extends StatelessWidget {
 
     return bgWidget(
       Scaffold(
+        backgroundColor: Colors.transparent,
         appBar: AppBar(),
         body: Obx(
           () => SingleChildScrollView(

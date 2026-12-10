@@ -17,6 +17,7 @@ class CategoryScreen extends StatelessWidget {
 
     return bgWidget(
       Scaffold(
+        backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: categories.text.fontFamily(bold).white.make(),
         ),

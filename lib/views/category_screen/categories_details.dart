@@ -48,6 +48,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
 
     return bgWidget(
       Scaffold(
+        backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: widget.title!.text.fontFamily(bold).white.make(),
         ),
@@ -95,7 +96,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                     );
                   }else if(snapshot.data!.docs.isEmpty){
                     return Expanded(
-                      child: tr("No products found!").text.color(darkFontGrey).makeCentered(),
+                      child: tr("No products found!").text.color(whiteColor).makeCentered(),
                     );
                   }else{
 

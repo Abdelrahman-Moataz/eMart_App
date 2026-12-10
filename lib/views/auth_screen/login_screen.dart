@@ -18,6 +18,7 @@ class LoginScreen extends StatelessWidget {
 
     return bgWidget(
       Scaffold(
+        backgroundColor: Colors.transparent,
         resizeToAvoidBottomInset: false,
         body: Center(
           child: Column(
