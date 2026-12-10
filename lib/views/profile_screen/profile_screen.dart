@@ -1,5 +1,6 @@
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
+import 'package:emart/services/image_helper.dart';
 import 'package:emart/consts/list.dart';
 import 'package:emart/controllers/auth_controller.dart';
 import 'package:emart/controllers/profile_controller.dart';
@@ -61,12 +62,7 @@ class ProfileScreen extends StatelessWidget {
                                 width: 100,
                                 fit: BoxFit.cover,
                               ).box.roundedFull.clip(Clip.antiAlias).make()
-                            : Image.network(
-                                data['imageUrl'],
-                                width: 100,
-                                height: 100,
-                                fit: BoxFit.cover,
-                              ).box.roundedFull.clip(Clip.antiAlias).make(),
+                            : avatarImage(data['imageUrl'], width: 100, height: 100).box.roundedFull.clip(Clip.antiAlias).make(),
                         10.widthBox,
                         Expanded(
                           child: Column(

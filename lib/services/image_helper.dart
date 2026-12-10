@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 import 'dart:convert';
 import 'package:flutter/material.dart';
 
@@ -79,4 +81,41 @@ List<int> productColors(dynamic data) {
   final dynamic raw = data['p_colors'];
   if (raw is! List) return const [];
   return raw.whereType<int>().toList();
+}
+
+/// Renders a profile photo that may be a normal URL or a base64 data URI
+/// written by the app itself.
+Widget avatarImage(String? url,
+    {double? width, double? height, BoxFit fit = BoxFit.cover, Widget? fallback}) {
+  if (url == null || url.isEmpty) {
+    return fallback ?? imagePlaceholder(width: width, height: height);
+  }
+  if (url.startsWith('data:image')) {
+    try {
+      final raw = url.contains(',') ? url.split(',').last : url;
+      return Image.memory(base64Decode(raw),
+          width: width, height: height, fit: fit);
+    } catch (_) {
+      return fallback ?? imagePlaceholder(width: width, height: height);
+    }
+  }
+  return Image.network(url,
+      width: width, height: height, fit: fit,
+      errorBuilder: (c, e, s) =>
+          fallback ?? imagePlaceholder(width: width, height: height));
+}
+
+/// Encodes a picked profile photo as a base64 data URI small enough for a
+/// Firestore document. Uses the Flutter engine's own decoder, so no extra
+/// package is needed: the image is scaled to 320px wide and stored as PNG.
+Future<String?> encodeProfileImage(Uint8List bytes) async {
+  try {
+    final codec = await ui.instantiateImageCodec(bytes, targetWidth: 320);
+    final frame = await codec.getNextFrame();
+    final data = await frame.image.toByteData(format: ui.ImageByteFormat.png);
+    if (data == null) return null;
+    return 'data:image/png;base64,${base64Encode(data.buffer.asUint8List())}';
+  } catch (_) {
+    return null;
+  }
 }

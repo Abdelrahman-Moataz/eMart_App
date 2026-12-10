@@ -1,3 +1,4 @@
+import 'package:emart/services/image_helper.dart';
 import 'dart:io';
 
 import 'package:emart/consts/consts.dart';
@@ -28,12 +29,13 @@ class ProfileController extends GetxController {
 
   ///upload profile image
   uploadProfileImage() async {
-    var fileName = basename(profileImPath.value);
-    var destination = 'images/${currentUser!.uid}/$fileName';
-    Reference ref = FirebaseStorage.instance.ref().child(destination);
-    await ref.putFile(File(profileImPath.value));
-    profileImageLink = await ref.getDownloadURL();
+    // The photo is stored as a base64 data URI on the user document, because
+    // this project cannot use Cloud Storage on the free plan.
+    final bytes = await File(profileImPath.value).readAsBytes();
+    final encoded = await encodeProfileImage(bytes);
+    if (encoded != null) profileImageLink = encoded;
   }
+
 
   updateProfile({name, password, imgUrl}) async {
     var store = fireStore.collection('users').doc(currentUser!.uid);

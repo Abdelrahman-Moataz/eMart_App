@@ -2,6 +2,7 @@ import 'package:emart/l10n/tr.dart';
 import 'dart:io';
 
 import 'package:emart/consts/consts.dart';
+import 'package:emart/services/image_helper.dart';
 import 'package:emart/controllers/profile_controller.dart';
 import 'package:emart/widgets_common/bg_widget.dart';
 import 'package:emart/widgets_common/our_button.dart';
@@ -38,11 +39,7 @@ class EditProfileImage extends StatelessWidget {
                     ///if data is not empty but controller path in empty
 
                     : data['imageUrl'] != '' && controller.profileImPath.isEmpty
-                        ? Image.network(
-                            data['imageUrl'],
-                            width: 100,
-                            fit: BoxFit.cover,
-                          ).box.roundedFull.clip(Clip.antiAlias).make()
+                        ? avatarImage(data['imageUrl'], width: 100).box.roundedFull.clip(Clip.antiAlias).make()
 
                         /// else if controller path is not empty but data image url is
 
