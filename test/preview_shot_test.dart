@@ -70,6 +70,7 @@ void main() {
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/home_top.png'),
     );
+    debugDisableShadows = true;
   });
 
   testWidgets('home screen tall', (WidgetTester tester) async {
@@ -88,5 +89,6 @@ void main() {
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/home_tall.png'),
     );
+    debugDisableShadows = true;
   });
 }

@@ -18,7 +18,7 @@ class Home extends StatelessWidget {
 
     // Read the live user: the `currentUser` global is captured when the app
     // starts, before anyone signs in.
-    final signedIn = auth.currentUser != null;
+    final signedIn = signedInUser != null;
 
     final navBody = [
       const HomeScreen(),
@@ -47,9 +47,13 @@ class Home extends StatelessWidget {
       },
       child: Scaffold(
         backgroundColor: surfaceColor,
-        body: Obx(() => Expanded(
-              child: navBody.elementAt(controller.currentNavIndex.value),
-            )),
+        // Scaffold's body is a layout slot, not a Flex: an Expanded here
+        // throws "Incorrect use of ParentDataWidget" and the whole screen
+        // paints nothing, which is the white screen users saw after the
+        // splash.
+        body: Obx(
+          () => navBody.elementAt(controller.currentNavIndex.value),
+        ),
         bottomNavigationBar: Obx(() {
           final int current = controller.currentNavIndex.value;
           return Container(

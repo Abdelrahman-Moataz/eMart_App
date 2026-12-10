@@ -1,30 +1,27 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// A first smoke test: the app boots on the splash screen and paints the brand.
 
+import 'package:emart/consts/strings.dart';
+import 'package:emart/main.dart';
+import 'package:emart/services/shop_api.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:emart/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('the app boots on the splash screen', (WidgetTester tester) async {
+    ShopApi.featured = () async => <Map<String, dynamic>>[];
+    ShopApi.products = () => Stream<List<Map<String, dynamic>>>.value(
+          <Map<String, dynamic>>[],
+        );
+
     await tester.pumpWidget(const MyApp());
+    await tester.pump(const Duration(milliseconds: 300));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(tester.takeException(), isNull);
+    expect(find.text(appName), findsOneWidget);
+    expect(find.text(appVersion), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Let the handover timer fire so the test does not end with a live timer.
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
   });
 }

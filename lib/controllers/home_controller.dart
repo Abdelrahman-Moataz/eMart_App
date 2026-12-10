@@ -19,7 +19,7 @@ class HomeController extends GetxController{
   getUserName()async{
 
     // Nobody signed in yet: the shop is browsable without an account.
-    final user = auth.currentUser;
+    final user = signedInUser;
     if (user == null) {
       userName = '';
       return;

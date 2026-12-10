@@ -2,6 +2,7 @@ import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/home_controller.dart';
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/services/firestore_services.dart';
+import 'package:emart/services/shop_api.dart';
 import 'package:emart/theme/ordbek.dart';
 import 'package:emart/views/auth_screen/login_screen.dart';
 import 'package:emart/views/cart_screen/cart_screen.dart';
@@ -17,33 +18,21 @@ import 'package:emart/widgets_common/ordbek_widgets.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({Key? key}) : super(key: key);
 
-  static List<Map<String, dynamic>> _docs(dynamic snapshot) {
-    final List<Map<String, dynamic>> out = [];
-    if (snapshot is QuerySnapshot) {
-      for (final doc in snapshot.docs) {
-        final data = Map<String, dynamic>.from(doc.data() as Map);
-        data['_id'] = doc.id;
-        out.add(data);
-      }
-    }
-    return out;
-  }
-
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(HomeController());
 
-    return FutureBuilder(
-      future: FireStoreServices.getFeaturedProducts(),
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: ShopApi.featured(),
       builder: (context, featuredSnapshot) {
-        return StreamBuilder(
-          stream: FireStoreServices.allProducts(),
+        return StreamBuilder<List<Map<String, dynamic>>>(
+          stream: ShopApi.products(),
           builder: (context, productsSnapshot) {
             final bool loading = !productsSnapshot.hasData ||
                 featuredSnapshot.connectionState == ConnectionState.waiting;
             return HomeBody(
-              featured: _docs(featuredSnapshot.data),
-              products: _docs(productsSnapshot.data),
+              featured: featuredSnapshot.data ?? const [],
+              products: productsSnapshot.data ?? const [],
               loading: loading,
               greeting: controller.userName,
               onRefresh: () async {

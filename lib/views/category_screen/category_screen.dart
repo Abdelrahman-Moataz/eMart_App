@@ -31,7 +31,22 @@ class CategoryScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
 
-                  Image.asset(categoriesImages[index],height: 130,width: 200,fit: BoxFit.cover,),
+                  Image.asset(
+                    categoriesImages[index],
+                    height: 130,
+                    width: 200,
+                    fit: BoxFit.cover,
+                    // Some category tiles ship without artwork; show the brand
+                    // mark rather than a broken-image box.
+                    errorBuilder: (context, error, stack) => Container(
+                      height: 130,
+                      width: 200,
+                      color: brandSoft,
+                      alignment: Alignment.center,
+                      child: const Icon(Icons.storefront_rounded,
+                          color: brandColor, size: 44),
+                    ),
+                  ),
                   10.heightBox,
                   categoriesList[index].text.color(darkFontGrey).align(TextAlign.center).make(),
                 ],
