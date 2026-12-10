@@ -9,6 +9,7 @@ import 'package:emart/widgets_common/loading_indecator.dart';
 import '../../controllers/home_controller.dart';
 import '../category_screen/items_details.dart';
 import 'components/featured_button.dart';
+import 'package:emart/services/image_helper.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -210,8 +211,8 @@ class HomeScreen extends StatelessWidget {
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            Image.network(
-                                              featuredData[index]['p_imgs'][0],
+                                            productImage(
+                                              featuredData[index],
                                               width: 130,
                                               height: 130,
                                               fit: BoxFit.cover,
@@ -302,8 +303,8 @@ class HomeScreen extends StatelessWidget {
                                 return Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Image.network(
-                                      allProductsData[index]['p_imgs'][0],
+                                    productImage(
+                                      allProductsData[index],
                                       width: 200,
                                       height: 200,
                                       fit: BoxFit.cover,

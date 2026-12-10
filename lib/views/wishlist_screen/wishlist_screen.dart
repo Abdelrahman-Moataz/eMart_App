@@ -1,6 +1,7 @@
 import 'package:emart/consts/consts.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
+import 'package:emart/services/image_helper.dart';
 
 class WishListScreen extends StatelessWidget {
   const WishListScreen({Key? key}) : super(key: key);
@@ -32,8 +33,8 @@ class WishListScreen extends StatelessWidget {
                     itemCount: data.length,
                     itemBuilder: (BuildContext context, int index) {
                       return ListTile(
-                        leading: Image.network(
-                          '${data[index]['p_imgs'][0]}',
+                        leading: productImage(
+                          data[index],
                           width: 80,
                           fit: BoxFit.cover,
                         ),

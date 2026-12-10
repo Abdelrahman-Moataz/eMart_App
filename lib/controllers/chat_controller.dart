@@ -31,32 +31,29 @@ class ChatsController extends GetxController{
 
     isLoading(true);
 
-    await chats.where('users', isEqualTo: {
-    friendId: null,
-    currentId:null
+    // One document per pair of users, under an id both sides can compute.
+    // The previous version looked the pair up with a map-equality query, which
+    // could create duplicate chats and cannot be authorised by security rules.
+    final ids = [friendId.toString(), currentId.toString()]..sort();
+    chatDocId = ids.join('_');
+
+    final chatRef = chats.doc(chatDocId);
+    final existing = await chatRef.get();
+    if (!existing.exists) {
+      await chatRef.set({
+        'created_on': null,
+        'last_msg': '',
+        'users': {friendId: null, currentId: null},
+        'toId': friendId,
+        'fromId': currentId,
+        'friend_name': friendName,
+        'sender_name': senderName,
+      });
     }
-    ).limit(1).get().then((QuerySnapshot snapshot) {
-      if(snapshot.docs.isNotEmpty){
-        chatDocId = snapshot.docs.single.id;
-      }else{
-        chats.add({
-          'created_on':null,
-          'last_msg' : '' ,
-          'users': {friendId: null, currentId: null},
-          'toId': '',
-          'fromId': '',
-          'friend_name': friendName,
-          'sender_name': senderName,
-        }).then((value) {
-          chatDocId = value.id;
-        });
-      }
-    });
 
     isLoading(false);
 
   }
-
 
 
   sendMsg(String msg)async {

@@ -1,4 +1,4 @@
-package com.example.emart
+package com.shopdemo.buyer
 
 import io.flutter.embedding.android.FlutterActivity
 

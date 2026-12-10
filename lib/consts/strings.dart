@@ -1,4 +1,4 @@
-const appName = "eMart";
+const appName = "Ordr";
 const appVersion = "Version 1.0.0";
 const credits = "@Baaba Devs";
 const email = "Email";
@@ -73,3 +73,8 @@ const logout = "Log out",
 const paypal = "PayPay",
     visa = "Visa",
     cash = "cash";
+
+//checkout strings
+
+const cashOnDelivery = "Cash on Delivery";
+const paymentStatusUnpaid = "Unpaid";

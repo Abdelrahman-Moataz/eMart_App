@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:emart/consts/consts.dart';
 import '../../widgets_common/loading_indecator.dart';
 import 'items_details.dart';
+import 'package:emart/services/image_helper.dart';
 
 
 
@@ -116,8 +117,8 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                                 return Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Image.network(
-                                      data[index]['p_imgs'][0],
+                                    productImage(
+                                      data[index],
                                       width: 150,
                                       height: 200,
                                       fit: BoxFit.fill,

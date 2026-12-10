@@ -1,5 +1,6 @@
 import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/home_controller.dart';
+import 'dart:math';
 
 class CartController extends GetxController {
   var totalP = 0.obs;
@@ -33,30 +34,50 @@ class CartController extends GetxController {
 
   placeMyOrder({required orderPaymentMethod, required totalAmount}) async {
     placingOrder(true);
-    await getProductDetails();
+    try {
+      await getProductDetails();
 
-    await fireStore.collection(ordersCollection).doc().set({
-      'order_code': "233981237",
-      'order_date': FieldValue.serverTimestamp(),
-      'order_by': currentUser!.uid,
-      'order_by_name': Get.find<HomeController>().userName,
-      'order_by_email': currentUser!.email,
-      'order_by_address': addressController.text,
-      'order_by_state': stateController.text,
-      'order_by_city': cityController.text,
-      'order_by_phone': phoneController.text,
-      'order_by_postalCode': postalCodeController.text,
-      'shipping_method': "Home Delivery",
-      'payment_method': orderPaymentMethod,
-      'order_placed': true,
-      'order_confirmed': false,
-      'order_delivered': false,
-      'order_on_delivery': false,
-      'total_amount': totalAmount,
-      'orders': FieldValue.arrayUnion(products),
-      'vendors': FieldValue.arrayUnion(vendors)
-    });
-    placingOrder(false);
+      await fireStore.collection(ordersCollection).doc().set({
+        'order_code': _generateOrderCode(),
+        'order_date': FieldValue.serverTimestamp(),
+        'order_by': currentUser!.uid,
+        'order_by_name': Get.find<HomeController>().userName,
+        'order_by_email': currentUser!.email,
+        'order_by_address': addressController.text,
+        'order_by_state': stateController.text,
+        'order_by_city': cityController.text,
+        'order_by_phone': phoneController.text,
+        'order_by_postalCode': postalCodeController.text,
+        'shipping_method': "Home Delivery",
+        'payment_method': orderPaymentMethod,
+        // Nothing is charged in the app. The order is paid in cash to the
+        // courier, so it starts as unpaid and only the vendor marks it paid.
+        'payment_status': paymentStatusUnpaid,
+        'order_placed': true,
+        'order_confirmed': false,
+        'order_delivered': false,
+        'order_on_delivery': false,
+        'total_amount': totalAmount,
+        'orders': FieldValue.arrayUnion(products),
+        'vendors': FieldValue.arrayUnion(vendors)
+      });
+    } catch (e) {
+      Get.snackbar("Order not placed", e.toString(),
+          snackPosition: SnackPosition.BOTTOM);
+      rethrow;
+    } finally {
+      placingOrder(false);
+    }
+  }
+
+  /// Readable, near-unique order code, e.g. EM-261210-4821.
+  String _generateOrderCode() {
+    final now = DateTime.now();
+    final date = "${now.year.toString().substring(2)}"
+        "${now.month.toString().padLeft(2, '0')}"
+        "${now.day.toString().padLeft(2, '0')}";
+    final random = Random().nextInt(9000) + 1000;
+    return "EM-$date-$random";
   }
 
   getProductDetails() {
