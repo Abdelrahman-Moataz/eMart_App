@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/cart_controller.dart';
 import 'package:emart/views/home_screen/home.dart';
@@ -20,7 +21,7 @@ class PaymentMethods extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteColor,
       appBar: AppBar(
-        title: "Payment".text.fontFamily(semibold).color(darkFontGrey).make(),
+        title: tr("Payment").text.fontFamily(semibold).color(darkFontGrey).make(),
       ),
       bottomNavigationBar: SizedBox(
         height: 60,
@@ -33,12 +34,12 @@ class PaymentMethods extends StatelessWidget {
                     totalAmount: controller.totalP.value,
                   );
                   await controller.clearCart();
-                  VxToast.show(context, msg: "Order placed. Pay on delivery.");
+                  VxToast.show(context, msg: tr("Order placed. Pay on delivery."));
                   Get.offAll(const Home());
                 },
                 color: redColor,
                 textColor: whiteColor,
-                title: "Place my order",
+                title: tr("Place my order"),
               ),
       ),
       body: Padding(
@@ -85,7 +86,7 @@ class PaymentMethods extends StatelessWidget {
               ),
             ),
             20.heightBox,
-            "Amount due on delivery".text.color(darkFontGrey).make(),
+            tr("Amount due on delivery").text.color(darkFontGrey).make(),
             4.heightBox,
             "${controller.totalP.value}"
                 .numCurrency
@@ -107,12 +108,12 @@ class PaymentMethods extends StatelessWidget {
                   const Icon(Icons.credit_card, color: Colors.grey),
                   12.widthBox,
                   Expanded(
-                    child: "Card or wallet payment"
+                    child: tr("Card or wallet payment")
                         .text
                         .color(Colors.grey)
                         .make(),
                   ),
-                  "Coming soon".text.color(Colors.grey).size(12).make(),
+                  tr("Coming soon").text.color(Colors.grey).size(12).make(),
                 ],
               ),
             ),

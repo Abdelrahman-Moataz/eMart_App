@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
@@ -24,7 +25,7 @@ class SearchScreen extends StatelessWidget {
               child: loadingIndicator(),
             );
           } else if (snapshot.data!.docs.isEmpty) {
-            return "No products found".text.makeCentered();
+            return tr("No products found").text.makeCentered();
           } else {
             
             var data = snapshot.data!.docs;

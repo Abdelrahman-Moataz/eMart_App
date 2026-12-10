@@ -1,80 +1,79 @@
+import 'package:emart/l10n/tr.dart';
+
 const appName = "Ordbek";
 const appVersion = "Version 1.0.0";
 const credits = "@Baaba Devs";
-const email = "Email";
+String get email => tr("Email");
 const emailHint = "admin@admin.com";
-const password = "Password";
-const retypePassword = "Retype Password";
-const name = "Name";
+String get password => tr("Password");
+String get retypePassword => tr("Retype Password");
+String get name => tr("Name");
 const nameHint = "Abd elrahman";
 const passwordHint = "******";
-const forgetPassword = "Forget Password";
-const login = "Log in";
-const signup = "Sign up";
-const createNewAccount = "or, create a new account";
-const loginWith = "Log in with";
-const privacyPolicy = "PrivacyPolicy";
-const loggedIn = "Logged in successfully";
-const loggedOut = "Logged out successfully";
-const termsAndCon = "Terms and Conditions";
-const alreadyHaveAnAccount = "Already have an Account? ";
+String get forgetPassword => tr("Forget Password");
+String get login => tr("Log in");
+String get signup => tr("Sign up");
+String get createNewAccount => tr("or, create a new account");
+String get loginWith => tr("Log in with");
+String get privacyPolicy => tr("PrivacyPolicy");
+String get loggedIn => tr("Logged in successfully");
+String get loggedOut => tr("Logged out successfully");
+String get termsAndCon => tr("Terms and Conditions");
+String get alreadyHaveAnAccount => tr("Already have an Account? ");
 
 //home Strings
-const home = "Home",category = "Category", cart = "Cart", account = "Account";
+String get home => tr("Home");
+String get category => tr("Category");
+String get cart => tr("Cart");
+String get account => tr("Account");
 
 //home screen strings
-const searchAnyThing = "Search anything...",
-    todayDeal = "TodayDeal",
-    flashSale = "Flash sale",
-    topSellers = "Top Sellers",
-    brand = "Brand",
-    topCategories = "Top categories",
-    womenDress = "Women Dress",
-    girlsWatches = "Girls Watches",
-    mobilePhone = "Mobile Phone",
-    boysGlasses = "Boys Glasses",
-    tShirts = "TShirts",
-    girlsDress = "Girls Dress",
-    featuredProduct = "Featured Product",
-    featuresCategories = "Featured Categories";
+String get searchAnyThing => tr("Search anything...");
+String get todayDeal => tr("TodayDeal");
+String get flashSale => tr("Flash sale");
+String get topSellers => tr("Top Sellers");
+String get brand => tr("Brand");
+String get topCategories => tr("Top categories");
+const womenDress = "Women Dress";
+const girlsWatches = "Girls Watches";
+const mobilePhone = "Mobile Phone";
+const boysGlasses = "Boys Glasses";
+const tShirts = "TShirts";
+const girlsDress = "Girls Dress";
+String get featuredProduct => tr("Featured Product");
+String get featuresCategories => tr("Featured Categories");
 
 //categories screen
-
-const categories = "Categories",
-    superMarket = "Super Market",
-    pharmacy = "Pharmacy",
-    restaurants = "Restaurants",
-    stationery = "Stationery",
-    bakerySweets = "bakery & sweets",
-    ride = "Ride",
-    trainTickets = "Train Tickets";
-
+String get categories => tr("Categories");
+const superMarket = "Super Market";
+const pharmacy = "Pharmacy";
+const restaurants = "Restaurants";
+const stationery = "Stationery";
+const bakerySweets = "bakery & sweets";
+const ride = "Ride";
+const trainTickets = "Train Tickets";
 
 //item details strings
-
-const video = "Video",
-    review = "Reviews",
-    sellerPolicy = "Seller Policy",
-    returnPolicy = "Return Policy",
-    productsYouMayLike = "Products You also May Like",
-    supportPolicy = "Support Policy";
+String get video => tr("Video");
+String get review => tr("Reviews");
+String get sellerPolicy => tr("Seller Policy");
+String get returnPolicy => tr("Return Policy");
+String get productsYouMayLike => tr("Products You also May Like");
+String get supportPolicy => tr("Support Policy");
 
 //profile Strings
-
-const logout = "Log out",
-    wishList = "My WishList",
-    orders = "My orders",
-    messages = "Messages",
-    oldPass = "Old Password",
-    newPass = "New Password";
+String get logout => tr("Log out");
+String get wishList => tr("My WishList");
+String get orders => tr("My orders");
+String get messages => tr("Messages");
+String get oldPass => tr("Old Password");
+String get newPass => tr("New Password");
 
 //payment method string
-
-const paypal = "PayPay",
-    visa = "Visa",
-    cash = "cash";
+const paypal = "PayPay";
+const visa = "Visa";
+const cash = "cash";
 
 //checkout strings
-
-const cashOnDelivery = "Cash on Delivery";
-const paymentStatusUnpaid = "Unpaid";
+String get cashOnDelivery => tr("Cash on Delivery");
+String get paymentStatusUnpaid => tr("Unpaid");

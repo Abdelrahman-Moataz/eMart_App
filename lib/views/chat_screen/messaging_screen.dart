@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/views/chat_screen/chat_screen.dart';
@@ -22,7 +23,7 @@ class MessagesScreen extends StatelessWidget {
               child: loadingIndicator(),
             );
           }else if(snapshot.data!.docs.isEmpty){
-            return "No messages yet!".text.color(darkFontGrey).makeCentered();
+            return tr("No messages yet!").text.color(darkFontGrey).makeCentered();
           }else{
             var data = snapshot.data!.docs;
             return Padding(

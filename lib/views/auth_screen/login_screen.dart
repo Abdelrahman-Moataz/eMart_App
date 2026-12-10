@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/auth_controller.dart';
 import 'package:emart/views/auth_screen/signup_screen.dart';
@@ -70,7 +71,7 @@ class LoginScreen extends StatelessWidget {
                                 },
                                 color: redColor,
                                 textColor: whiteColor,
-                                title: "Login")
+                                title: tr("Login"))
                             .box
                             .width(context.screenWidth - 50)
                             .make(),
@@ -84,7 +85,7 @@ class LoginScreen extends StatelessWidget {
                             },
                             color: lightGolden,
                             textColor: redColor,
-                            title: "Signup")
+                            title: tr("Signup"))
                         .box
                         .width(context.screenWidth - 50)
                         .make(),

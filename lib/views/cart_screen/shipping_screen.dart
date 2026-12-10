@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/cart_controller.dart';
 import 'package:emart/views/cart_screen/payment_method.dart';
@@ -15,7 +16,7 @@ class ShippingDetails extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteColor,
       appBar: AppBar(
-        title: "Shipping Info"
+        title: tr("Shipping Info")
             .text
             .fontFamily(semibold)
             .color(darkFontGrey)
@@ -28,12 +29,12 @@ class ShippingDetails extends StatelessWidget {
             if(controller.addressController.text.length > 10){
               Get.to(()=> const PaymentMethods());
             }else{
-              VxToast.show(context, msg: "Please fill the form");
+              VxToast.show(context, msg: tr("Please fill the form"));
             }
           },
           color: redColor,
           textColor: whiteColor,
-          title: "Continue",
+          title: tr("Continue"),
         ),
       ),
 
@@ -41,11 +42,11 @@ class ShippingDetails extends StatelessWidget {
         padding: const EdgeInsets.all(12.0),
         child: Column(
           children: [
-            customTextField(hint: "Address", isPass: false, title: "Address", controller: controller.addressController),
-            customTextField(hint: "City", isPass: false, title: "City", controller: controller.cityController),
-            customTextField(hint: "State", isPass: false, title: "State", controller:  controller.stateController),
-            customTextField(hint: "Postal code", isPass: false, title: "Postal code", controller:  controller.postalCodeController),
-            customTextField(hint: "phone", isPass: false, title: "phone", controller:  controller.phoneController),
+            customTextField(hint: tr("Address"), isPass: false, title: tr("Address"), controller: controller.addressController),
+            customTextField(hint: tr("City"), isPass: false, title: tr("City"), controller: controller.cityController),
+            customTextField(hint: tr("State"), isPass: false, title: tr("State"), controller:  controller.stateController),
+            customTextField(hint: tr("Postal code"), isPass: false, title: tr("Postal code"), controller:  controller.postalCodeController),
+            customTextField(hint: tr("phone"), isPass: false, title: tr("phone"), controller:  controller.phoneController),
 
           ],
         ),

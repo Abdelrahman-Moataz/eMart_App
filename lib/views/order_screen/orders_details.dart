@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/views/order_screen/components/order_place_details.dart';
 import 'package:intl/intl.dart' as intl;
@@ -14,7 +15,7 @@ class OrdersDetails extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteColor,
       appBar: AppBar(
-        title: "Order Details"
+        title: tr("Order Details")
             .text
             .fontFamily(semibold)
             .color(darkFontGrey)
@@ -35,21 +36,28 @@ class OrdersDetails extends StatelessWidget {
               orderStatus(
                 color: Colors.blue,
                 icon: Icons.thumb_up,
-                title: "Confirmed",
+                title: tr("Confirmed"),
                 showDone: data['order_confirmed'],
               ),
               orderStatus(
                 color: Colors.yellow,
                 icon: Icons.car_crash,
-                title: "On delivery",
+                title: tr("On delivery"),
                 showDone: data['order_on_delivery'],
               ),
               orderStatus(
                 color: Colors.purple,
                 icon: Icons.done_all_rounded,
-                title: "Delivered",
+                title: tr("Delivered"),
                 showDone: data['order_delivered'],
               ),
+              if (data['order_returned'] == true)
+                orderStatus(
+                  color: redColor,
+                  icon: Icons.assignment_return,
+                  title: tr("Returned"),
+                  showDone: true,
+                ),
               const Divider(),
               10.heightBox,
               Column(
@@ -80,7 +88,7 @@ class OrdersDetails extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            "Shipping Address".text.fontFamily(semibold).make(),
+                            tr("Shipping Address").text.fontFamily(semibold).make(),
                             "${data['order_by_name']}".text.make(),
                             "${data['order_by_email']}".text.make(),
                             "${data['order_by_address']}".text.make(),
@@ -96,7 +104,7 @@ class OrdersDetails extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.start,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              "Total Amount".text.fontFamily(semibold).make(),
+                              tr("Total Amount").text.fontFamily(semibold).make(),
                               "${data['total_amount']}"
                                   .text
                                   .color(redColor)

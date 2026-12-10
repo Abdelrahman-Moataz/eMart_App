@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/controllers/product_controller.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/widgets_common/bg_widget.dart';
@@ -94,7 +95,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                     );
                   }else if(snapshot.data!.docs.isEmpty){
                     return Expanded(
-                      child: "No products found!".text.color(darkFontGrey).makeCentered(),
+                      child: tr("No products found!").text.color(darkFontGrey).makeCentered(),
                     );
                   }else{
 

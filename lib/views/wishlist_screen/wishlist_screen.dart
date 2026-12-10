@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
@@ -12,7 +13,7 @@ class WishListScreen extends StatelessWidget {
       backgroundColor: whiteColor,
       appBar: AppBar(
         title:
-            "My WishList".text.color(darkFontGrey).fontFamily(semibold).make(),
+            tr("My WishList").text.color(darkFontGrey).fontFamily(semibold).make(),
       ),
       body: StreamBuilder(
         stream: FireStoreServices.getWishlists(),
@@ -22,7 +23,7 @@ class WishListScreen extends StatelessWidget {
               child: loadingIndicator(),
             );
           } else if (snapshot.data!.docs.isEmpty) {
-            return "No favorites yet!".text.color(darkFontGrey).makeCentered();
+            return tr("No favorites yet!").text.color(darkFontGrey).makeCentered();
           } else {
             var data = snapshot.data!.docs;
             return Column(

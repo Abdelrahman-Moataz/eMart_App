@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/views/order_screen/orders_details.dart';
@@ -21,7 +22,7 @@ class OrdersScreen extends StatelessWidget {
               child: loadingIndicator(),
             );
           } else if (snapshot.data!.docs.isEmpty) {
-            return "No orders yet!".text.color(darkFontGrey).makeCentered();
+            return tr("No orders yet!").text.color(darkFontGrey).makeCentered();
           } else {
             var data = snapshot.data!.docs;
 

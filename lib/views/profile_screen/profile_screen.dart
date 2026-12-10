@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/consts/list.dart';
 import 'package:emart/controllers/auth_controller.dart';
@@ -41,6 +42,14 @@ class ProfileScreen extends StatelessWidget {
             return SafeArea(
               child: Column(
                 children: [
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton.icon(
+                      onPressed: toggleLanguage,
+                      icon: const Icon(Icons.language, color: whiteColor, size: 18),
+                      label: tr("Language").text.color(whiteColor).make(),
+                    ),
+                  ),
                   ///user details section
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8.0),
@@ -120,7 +129,7 @@ class ProfileScreen extends StatelessWidget {
                           },
                           color: Colors.transparent,
                           textColor: whiteColor,
-                          title: "Change picture"),
+                          title: tr("Change picture")),
 
                       ///edite profile Name
 
@@ -134,7 +143,7 @@ class ProfileScreen extends StatelessWidget {
                           },
                           color: Colors.transparent,
                           textColor: whiteColor,
-                          title: "Change Name"),
+                          title: tr("Change Name")),
 
                       ///edited profile password
 
@@ -148,7 +157,7 @@ class ProfileScreen extends StatelessWidget {
                           },
                           color: Colors.transparent,
                           textColor: whiteColor,
-                          title: "Change Password"),
+                          title: tr("Change Password")),
 
                       // Padding(
                       //   padding: const EdgeInsets.all(8.0),
@@ -190,7 +199,7 @@ class ProfileScreen extends StatelessWidget {
                                 width: context.screenWidth / 3.4),
                             detailsCard(
                                 count: countData[2].toString(),
-                                title: "your orders",
+                                title: tr("your orders"),
                                 width: context.screenWidth / 3.4),
                           ],
                         );
@@ -203,7 +212,7 @@ class ProfileScreen extends StatelessWidget {
                   //   children: [
                   //     detailsCard(count: data['cart_count'], title: "in your cart", width: context.screenWidth /3.4),
                   //     detailsCard(count: data['wishlist_count'], title: "in your wishlist", width: context.screenWidth /3.4),
-                  //     detailsCard(count: data['order_count'], title: "your orders", width: context.screenWidth /3.4),
+                  //     detailsCard(count: data['order_count'], title: tr("your orders"), width: context.screenWidth /3.4),
                   //   ],
                   // ),
 

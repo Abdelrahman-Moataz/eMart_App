@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/widgets_common/our_button.dart';
 import 'package:flutter/services.dart';
@@ -7,7 +8,7 @@ Widget exitDialog(context) {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        "Confirm".text.fontFamily(bold).size(18).color(darkFontGrey).make(),
+        tr("Confirm").text.fontFamily(bold).size(18).color(darkFontGrey).make(),
         const Divider(),
         10.heightBox,
         "Are you sure you want to exit?"
@@ -25,14 +26,14 @@ Widget exitDialog(context) {
                 },
                 color: redColor,
                 textColor: whiteColor,
-                title: "Yes"),
+                title: tr("Yes")),
             ourButton(
                 onPress: () {
                   Navigator.pop(context);
                 },
                 color: redColor,
                 textColor: whiteColor,
-                title: "No")
+                title: tr("No"))
           ],
         )
       ],

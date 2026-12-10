@@ -51,7 +51,7 @@ const categoriesImages = [
 ];
 
 
-const profileButtonsList = [
+final profileButtonsList = [
   orders,
   wishList,
   messages

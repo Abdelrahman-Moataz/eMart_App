@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/cart_controller.dart';
 import 'package:emart/services/firestore_services.dart';
@@ -22,10 +23,10 @@ class CartScreen extends StatelessWidget {
                 },
                 color: redColor,
                 textColor: whiteColor,
-                title: "Proceed to shipping")),
+                title: tr("Proceed to shipping"))),
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: "Shopping cart"
+          title: tr("Shopping cart")
               .text
               .color(darkFontGrey)
               .fontFamily(semibold)
@@ -41,7 +42,7 @@ class CartScreen extends StatelessWidget {
               );
             } else if (snapshot.data!.docs.isEmpty) {
               return Center(
-                child: "Cart is Empty".text.color(darkFontGrey).make(),
+                child: tr("Cart is Empty").text.color(darkFontGrey).make(),
               );
             } else {
               var data = snapshot.data!.docs;
@@ -113,7 +114,7 @@ class CartScreen extends StatelessWidget {
                     10.heightBox,
 
                     // SizedBox(width: context.screenWidth - 60,
-                    //     child: ourButton(onPress: (){}, color: redColor, textColor: whiteColor, title: "Proceed to shipping")
+                    //     child: ourButton(onPress: (){}, color: redColor, textColor: whiteColor, title: tr("Proceed to shipping"))
                     // )
                   ],
                 ),

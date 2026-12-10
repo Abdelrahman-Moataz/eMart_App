@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/chat_controller.dart';
 import 'package:emart/services/firestore_services.dart';
@@ -36,7 +37,7 @@ class ChatScreen extends StatelessWidget {
                       return Center(child: loadingIndicator(),);
                     }else if(snapshot.data!.docs.isEmpty){
                       return Center(
-                        child: "Send a message...".text.color(darkFontGrey).make(),
+                        child: tr("Send a message...").text.color(darkFontGrey).make(),
                       );
                     }else{
                       return ListView(
@@ -59,12 +60,12 @@ class ChatScreen extends StatelessWidget {
                 Expanded(
                   child: TextFormField(
                     controller: controller.msgController,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                         border: OutlineInputBorder(
                             borderSide: BorderSide(color: textfieldGrey)),
                         focusedBorder: OutlineInputBorder(
                             borderSide: BorderSide(color: textfieldGrey)),
-                        hintText: "Type a message..."),
+                        hintText: tr("Type a message...")),
                   ),
                 ),
                 IconButton(onPressed: () {

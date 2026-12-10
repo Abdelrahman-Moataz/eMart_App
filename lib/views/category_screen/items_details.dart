@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/product_controller.dart';
 import 'package:emart/views/chat_screen/chat_screen.dart';
@@ -124,7 +125,7 @@ class ItemsDetails extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                "Seller".text.white.fontFamily(semibold).make(),
+                                tr("Seller").text.white.fontFamily(semibold).make(),
                                 5.heightBox,
                                 "${data['p_seller']}"
                                     .text
@@ -164,7 +165,7 @@ class ItemsDetails extends StatelessWidget {
                               children: [
                                 SizedBox(
                                   width: 100,
-                                  child: "Color: "
+                                  child: tr("Color: ")
                                       .text
                                       .color(textfieldGrey)
                                       .make(),
@@ -208,7 +209,7 @@ class ItemsDetails extends StatelessWidget {
                               children: [
                                 SizedBox(
                                   width: 100,
-                                  child: "Quantity: "
+                                  child: tr("Quantity: ")
                                       .text
                                       .color(textfieldGrey)
                                       .make(),
@@ -251,7 +252,7 @@ class ItemsDetails extends StatelessWidget {
                               children: [
                                 SizedBox(
                                   width: 100,
-                                  child: "Total: "
+                                  child: tr("Total: ")
                                       .text
                                       .color(textfieldGrey)
                                       .make(),
@@ -355,14 +356,14 @@ class ItemsDetails extends StatelessWidget {
                             sellerName: data['p_name'],
                             title: data['p_name'],
                             tPrice: controller.totalPrice.value);
-                        VxToast.show(context, msg: "Added to cart");
+                        VxToast.show(context, msg: tr("Added to cart"));
                       }else{
-                        VxToast.show(context, msg: "Minimum 1 product is required");
+                        VxToast.show(context, msg: tr("Minimum 1 product is required"));
                       }
                     },
                     color: redColor,
                     textColor: whiteColor,
-                    title: "Add to cart")),
+                    title: tr("Add to cart"))),
           ],
         ),
       ),

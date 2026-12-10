@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/profile_controller.dart';
 import 'package:emart/widgets_common/bg_widget.dart';
@@ -48,17 +49,17 @@ class EditProfileName extends StatelessWidget {
                                 await controller.updateProfileName(
                                   name: controller.nameController.text,
                                 );
-                                VxToast.show(context, msg: "Updated");
+                                VxToast.show(context, msg: tr("Updated"));
                                 //Get.to(const ProfileScreen());
                               } else {
                                 VxToast.show(context,
-                                    msg: "Something went wrong");
+                                    msg: tr("Something went wrong"));
                                 controller.isLoading(false);
                               }
                             },
                             color: redColor,
                             textColor: whiteColor,
-                            title: "save")),
+                            title: tr("save"))),
               ],
             )
                 .box

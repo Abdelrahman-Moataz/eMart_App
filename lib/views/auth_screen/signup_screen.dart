@@ -1,4 +1,8 @@
+import 'package:flutter/gestures.dart';
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
+import 'package:emart/views/legal_screen.dart';
+
 import 'package:emart/controllers/auth_controller.dart';
 import '../../widgets_common/applogo_widget.dart';
 import '../../widgets_common/bg_widget.dart';
@@ -68,15 +72,17 @@ class _SignupScreenState extends State<SignupScreen> {
                             10.widthBox,
                             Expanded(
                               child: RichText(
-                                text: const TextSpan(children: [
+                                text: TextSpan(children: [
                                   TextSpan(
-                                    text: "I agree to the ",
+                                    text: tr("I agree to the "),
                                     style: TextStyle(
                                         fontFamily: regular, color: fontGrey),
                                   ),
                                   TextSpan(
                                     text: termsAndCon,
-                                    style: TextStyle(
+                                                                        recognizer: TapGestureRecognizer()
+                                        ..onTap = () => Get.to(() => const LegalScreen(kind: 'terms')),
+style: TextStyle(
                                         fontFamily: regular, color: redColor),
                                   ),
                                   TextSpan(
@@ -86,7 +92,9 @@ class _SignupScreenState extends State<SignupScreen> {
                                   ),
                                   TextSpan(
                                     text: privacyPolicy,
-                                    style: TextStyle(
+                                                                        recognizer: TapGestureRecognizer()
+                                        ..onTap = () => Get.to(() => const LegalScreen(kind: 'privacy')),
+style: TextStyle(
                                         fontFamily: regular, color: redColor),
                                   ),
                                 ]),
@@ -126,7 +134,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                }
                              }
 
-                           }, color: isCheck == true ? redColor : lightGrey, textColor: whiteColor, title: "Sign up").box
+                           }, color: isCheck == true ? redColor : lightGrey, textColor: whiteColor, title: tr("Sign up")).box
                                .width(context.screenWidth - 50)
                                .make(),
 
@@ -138,7 +146,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         //wrapping into gesture detector of velocity x
 
                         RichText(
-                          text: const TextSpan(children: [
+                          text: TextSpan(children: [
                             TextSpan(
                                 text: alreadyHaveAnAccount,
                                 style: TextStyle(

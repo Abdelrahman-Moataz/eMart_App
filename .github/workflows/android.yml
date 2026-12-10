@@ -1,0 +1,41 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.7.12'
+          channel: stable
+          cache: true
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Build the release APK
+        run: flutter build apk --release
+
+      - name: Publish the APK as a release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view apk-latest >/dev/null 2>&1 || gh release create apk-latest \
+            --title "Ordbek buyer app" \
+            --notes "Built from main by GitHub Actions. Signed with the debug key, so it installs on any phone for testing. Cash on delivery demo shop."
+          gh release upload apk-latest build/app/outputs/flutter-apk/app-release.apk#ordbek-buyer.apk --clobber

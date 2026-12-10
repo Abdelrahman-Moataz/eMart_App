@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'dart:io';
 
 import 'package:emart/consts/consts.dart';
@@ -60,7 +61,7 @@ class EditProfileImage extends StatelessWidget {
                       },
                       color: golden,
                       textColor: whiteColor,
-                      title: "Change"),
+                      title: tr("Change")),
                 ),
 
                 20.heightBox,
@@ -81,11 +82,11 @@ class EditProfileImage extends StatelessWidget {
                                   imgUrl: controller.profileImageLink,
                                 );
 
-                                VxToast.show(context, msg: "Updated");
+                                VxToast.show(context, msg: tr("Updated"));
                                 controller.isLoading(false);
                               } else {
                                 controller.profileImageLink = data['imageUrl'];
-                                VxToast.show(context, msg: "Wrong one");
+                                VxToast.show(context, msg: tr("Wrong one"));
                                 controller.isLoading(false);
                               }
 
@@ -102,15 +103,15 @@ class EditProfileImage extends StatelessWidget {
                               //       name: controller.nameController.text,
                               //       password:
                               //       controller.newPassController.text);
-                              //   VxToast.show(context, msg: "Updated");
+                              //   VxToast.show(context, msg: tr("Updated"));
                               //   Get.to(const ProfileScreen());
                               //  } else {
-                              //   VxToast.show(context, msg: "type password to proccess");
+                              //   VxToast.show(context, msg: tr("type password to proccess"));
                               //   controller.isLoading(false);
                             },
                             color: redColor,
                             textColor: whiteColor,
-                            title: "save")),
+                            title: tr("save"))),
               ],
             )
                 .box

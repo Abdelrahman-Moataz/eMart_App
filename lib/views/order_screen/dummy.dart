@@ -1,3 +1,4 @@
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:intl/intl.dart' as intl;
 
@@ -16,7 +17,7 @@ class Dummy extends StatelessWidget {
     return Scaffold(
         backgroundColor: whiteColor,
         appBar: AppBar(
-          title: "Order Details"
+          title: tr("Order Details")
               .text
               .fontFamily(semibold)
               .color(darkFontGrey)
@@ -31,7 +32,7 @@ class Dummy extends StatelessWidget {
                   child: loadingIndicator(),
                 );
               } else if (snapshot.data!.docs.isEmpty) {
-                return "No orders yet!".text.color(darkFontGrey).makeCentered();
+                return tr("No orders yet!").text.color(darkFontGrey).makeCentered();
               } else {
                 //var data = snapshot.data!.docs;
                 return Padding(
@@ -49,19 +50,19 @@ class Dummy extends StatelessWidget {
                         orderStatus(
                           color: Colors.blue,
                           icon: Icons.thumb_up,
-                          title: "Confirmed",
+                          title: tr("Confirmed"),
                           showDone: data['order_confirmed'],
                         ),
                         orderStatus(
                           color: Colors.yellow,
                           icon: Icons.car_crash,
-                          title: "On delivery",
+                          title: tr("On delivery"),
                           showDone: data['order_on_delivery'],
                         ),
                         orderStatus(
                           color: Colors.purple,
                           icon: Icons.done_all_rounded,
-                          title: "Delivered",
+                          title: tr("Delivered"),
                           showDone: data['order_delivered'],
                         ),
                         const Divider(),
