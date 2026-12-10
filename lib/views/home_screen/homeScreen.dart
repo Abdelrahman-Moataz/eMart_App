@@ -1,353 +1,509 @@
 import 'package:emart/consts/consts.dart';
-import 'package:emart/consts/list.dart';
-import 'package:emart/controllers/product_controller.dart';
+import 'package:emart/controllers/home_controller.dart';
+import 'package:emart/l10n/tr.dart';
 import 'package:emart/services/firestore_services.dart';
+import 'package:emart/theme/ordbek.dart';
+import 'package:emart/views/auth_screen/login_screen.dart';
+import 'package:emart/views/cart_screen/cart_screen.dart';
+import 'package:emart/views/category_screen/items_details.dart';
 import 'package:emart/views/home_screen/search_screen.dart';
-import 'package:emart/widgets_common/home_buttons.dart';
-import 'package:emart/widgets_common/loading_indecator.dart';
+import 'package:emart/widgets_common/ordbek_widgets.dart';
 
-import '../../controllers/home_controller.dart';
-import '../category_screen/items_details.dart';
-import 'components/featured_button.dart';
-import 'package:emart/services/image_helper.dart';
-
+/// The shop's front page.
+///
+/// [HomeScreen] only fetches; [HomeBody] draws. That split lets the layout be
+/// rendered with sample data outside the app (screenshots, previews) and keeps
+/// the Firestore wiring in one small place.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({Key? key}) : super(key: key);
 
+  static List<Map<String, dynamic>> _docs(dynamic snapshot) {
+    final List<Map<String, dynamic>> out = [];
+    if (snapshot is QuerySnapshot) {
+      for (final doc in snapshot.docs) {
+        final data = Map<String, dynamic>.from(doc.data() as Map);
+        data['_id'] = doc.id;
+        out.add(data);
+      }
+    }
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) {
-    Get.put(ProductController());
-    var controller = Get.find<HomeController>();
+    final controller = Get.put(HomeController());
 
-    return Container(
-      padding: const EdgeInsets.all(12),
-      color: lightGrey,
-      width: context.screenWidth,
-      height: context.screenHeight,
-      child: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              alignment: Alignment.center,
-              height: 60,
-              color: lightGrey,
-              child: TextFormField(
-                controller: controller.searchController,
-                decoration: InputDecoration(
-                    border: InputBorder.none,
-                    suffixIcon: const Icon(Icons.search).onTap(() {
-                      if (controller
-                          .searchController.text.isNotEmptyAndNotNull) {
-                        Get.to(() => SearchScreen(
-                              title: controller.searchController.text,
-                            ));
-                      }
-                    }),
-                    filled: true,
-                    fillColor: whiteColor,
-                    hintText: searchAnyThing,
-                    hintStyle: const TextStyle(
-                      color: textfieldGrey,
-                    )),
+    return FutureBuilder(
+      future: FireStoreServices.getFeaturedProducts(),
+      builder: (context, featuredSnapshot) {
+        return StreamBuilder(
+          stream: FireStoreServices.allProducts(),
+          builder: (context, productsSnapshot) {
+            final bool loading = !productsSnapshot.hasData ||
+                featuredSnapshot.connectionState == ConnectionState.waiting;
+            return HomeBody(
+              featured: _docs(featuredSnapshot.data),
+              products: _docs(productsSnapshot.data),
+              loading: loading,
+              greeting: controller.userName,
+              onRefresh: () async {
+                await Future.delayed(const Duration(milliseconds: 650));
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class HomeBody extends StatefulWidget {
+  const HomeBody({
+    Key? key,
+    required this.featured,
+    required this.products,
+    this.loading = false,
+    this.greeting = '',
+    this.onRefresh,
+    this.interactive = true,
+  }) : super(key: key);
+
+  final List<Map<String, dynamic>> featured;
+  final List<Map<String, dynamic>> products;
+  final bool loading;
+  final String greeting;
+  final Future<void> Function()? onRefresh;
+
+  /// False in previews: taps animate but do not open other screens.
+  final bool interactive;
+
+  @override
+  State<HomeBody> createState() => _HomeBodyState();
+}
+
+class _HomeBodyState extends State<HomeBody> {
+  final TextEditingController _search = TextEditingController();
+  int _category = 0;
+  final Set<String> _wishlisted = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _rememberWishlist();
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.products != widget.products) _rememberWishlist();
+  }
+
+  void _rememberWishlist() {
+    final String? uid = signedInUser?.uid;
+    if (uid == null) return;
+    for (final Map<String, dynamic> p in widget.products) {
+      final raw = p['p_wishlist'];
+      if (raw is List && raw.contains(uid)) _wishlisted.add('${p['_id']}');
+    }
+  }
+
+  /// The pill row is built from what the catalogue actually holds: the
+  /// subcategory when a product has one, otherwise its category. A demo shop
+  /// with a single category would otherwise show one lonely chip.
+  static String _group(Map<String, dynamic> p) {
+    final String sub = '${p['p_subcategory'] ?? ''}'.trim();
+    if (sub.isNotEmpty) return sub;
+    return '${p['p_category'] ?? ''}'.trim();
+  }
+
+  List<String> get _categories {
+    final List<String> out = [tr('All')];
+    for (final Map<String, dynamic> p in widget.products) {
+      final String c = _group(p);
+      if (c.isNotEmpty && !out.contains(c)) out.add(c);
+    }
+    return out;
+  }
+
+  List<Map<String, dynamic>> get _visible {
+    final List<String> cats = _categories;
+    if (_category <= 0 || _category >= cats.length) return widget.products;
+    final String cat = cats[_category];
+    return widget.products.where((p) => _group(p) == cat).toList();
+  }
+
+  Future<void> _toggleWish(Map<String, dynamic> product) async {
+    final String id = '${product['_id'] ?? ''}';
+    if (id.isEmpty) return;
+    final user = signedInUser;
+    if (user == null) {
+      if (widget.interactive) {
+        _snack(tr('Sign in to save favourites'));
+        Get.to(() => const LoginScreen());
+      }
+      return;
+    }
+    final bool wasSaved = _wishlisted.contains(id);
+    setState(() {
+      if (wasSaved) {
+        _wishlisted.remove(id);
+      } else {
+        _wishlisted.add(id);
+      }
+    });
+    try {
+      await fireStore.collection(productsCollection).doc(id).update({
+        'p_wishlist': wasSaved
+            ? FieldValue.arrayRemove([user.uid])
+            : FieldValue.arrayUnion([user.uid]),
+      });
+      if (!wasSaved) _snack(tr('Saved to favourites'));
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          if (wasSaved) {
+            _wishlisted.add(id);
+          } else {
+            _wishlisted.remove(id);
+          }
+        });
+      }
+    }
+  }
+
+  void _snack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _open(Map<String, dynamic> product) {
+    if (!widget.interactive) return;
+    Get.to(() => ItemsDetails(
+          title: '${product['p_name'] ?? ''}',
+          data: product,
+        ));
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final List<Map<String, dynamic>> visible = _visible;
+    final List<Map<String, dynamic>> promos =
+        widget.featured.isNotEmpty ? widget.featured : widget.products;
+
+    return Scaffold(
+      backgroundColor: surfaceColor,
+      body: RefreshIndicator(
+        color: brandColor,
+        onRefresh: widget.onRefresh ?? () async {},
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverAppBar(
+              pinned: true,
+              floating: true,
+              backgroundColor: surfaceColor,
+              surfaceTintColor: surfaceColor,
+              elevation: 0,
+              titleSpacing: 16,
+              title: Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: const BoxDecoration(
+                      gradient: Ordbek.brandGradient,
+                      borderRadius: BorderRadius.all(Radius.circular(11)),
+                    ),
+                    child: const Icon(Icons.shopping_bag_rounded,
+                        color: whiteColor, size: 19),
+                  ),
+                  10.widthBox,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text('Ordbek',
+                          style: Ordbek.title.copyWith(fontSize: 17)),
+                      Text(
+                        widget.greeting.isEmpty
+                            ? tr('Everything you need, delivered')
+                            : tr('Welcome back'),
+                        style: Ordbek.caption,
+                      ),
+                    ],
+                  ),
+                ],
               ),
+              actions: [
+                _CartAction(interactive: widget.interactive),
+                8.widthBox,
+              ],
             ),
-            10.heightBox,
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: Column(
-                  children: [
-                    ///swiper brands
-
-                    // VxSwiper.builder(
-                    //     aspectRatio: 16 / 9,
-                    //     autoPlay: true,
-                    //     height: 150,
-                    //     enlargeCenterPage: true,
-                    //     itemCount: sliderList.length,
-                    //     itemBuilder: (context, index) {
-                    //       return Image.asset(
-                    //         sliderList[index],
-                    //         fit: BoxFit.fitWidth,
-                    //       )
-                    //           .box
-                    //           .rounded
-                    //           .clip(Clip.antiAlias)
-                    //           .margin(const EdgeInsets.symmetric(horizontal: 8))
-                    //           .make();
-                    //     }),
-                    10.heightBox,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: List.generate(
-                        2,
-                        (index) => homeButtons(
-                          height: context.screenHeight * 0.15,
-                          width: context.screenWidth / 2.5,
-                          icon: index == 0 ? icTodaysDeal : icFlashDeal,
-                          title: index == 0 ? todayDeal : flashSale,
-                        ),
-                      ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 16, 4),
+                child: TextField(
+                  controller: _search,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (value) {
+                    if (!widget.interactive || value.trim().isEmpty) return;
+                    Get.to(() => SearchScreen(title: value.trim()));
+                  },
+                  decoration: InputDecoration(
+                    hintText: tr('Search for a product'),
+                    prefixIcon: const Icon(Icons.search_rounded,
+                        color: fontGrey, size: 20),
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.tune_rounded,
+                          color: brandColor, size: 20),
+                      onPressed: () {
+                        if (!widget.interactive) return;
+                        Get.to(() => const CategoryBrowserShortcut());
+                      },
                     ),
-
-                    /// sec swiper
-
-                    10.heightBox,
-
-                    // VxSwiper.builder(
-                    //     aspectRatio: 16 / 9,
-                    //     autoPlay: true,
-                    //     height: 150,
-                    //     enlargeCenterPage: true,
-                    //     itemCount: secondSlidersList.length,
-                    //     itemBuilder: (context, index) {
-                    //       return Image.asset(
-                    //         secondSlidersList[index],
-                    //         fit: BoxFit.fitWidth,
-                    //       )
-                    //           .box
-                    //           .rounded
-                    //           .clip(Clip.antiAlias)
-                    //           .margin(const EdgeInsets.symmetric(horizontal: 8))
-                    //           .make();
-                    //     }),
-
-                    10.heightBox,
-
-                    /// second buttons
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: List.generate(
-                        3,
-                        (index) => homeButtons(
-                          height: context.screenHeight * 0.15,
-                          width: context.screenWidth / 3.5,
-                          icon: index == 0
-                              ? icTopCategories
-                              : index == 1
-                                  ? icBrands
-                                  : icTopSeller,
-                          title: index == 0
-                              ? topCategories
-                              : index == 1
-                                  ? brand
-                                  : topSellers,
-                        ),
-                      ),
-                    ),
-
-                    ///featured categories
-                    20.heightBox,
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: featuresCategories.text
-                          .color(darkFontGrey)
-                          .size(18)
-                          .fontFamily(semibold)
-                          .make(),
-                    ),
-
-                    20.heightBox,
-
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: List.generate(
-                            3,
-                            (index) => Column(
-                                  children: [
-                                    featuredButton(
-                                        icon: featuredImages1[index],
-                                        title: featuredTitles1[index]),
-                                    10.heightBox,
-                                    featuredButton(
-                                        icon: featuredImages2[index],
-                                        title: featuredTitles2[index]),
-                                  ],
-                                )).toList(),
-                      ),
-                    ),
-
-                    ///featured product
-                    20.heightBox,
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: redColor,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          featuredProduct.text.white
-                              .fontFamily(bold)
-                              .size(18)
-                              .make(),
-                          10.heightBox,
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: FutureBuilder(
-                                future: FireStoreServices.getFeaturedProducts(),
-                                builder: (context,
-                                    AsyncSnapshot<QuerySnapshot> snapshot) {
-                                  if (!snapshot.hasData) {
-                                    return Center(
-                                      child: loadingIndicator(),
-                                    );
-                                  } else if (snapshot.data!.docs.isEmpty) {
-                                    return "No featured products"
-                                        .text
-                                        .white
-                                        .makeCentered();
-                                  } else {
-                                    var featuredData = snapshot.data!.docs;
-
-                                    return Row(
-                                      children: List.generate(
-                                        featuredData.length,
-                                        (index) => Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            productImage(
-                                              featuredData[index],
-                                              width: 130,
-                                              height: 130,
-                                              fit: BoxFit.cover,
-                                            ),
-                                            10.heightBox,
-                                            "${featuredData[index]['p_name']}"
-                                                .text
-                                                .fontFamily(semibold)
-                                                .color(darkFontGrey)
-                                                .make(),
-                                            10.heightBox,
-                                            "${featuredData[index]['p_price']}"
-                                                .numCurrency
-                                                .text
-                                                .color(redColor)
-                                                .fontFamily(bold)
-                                                .size(16)
-                                                .make(),
-                                          ],
-                                        )
-                                            .box
-                                            .white
-                                            .margin(const EdgeInsets.symmetric(
-                                                horizontal: 4))
-                                            .roundedSM
-                                            .padding(const EdgeInsets.all(8))
-                                            .make()
-                                            .onTap(() {
-                                          Get.to(() => ItemsDetails(
-                                                title:
-                                                    "${featuredData[index]['p_name']}",
-                                                data: featuredData[index],
-                                              ));
-                                        }),
-                                      ),
-                                    );
-                                  }
-                                }),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    /// Third swiper
-                    20.heightBox,
-
-                    // VxSwiper.builder(
-                    //     aspectRatio: 16 / 9,
-                    //     autoPlay: true,
-                    //     height: 150,
-                    //     enlargeCenterPage: true,
-                    //     itemCount: sliderList.length,
-                    //     itemBuilder: (context, index) {
-                    //       return Image.asset(
-                    //         sliderList[index],
-                    //         fit: BoxFit.fitWidth,
-                    //       )
-                    //           .box
-                    //           .rounded
-                    //           .clip(Clip.antiAlias)
-                    //           .margin(const EdgeInsets.symmetric(horizontal: 8))
-                    //           .make();
-                    //     }),
-
-                    /// all products section
-
-                    20.heightBox,
-                    StreamBuilder(
-                        stream: FireStoreServices.allProducts(),
-                        builder: (BuildContext context,
-                            AsyncSnapshot<QuerySnapshot> snapshot) {
-                          if (!snapshot.hasData) {
-                            return loadingIndicator();
-                          } else {
-                            var allProductsData = snapshot.data!.docs;
-
-                            return GridView.builder(
-                              physics: const NeverScrollableScrollPhysics(),
-                              shrinkWrap: true,
-                              itemCount: allProductsData.length,
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: 2,
-                                      mainAxisSpacing: 8,
-                                      crossAxisSpacing: 8,
-                                      mainAxisExtent: 300),
-                              itemBuilder: (context, index) {
-                                return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    productImage(
-                                      allProductsData[index],
-                                      width: 200,
-                                      height: 200,
-                                      fit: BoxFit.cover,
-                                    ),
-                                    const Spacer(),
-                                    "${allProductsData[index]['p_name']}"
-                                        .text
-                                        .fontFamily(semibold)
-                                        .color(darkFontGrey)
-                                        .make(),
-                                    10.heightBox,
-                                    "${allProductsData[index]['p_price']}"
-                                        .text
-                                        .color(redColor)
-                                        .fontFamily(bold)
-                                        .size(16)
-                                        .make(),
-                                  ],
-                                )
-                                    .box
-                                    .white
-                                    .margin(const EdgeInsets.symmetric(
-                                        horizontal: 4))
-                                    .roundedSM
-                                    .padding(const EdgeInsets.all(12))
-                                    .make()
-                                    .onTap(() {
-                                  Get.to(() => ItemsDetails(
-                                        title:
-                                            "${allProductsData[index]['p_name']}",
-                                        data: allProductsData[index],
-                                      ));
-                                });
-                              },
-                            );
-                          }
-                        })
-                  ],
+                    contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                  ),
                 ),
               ),
-            )
+            ),
+            if (widget.loading)
+              SliverToBoxAdapter(child: _loadingBlock())
+            else ...[
+              SliverToBoxAdapter(
+                child: PromoCarousel(
+                  items: promos.take(4).toList(),
+                  onTap: _open,
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: SectionHeader(title: tr('Shop by category')),
+              ),
+              SliverToBoxAdapter(
+                child: CategoryPills(
+                  items: _categories,
+                  selected: _category,
+                  onSelected: (i) => setState(() => _category = i),
+                ),
+              ),
+              if (widget.featured.isNotEmpty) ...[
+                SliverToBoxAdapter(
+                  child: SectionHeader(
+                    title: tr('Featured today'),
+                    actionLabel: tr('See all'),
+                    onAction: () => setState(() => _category = 0),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: 236,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding:
+                          const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 12),
+                      itemCount: widget.featured.length,
+                      separatorBuilder: (_, __) => 12.widthBox,
+                      itemBuilder: (context, i) {
+                        final Map<String, dynamic> p = widget.featured[i];
+                        return SizedBox(
+                          width: 168,
+                          child: ProductCard(
+                            data: p,
+                            heroPrefix: 'featured',
+                            wishlisted:
+                                _wishlisted.contains('${p['_id'] ?? ''}'),
+                            onWish: () => _toggleWish(p),
+                            onTap: () => _open(p),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ],
+              SliverToBoxAdapter(
+                child: SectionHeader(title: tr('All products')),
+              ),
+              if (visible.isEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: EmptyState(
+                      icon: Icons.inventory_2_outlined,
+                      title: tr('Nothing here yet'),
+                      subtitle: tr('New products land here soon.'),
+                    ),
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 24),
+                  sliver: SliverGrid(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 14,
+                      crossAxisSpacing: 14,
+                      childAspectRatio: 0.63,
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, i) {
+                        final Map<String, dynamic> p = visible[i];
+                        return ProductCard(
+                          data: p,
+                          wishlisted:
+                              _wishlisted.contains('${p['_id'] ?? ''}'),
+                          onWish: () => _toggleWish(p),
+                          onTap: () => _open(p),
+                        );
+                      },
+                      childCount: visible.length,
+                    ),
+                  ),
+                ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  child: Text(
+                    tr('Shop Demo Store'),
+                    textAlign: TextAlign.center,
+                    style: Ordbek.caption,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _loadingBlock() {
+    return Column(
+      children: [
+        const SizedBox(
+          height: 200,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Skeleton(
+              child: SkeletonBox(
+                width: double.infinity,
+                height: double.infinity,
+                radius: 18,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 236,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+            itemCount: 3,
+            separatorBuilder: (_, __) => 12.widthBox,
+            itemBuilder: (_, __) => const SizedBox(
+              width: 168,
+              child: ProductCardSkeleton(),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          crossAxisCount: 2,
+          mainAxisSpacing: 14,
+          crossAxisSpacing: 14,
+          childAspectRatio: 0.63,
+          children: List.generate(
+            4,
+            (_) => const ProductCardSkeleton(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Cart button in the header, with a live count when someone is signed in.
+class _CartAction extends StatelessWidget {
+  const _CartAction({required this.interactive});
+
+  final bool interactive;
+
+  @override
+  Widget build(BuildContext context) {
+    final user = signedInUser;
+    if (user == null) {
+      return IconButton(
+        tooltip: tr('Cart'),
+        icon: const Icon(Icons.shopping_cart_outlined, color: inkColor),
+        onPressed: () => interactive ? Get.to(() => const CartScreen()) : null,
+      );
+    }
+    return StreamBuilder(
+      stream: FireStoreServices.getCart(user.uid),
+      builder: (context, snapshot) {
+        final int count =
+            snapshot.hasData ? (snapshot.data as QuerySnapshot).docs.length : 0;
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            IconButton(
+              tooltip: tr('Cart'),
+              icon: const Icon(Icons.shopping_cart_outlined, color: inkColor),
+              onPressed: () => interactive ? Get.to(() => const CartScreen()) : null,
+            ),
+            if (count > 0)
+              PositionedDirectional(
+                end: 4,
+                top: 4,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: accentColor,
+                    borderRadius: Ordbek.pillRadius,
+                  ),
+                  child: Text(
+                    '$count',
+                    style: Ordbek.caption.copyWith(
+                      color: inkColor,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 10,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Placeholder target for the filter button until the category screen is
+/// opened directly. Keeps the header honest instead of pretending to filter.
+class CategoryBrowserShortcut extends StatelessWidget {
+  const CategoryBrowserShortcut({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: surfaceColor,
+      appBar: AppBar(title: Text(tr('Browse'))),
+      body: const EmptyState(
+        icon: Icons.grid_view_rounded,
+        title: 'Browse the shop from the categories tab',
       ),
     );
   }

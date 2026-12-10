@@ -17,6 +17,14 @@ class ItemsDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     var controller = Get.put(ProductController());
 
+    // The page opens from a Firestore document, and also from the home grid
+    // where the product is a plain map. Normalise once here.
+    final Map<String, dynamic> product = data is DocumentSnapshot
+        ? Map<String, dynamic>.from(data.data() as Map)
+        : Map<String, dynamic>.from(data as Map);
+    final String productId =
+        data is DocumentSnapshot ? data.id : '${product['_id'] ?? ''}';
+
     return WillPopScope(
       onWillPop: () async {
         controller.resetValues();
@@ -43,9 +51,9 @@ class ItemsDetails extends StatelessWidget {
                 ()=> IconButton(
                   onPressed: () {
                     if(controller.isFav.value){
-                      controller.removeFromWishList(data.id,context);
+                      controller.removeFromWishList(productId,context);
                     }else{
-                      controller.addToWishList(data.id,context);
+                      controller.addToWishList(productId,context);
                     }
                   },
                   icon:  Icon(
@@ -99,7 +107,7 @@ class ItemsDetails extends StatelessWidget {
 
                       VxRating(
                         isSelectable: false,
-                        value: double.parse(data['p_rating']),
+                        value: double.tryParse('${product['p_rating'] ?? ''}') ?? 0,
                         onRatingUpdate: (value) {},
                         normalColor: textfieldGrey,
                         selectionColor: golden,
@@ -109,7 +117,7 @@ class ItemsDetails extends StatelessWidget {
                       ),
                       10.heightBox,
 
-                      "${data['p_price']}"
+                      "${product['p_price']}"
                           .numCurrency
                           .text
                           .color(redColor)
@@ -127,7 +135,7 @@ class ItemsDetails extends StatelessWidget {
                               children: [
                                 tr("Seller").text.white.fontFamily(semibold).make(),
                                 5.heightBox,
-                                "${data['p_seller']}"
+                                "${product['p_seller']}"
                                     .text
                                     .fontFamily(semibold)
                                     .color(darkFontGrey)
@@ -144,7 +152,7 @@ class ItemsDetails extends StatelessWidget {
                             ),
                           ).onTap(() {
                             Get.to(()=>const ChatScreen(),
-                            arguments: [data['p_seller'],data['vendor_id']],
+                            arguments: [product['p_seller'],product['vendor_id']],
                             );
                           })
                         ],
@@ -220,7 +228,7 @@ class ItemsDetails extends StatelessWidget {
                                         onPressed: () {
                                           controller.decreaseQuantity();
                                           controller.calculatingTotalPrice(
-                                              int.parse(data['p_price']));
+                                              int.parse(product['p_price']));
                                         },
                                         icon: const Icon(Icons.remove)),
                                     controller.quantity.value.text
@@ -233,11 +241,11 @@ class ItemsDetails extends StatelessWidget {
                                           controller.increaseQuantity(
                                               int.parse(data["p_quantity"]));
                                           controller.calculatingTotalPrice(
-                                              int.parse(data['p_price']));
+                                              int.parse(product['p_price']));
                                         },
                                         icon: const Icon(Icons.add)),
                                     10.widthBox,
-                                    "(${data['p_quantity']} available)"
+                                    "(${product['p_quantity']} available)"
                                         .text
                                         .color(textfieldGrey)
                                         .make(),
@@ -279,7 +287,7 @@ class ItemsDetails extends StatelessWidget {
                           .fontFamily(semibold)
                           .make(),
                       10.heightBox,
-                      "${data['p_desc']}".text.color(darkFontGrey).make(),
+                      "${product['p_desc']}".text.color(darkFontGrey).make(),
 
                       20.heightBox,
 
@@ -350,11 +358,11 @@ class ItemsDetails extends StatelessWidget {
                                     .colorIndex.value
                                     .clamp(0, productColors(data).length - 1)],
                             context: context,
-                            vendorId: data['vendor_id'],
+                            vendorId: product['vendor_id'],
                             img: productImageUrl(data) ?? '',
                             qty: controller.quantity.value,
-                            sellerName: data['p_name'],
-                            title: data['p_name'],
+                            sellerName: product['p_name'],
+                            title: product['p_name'],
                             tPrice: controller.totalPrice.value);
                         VxToast.show(context, msg: tr("Added to cart"));
                       }else{

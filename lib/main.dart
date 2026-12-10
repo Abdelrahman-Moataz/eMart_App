@@ -1,5 +1,6 @@
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:emart/consts/consts.dart';
+import 'package:emart/theme/ordbek.dart';
 import 'package:emart/views/splash_screen/splash_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 
@@ -26,18 +27,7 @@ class MyApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: ThemeData(
-        scaffoldBackgroundColor: Colors.transparent,
-        appBarTheme: const AppBarTheme(
-          ///to set icon bar color
-          iconTheme: IconThemeData(
-            color: darkFontGrey
-          ),
-            backgroundColor: Colors.transparent,
-          elevation: 0.0,
-        ),
-        fontFamily: regular,
-      ),
+      theme: Ordbek.theme(),
       home: const SplashScreen(),
     );
   }
