@@ -6,6 +6,7 @@
 // or paints nothing fails here.
 
 import 'package:emart/l10n/tr.dart';
+import 'package:emart/controllers/profile_controller.dart';
 import 'package:emart/services/shop_api.dart';
 import 'package:emart/views/auth_screen/login_screen.dart';
 import 'package:emart/views/auth_screen/signup_screen.dart';
@@ -17,6 +18,8 @@ import 'package:emart/views/home_screen/search_screen.dart';
 import 'package:emart/views/legal_screen.dart';
 import 'package:emart/views/order_screen/order_screen.dart';
 import 'package:emart/views/profile_screen/profile_screen.dart';
+import 'package:emart/views/profile_screen/edite_profile_name.dart';
+import 'package:emart/views/profile_screen/edited_profile_password.dart';
 import 'package:emart/views/splash_screen/splash_screen.dart';
 import 'package:emart/views/wishlist_screen/wishlist_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -42,6 +45,9 @@ final Map<String, Widget Function()> screens = <String, Widget Function()>{
   'splash': () => const SplashScreen(),
   'sign in': () => const LoginScreen(),
   'sign up': () => const SignupScreen(),
+  'change name': () => const EditProfileName(data: <String, dynamic>{}),
+  'change password': () =>
+      const EditProfilePassword(data: <String, dynamic>{}),
   'home': () => const HomeScreen(),
   'sections': () => const CategoryScreen(),
   'search': () => const SearchScreen(title: 'a'),
@@ -56,6 +62,7 @@ final Map<String, Widget Function()> screens = <String, Widget Function()>{
 void main() {
   setUp(() {
     Get.testMode = true;
+    Get.put(ProfileController());
     ShopApi.products = () =>
         Stream<List<Map<String, dynamic>>>.value(<Map<String, dynamic>>[]);
     ShopApi.featured = () async => <Map<String, dynamic>>[];

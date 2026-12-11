@@ -20,9 +20,15 @@ class LoginScreen extends StatelessWidget {
     return bgWidget(
       Scaffold(
         backgroundColor: Colors.transparent,
-        resizeToAvoidBottomInset: false,
-        body: Center(
-          child: Column(
+        // The keyboard shrinks the body instead of covering the form, and the
+        // form scrolls, so the field being typed into stays above it.
+        body: SafeArea(
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom),
+            child: Center(
+              child: Column(
             children: [
               (context.screenHeight * 0.1).heightBox,
               appLogoWidget(),
@@ -119,6 +125,8 @@ class LoginScreen extends StatelessWidget {
                     .make(),
               ),
             ],
+              ),
+            ),
           ),
         ),
       ),

@@ -22,24 +22,38 @@ class ShippingDetails extends StatelessWidget {
             .color(darkFontGrey)
             .make(),
       ),
-      bottomNavigationBar: SizedBox(
-        height: 60,
-        child: ourButton(
-          onPress: () {
-            if(controller.addressController.text.length > 10){
-              Get.to(()=> const PaymentMethods());
-            }else{
-              VxToast.show(context, msg: tr("Please fill the form"));
-            }
-          },
-          color: redColor,
-          textColor: whiteColor,
-          title: tr("Continue"),
+      // The bar is laid out at the bottom of the screen, which is where the
+      // keyboard is: the padding lifts the button above it so "Continue" stays
+      // reachable while a field is being typed into.
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom),
+        child: SizedBox(
+          height: 60,
+          child: ourButton(
+            onPress: () {
+              if(controller.addressController.text.length > 10){
+                Get.to(()=> const PaymentMethods());
+              }else{
+                VxToast.show(context, msg: tr("Please fill the form"));
+              }
+            },
+            color: redColor,
+            textColor: whiteColor,
+            title: tr("Continue"),
+          ),
         ),
       ),
 
-      body: Padding(
-        padding: const EdgeInsets.all(12.0),
+      // The form scrolls: the field being typed into moves above the
+      // keyboard instead of disappearing behind it.
+      body: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.only(
+            left: 12,
+            right: 12,
+            top: 12,
+            bottom: 12 + MediaQuery.of(context).viewInsets.bottom),
         child: Column(
           children: [
             customTextField(hint: tr("Address"), isPass: false, title: tr("Address"), controller: controller.addressController),

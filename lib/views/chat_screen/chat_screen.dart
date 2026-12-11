@@ -5,6 +5,7 @@ import 'package:emart/controllers/chat_controller.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/theme/ordbek.dart';
 import 'package:emart/views/chat_screen/components/sender_buble.dart';
+import 'package:emart/widgets_common/custom_textfield.dart';
 import 'package:emart/widgets_common/ordbek_widgets.dart';
 
 /// One conversation.
@@ -72,34 +73,13 @@ class _ChatScreenState extends State<ChatScreen> {
           children: [
             Expanded(child: _body()),
             10.heightBox,
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: controller.msgController,
-                    decoration: InputDecoration(
-                      border: OutlineInputBorder(
-                          borderSide: BorderSide(color: textfieldGrey)),
-                      focusedBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: textfieldGrey)),
-                      hintText: tr('Type a message...'),
-                    ),
-                  ),
-                ),
-                IconButton(
-                  onPressed: () {
-                    controller.sendMsg(controller.msgController.text);
-                    controller.msgController.clear();
-                  },
-                  icon: const Icon(Icons.send),
-                ),
-              ],
-            )
-                .box
-                .height(80)
-                .padding(const EdgeInsets.all(12))
-                .margin(const EdgeInsets.only(bottom: 8))
-                .make(),
+            ChatComposer(
+              msgController: controller.msgController,
+              onSend: () {
+                controller.sendMsg(controller.msgController.text);
+                controller.msgController.clear();
+              },
+            ),
           ],
         ),
       ),
@@ -134,18 +114,105 @@ class _ChatScreenState extends State<ChatScreen> {
             subtitle: tr('Say hello to the shop'),
           );
         }
-        return ListView(
-          children: docs.map((data) {
-            return Align(
-              alignment: data['uid'] == currentUser!.uid
-                  ? Alignment.centerRight
-                  : Alignment.centerLeft,
-              child: senderBubble(data),
-            );
-          }).toList(),
+        return ChatMessageList(
+          docs: docs,
+          senderName: '${controller.senderName}',
         );
       },
     );
+  }
+}
+
+/// The conversation, newest message at the bottom.
+///
+/// The list is reversed: it opens at the newest message and stays there when a
+/// new one arrives or the keyboard opens.
+class ChatMessageList extends StatelessWidget {
+  const ChatMessageList(
+      {Key? key, required this.docs, this.senderName = ''})
+      : super(key: key);
+
+  final List<QueryDocumentSnapshot<Map<String, dynamic>>> docs;
+  final String senderName;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? myUid = signedInUid();
+    final List<QueryDocumentSnapshot<Map<String, dynamic>>> newestFirst =
+        docs.reversed.toList();
+    return ListView.builder(
+      reverse: true,
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      itemCount: newestFirst.length,
+      itemBuilder: (context, index) {
+        final data = newestFirst[index];
+        final bool mine = data['uid'] == myUid;
+        return Align(
+          // End and start, not left and right: in Arabic the whole row mirrors,
+          // and a shopper's own messages swap sides with it.
+          alignment: mine
+              ? AlignmentDirectional.centerEnd
+              : AlignmentDirectional.centerStart,
+          child: senderBubble(data, senderName: senderName, isMine: mine),
+        );
+      },
+    );
+  }
+}
+
+/// The signed-in shopper's id, or null when there is no session to read.
+///
+/// A signed-out app must not crash the conversation: `currentUser` itself
+/// throws when Firebase has not started.
+String? signedInUid() {
+  try {
+    return currentUser?.uid;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// The row that types and sends a message.
+///
+/// It is a sibling of the message list inside a Column, and the Scaffold
+/// shrinks its body for the keyboard, so the composer sits above the keyboard
+/// rather than behind it.
+class ChatComposer extends StatelessWidget {
+  const ChatComposer(
+      {Key? key, required this.msgController, required this.onSend})
+      : super(key: key);
+
+  final TextEditingController msgController;
+  final VoidCallback onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: TextFormField(
+            controller: msgController,
+            scrollPadding: keyboardScrollPadding(context),
+            decoration: InputDecoration(
+              border:
+                  OutlineInputBorder(borderSide: BorderSide(color: textfieldGrey)),
+              focusedBorder:
+                  OutlineInputBorder(borderSide: BorderSide(color: textfieldGrey)),
+              hintText: tr('Type a message...'),
+            ),
+          ),
+        ),
+        IconButton(
+          onPressed: onSend,
+          icon: const Icon(Icons.send),
+        ),
+      ],
+    )
+        .box
+        .height(80)
+        .padding(const EdgeInsets.all(12))
+        .margin(const EdgeInsets.only(bottom: 8))
+        .make();
   }
 }
 
