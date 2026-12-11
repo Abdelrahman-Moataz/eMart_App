@@ -18,7 +18,7 @@ class SearchScreen extends StatelessWidget {
         title: title!.text.color(darkFontGrey).make(),
       ),
       body: FutureBuilder(
-        future: FireStoreServices.searchProducts(title),
+        future: FireStoreServices.searchProducts(title ?? ''),
         builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
           if (!snapshot.hasData) {
             return Center(

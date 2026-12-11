@@ -32,5 +32,5 @@ class ShopApi {
       toDocs(await FireStoreServices.getFeaturedProducts());
 
   static Stream<List<Map<String, dynamic>>> _productsFromFirestore() =>
-      FireStoreServices.allProducts().map(toDocs);
+      FireStoreServices.allProducts().map<List<Map<String, dynamic>>>(toDocs);
 }
