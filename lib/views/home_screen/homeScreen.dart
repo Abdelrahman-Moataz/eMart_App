@@ -85,23 +85,40 @@ class _HomeScreenState extends State<HomeScreen> {
             // offer a retry instead.
             if (productsSnapshot.hasError) {
               return _ShopMessage(
+                state: _ShopState.error,
                 detail: '${productsSnapshot.error}',
                 onRetry: () => setState(_listen),
               );
             }
             if (_stalled && !productsSnapshot.hasData) {
               return _ShopMessage(
-                detail: tr('No answer from the shop yet'),
+                state: _ShopState.timeout,
+                detail: tr('The shop has not answered yet'),
                 onRetry: () => setState(_listen),
               );
             }
 
-            return HomeBody(
+            final Widget body = HomeBody(
               featured: featuredSnapshot.data ?? const [],
               products: productsSnapshot.data ?? const [],
               loading: !productsSnapshot.hasData,
               greeting: controller.userName,
               onRefresh: _refresh,
+            );
+            if (productsSnapshot.hasData) return body;
+
+            // Still loading: the skeletons, plus a pill that names the state so
+            // a screenshot is unmistakable.
+            return Stack(
+              children: [
+                body,
+                Positioned(
+                  bottom: 96,
+                  left: 0,
+                  right: 0,
+                  child: Center(child: _LoadingPill()),
+                ),
+              ],
             );
           },
         );
@@ -110,52 +127,164 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// What the shop shows when it cannot reach the catalogue.
-class _ShopMessage extends StatelessWidget {
-  const _ShopMessage({this.detail, required this.onRetry});
+/// The pill the shop wears while its catalogue is on the way.
+class _LoadingPill extends StatelessWidget {
+  const _LoadingPill();
 
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      decoration: BoxDecoration(
+        color: whiteColor,
+        borderRadius: BorderRadius.circular(999),
+        boxShadow: Ordbek.liftShadow,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(
+            height: 12,
+            width: 12,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              valueColor: AlwaysStoppedAnimation(fontGrey),
+            ),
+          ),
+          8.widthBox,
+          Text(
+            tr('Loading the shop'),
+            style: Ordbek.caption.copyWith(
+              color: fontGrey,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The three things the shop can be doing before it shows products.
+///
+/// They are drawn to look nothing alike, so a screenshot alone says which one
+/// a phone is stuck on: grey skeletons while loading, an amber hourglass when
+/// the shop has not answered, a red box with the error text when the read
+/// failed.
+enum _ShopState { loading, timeout, error }
+
+/// What the shop shows when it is still waiting, or when it gave up.
+class _ShopMessage extends StatelessWidget {
+  const _ShopMessage({
+    required this.state,
+    this.detail,
+    required this.onRetry,
+  });
+
+  final _ShopState state;
   final String? detail;
   final VoidCallback onRetry;
+
+  static const Color _amber = Color(0xFFE08A16);
+  static const Color _red = Color(0xFFC8392B);
+
+  Color get _accent => state == _ShopState.error ? _red : _amber;
+
+  IconData get _icon => state == _ShopState.error
+      ? Icons.error_outline_rounded
+      : Icons.hourglass_bottom_rounded;
+
+  String get _title => state == _ShopState.error
+      ? tr('The shop could not load')
+      : tr('Still waiting for the shop');
+
+  String get _chip => state == _ShopState.error ? tr('Error') : tr('Timeout');
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: surfaceColor,
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.cloud_off_rounded, size: 44, color: fontGrey),
-              14.heightBox,
-              Text(
-                tr('The shop could not load'),
-                textAlign: TextAlign.center,
-                style: Ordbek.title.copyWith(fontSize: 16),
-              ),
-              if (detail != null) ...[
-                8.heightBox,
-                Text(
-                  detail!,
-                  textAlign: TextAlign.center,
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                  style: Ordbek.caption.copyWith(color: fontGrey),
-                ),
-              ],
-              16.heightBox,
-              TextButton(
-                onPressed: onRetry,
-                child: Text(
-                  tr('Try again'),
-                  style: Ordbek.caption.copyWith(
-                    color: brandColor,
-                    fontWeight: FontWeight.w700,
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: _accent.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    _chip,
+                    style: Ordbek.caption.copyWith(
+                      color: _accent,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
-            ],
+                18.heightBox,
+                Container(
+                  height: 72,
+                  width: 72,
+                  decoration: BoxDecoration(
+                    color: _accent.withOpacity(0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(_icon, size: 36, color: _accent),
+                ),
+                18.heightBox,
+                Text(
+                  _title,
+                  textAlign: TextAlign.center,
+                  style: Ordbek.title.copyWith(fontSize: 17),
+                ),
+                if (detail != null) ...[
+                  10.heightBox,
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: state == _ShopState.error
+                          ? const Color(0xFFF7F1F0)
+                          : const Color(0xFFFBF6EC),
+                      borderRadius: Ordbek.cardRadius,
+                      border: Border.all(color: _accent.withOpacity(0.25)),
+                    ),
+                    child: Text(
+                      detail!,
+                      textAlign: TextAlign.center,
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
+                      style: Ordbek.caption.copyWith(color: darkFontGrey),
+                    ),
+                  ),
+                ],
+                18.heightBox,
+                SizedBox(
+                  width: 180,
+                  child: ElevatedButton(
+                    onPressed: onRetry,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _accent,
+                      foregroundColor: whiteColor,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: Ordbek.pillRadius,
+                      ),
+                    ),
+                    child: Text(
+                      tr('Try again'),
+                      style: Ordbek.caption.copyWith(
+                        color: whiteColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
