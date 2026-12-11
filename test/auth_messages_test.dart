@@ -135,6 +135,19 @@ void main() {
         findsOneWidget);
   });
 
+  testWidgets('a prefixed code is read as the code it names',
+      (WidgetTester tester) async {
+    // Some SDK versions hand back the prefixed form; it must not become an
+    // unknown code.
+    expect(
+        friendlyAuthError(FirebaseAuthException(code: 'auth/invalid-credential')),
+        _wrong);
+    expect(
+        friendlyAuthError(
+            FirebaseAuthException(code: 'firebase_auth/wrong-password')),
+        _wrong);
+  });
+
   testWidgets('a non-Firebase failure still finds the code in its text',
       (WidgetTester tester) async {
     // What a platform exception from the native side looks like.

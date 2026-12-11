@@ -134,7 +134,7 @@ String friendlyAuthError(Object error) {
 
 /// The Firebase code behind a failure, or '' when there is none to be found.
 String _codeOf(Object error) {
-  if (error is FirebaseAuthException) return error.code;
+  if (error is FirebaseAuthException) return _normalise(error.code);
 
   // Anything that is not a FirebaseAuthException (a PlatformException from the
   // native side, a wrapped string) is read for a known code. Underscores are
@@ -148,6 +148,17 @@ String _codeOf(Object error) {
     if (text.contains(code)) return code;
   }
   return '';
+}
+
+/// The bare code: some SDK versions hand back "auth/invalid-credential" or
+/// "firebase_auth/invalid-credential" instead of "invalid-credential", and a
+/// prefix must not turn a known code into an unknown one.
+String _normalise(String raw) {
+  String code = raw.trim().toLowerCase();
+  for (final String prefix in <String>['firebase_auth/', 'auth/']) {
+    if (code.startsWith(prefix)) code = code.substring(prefix.length);
+  }
+  return code;
 }
 
 /// For failures that are not about signing in: one sentence for the screen,
