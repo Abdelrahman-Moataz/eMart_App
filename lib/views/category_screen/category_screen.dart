@@ -7,6 +7,7 @@ import 'package:emart/widgets_common/bg_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'categories_details.dart';
+import 'package:emart/services/data_errors.dart';
 
 /// The shop's sections.
 ///
@@ -60,7 +61,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
             if (snapshot.hasError) {
               return _CategoryMessage(
                 text: tr('The sections could not load'),
-                detail: '${snapshot.error}',
+                detail: friendlyDataError(snapshot.error!),
                 onRetry: _reload,
               );
             }

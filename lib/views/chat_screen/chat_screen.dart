@@ -7,6 +7,7 @@ import 'package:emart/theme/ordbek.dart';
 import 'package:emart/views/chat_screen/components/sender_buble.dart';
 import 'package:emart/widgets_common/custom_textfield.dart';
 import 'package:emart/widgets_common/ordbek_widgets.dart';
+import 'package:emart/services/data_errors.dart';
 
 /// One conversation.
 ///
@@ -51,7 +52,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted) return;
       setState(() {
         _opening = false;
-        _error = '$e';
+        _error = friendlyDataError(e);
       });
     }
   }
@@ -102,7 +103,7 @@ class _ChatScreenState extends State<ChatScreen> {
           return EmptyState(
             icon: Icons.cloud_off_rounded,
             title: tr('The messages could not load'),
-            subtitle: '${snapshot.error}',
+            subtitle: friendlyDataError(snapshot.error!),
           );
         }
         if (!snapshot.hasData) return const ChatLoading();

@@ -4,6 +4,7 @@ import 'package:emart/consts/consts.dart';
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/services/image_helper.dart';
 import 'package:emart/theme/ordbek.dart';
+import 'package:emart/services/data_errors.dart';
 
 /// Small pieces the shop is built from: skeletons, cards, the promo carousel,
 /// category pills and the wishlist heart. Kept together so every screen looks
@@ -602,7 +603,7 @@ class LoadFailed extends StatelessWidget {
             if (error != null) ...[
               8.heightBox,
               Text(
-                '$error',
+                friendlyDataError(error!),
                 textAlign: TextAlign.center,
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,

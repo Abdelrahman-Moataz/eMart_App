@@ -3,6 +3,7 @@
 
 import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/home_controller.dart';
+import 'package:emart/services/data_errors.dart';
 
 class ChatsController extends GetxController{
 
@@ -42,22 +43,21 @@ class ChatsController extends GetxController{
 
     final chatRef = chats.doc(chatDocId);
     try {
-    final existing = await chatRef.get();
-    if (!existing.exists) {
+      // One write that works whether the conversation is new or already there.
+      // Reading a chat that does not exist yet is refused: the rules look at
+      // resource.data, which is null for a missing document, so a
+      // read-then-create could never open a first conversation.
       await chatRef.set({
-        'created_on': null,
-        'last_msg': '',
         'users': {friendId: null, currentId: null},
         'toId': friendId,
         'fromId': currentId,
         'friend_name': friendName,
         'sender_name': senderName,
-      });
-    }
-
+      }, SetOptions(merge: true));
     } catch (e) {
-      // A refused read must not leave the screen on a spinner for ever.
-      error('$e');
+      // A refused write must not leave the screen on a spinner for ever, and
+      // the sentence on the screen has to be one a customer can act on.
+      error(friendlyDataError(e));
     } finally {
       isLoading(false);
     }

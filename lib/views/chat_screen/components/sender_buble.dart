@@ -1,5 +1,5 @@
 import 'package:emart/consts/consts.dart';
-import 'package:intl/intl.dart' as intl;
+import 'package:emart/services/dates.dart';
 
 /// One message in a conversation.
 ///
@@ -11,7 +11,7 @@ Widget senderBubble(dynamic data,
       ? DateTime.now()
       : data['created_on'].toDate();
 
-  var time = intl.DateFormat("h:mm a").format(t);
+  var time = formatTime(t);
 
   final bool mine = isMine;
 

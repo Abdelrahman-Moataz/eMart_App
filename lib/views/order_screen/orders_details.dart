@@ -4,6 +4,7 @@ import 'package:emart/views/order_screen/components/order_place_details.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'components/order_status.dart';
+import 'package:emart/services/dates.dart';
 
 class OrdersDetails extends StatelessWidget {
   final dynamic data;
@@ -182,10 +183,8 @@ dynamic orderField(dynamic data, String field, {dynamic fallback}) {
 String orderDate(dynamic data) {
   final dynamic raw = orderField(data, 'order_date');
   if (raw == null) return '';
-  try {
-    if (raw is DateTime) return intl.DateFormat().add_yMd().format(raw);
-    return intl.DateFormat().add_yMd().format(raw.toDate());
-  } catch (_) {
-    return '$raw';
-  }
+  // Stored as a Timestamp by the app, but a seeded order carries an ISO
+  // string: both format, and an unreadable one shows as empty instead of
+  // taking the screen down.
+  return formatDate(raw);
 }

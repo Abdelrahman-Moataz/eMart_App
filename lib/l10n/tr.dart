@@ -14,6 +14,8 @@ const Map<String, String> arStrings = <String, String>{
   "This account is disabled. Contact the shop for help.": "هذا الحساب معطّل. تواصل مع المتجر للمساعدة.",
   "Please sign in again to continue.": "سجّل الدخول مرة أخرى للمتابعة.",
   "Signing in is not available right now. Please try again later.": "تسجيل الدخول غير متاح الآن. حاول مرة أخرى لاحقًا.",
+  "You do not have access to this. Sign in again.": "ليس لديك صلاحية لعرض هذا. سجل الدخول من جديد.",
+  "This is no longer available.": "هذا لم يعد متاحًا.",
   "Something unexpected happened": "حصل خطأ غير متوقع",
   "This account needs a second step to sign in. Contact the shop for help.": "هذا الحساب يحتاج خطوة تحقق ثانية للدخول. تواصل مع المتجر للمساعدة.",
   "Type your password to continue.": "اكتب كلمة المرور للمتابعة.",
