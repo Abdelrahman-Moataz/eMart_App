@@ -1,5 +1,6 @@
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
+import 'package:emart/widgets_common/ordbek_widgets.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/views/order_screen/orders_details.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
@@ -21,7 +22,10 @@ class OrdersScreen extends StatelessWidget {
       body: StreamBuilder(
         stream: FireStoreServices.getAllOrders(),
         builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
-          if (!snapshot.hasData) {
+          if (snapshot.hasError) {
+              return LoadFailed(error: snapshot.error);
+            }
+            if (!snapshot.hasData) {
             return Center(
               child: loadingIndicator(),
             );

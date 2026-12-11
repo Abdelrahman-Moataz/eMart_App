@@ -1,5 +1,6 @@
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
+import 'package:emart/widgets_common/ordbek_widgets.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
 import 'package:emart/services/image_helper.dart';
@@ -22,7 +23,10 @@ class WishListScreen extends StatelessWidget {
       body: StreamBuilder(
         stream: FireStoreServices.getWishlists(),
         builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
-          if (!snapshot.hasData) {
+          if (snapshot.hasError) {
+              return LoadFailed(error: snapshot.error);
+            }
+            if (!snapshot.hasData) {
             return Center(
               child: loadingIndicator(),
             );

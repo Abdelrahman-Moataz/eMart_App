@@ -100,4 +100,16 @@ void main() {
       });
     }
   }
+
+  testWidgets('no network: the shop says so instead of spinning',
+      (WidgetTester tester) async {
+    ShopApi.products = () => Stream<List<Map<String, dynamic>>>.error(
+        Exception('Failed host lookup: firestore.googleapis.com'));
+    await tester.pumpWidget(_app(const HomeScreen(), const Locale('ar')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text(tr('The shop could not load')), findsOneWidget);
+    expect(find.text(tr('Try again')), findsOneWidget);
+  });
 }

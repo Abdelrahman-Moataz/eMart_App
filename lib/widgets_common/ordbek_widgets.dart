@@ -571,3 +571,56 @@ class EmptyState extends StatelessWidget {
     );
   }
 }
+
+/// What a screen shows when its data could not be read.
+///
+/// Without this, a failed read and a slow read looked the same: a spinner that
+/// never stopped. The reason is printed so a screenshot says what went wrong.
+class LoadFailed extends StatelessWidget {
+  const LoadFailed({Key? key, this.error, this.onRetry, this.title})
+      : super(key: key);
+
+  final Object? error;
+  final VoidCallback? onRetry;
+  final String? title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.cloud_off_rounded, size: 40, color: fontGrey),
+            12.heightBox,
+            Text(
+              title ?? tr('Could not load this'),
+              textAlign: TextAlign.center,
+              style: Ordbek.title.copyWith(fontSize: 16),
+            ),
+            if (error != null) ...[
+              8.heightBox,
+              Text(
+                '$error',
+                textAlign: TextAlign.center,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: Ordbek.caption.copyWith(color: fontGrey),
+              ),
+            ],
+            if (onRetry != null) ...[
+              12.heightBox,
+              TextButton(
+                onPressed: onRetry,
+                child: Text(tr('Try again'),
+                    style: Ordbek.caption.copyWith(
+                        color: brandColor, fontWeight: FontWeight.w700)),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,5 +1,6 @@
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
+import 'package:emart/widgets_common/ordbek_widgets.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
 
@@ -20,6 +21,9 @@ class SearchScreen extends StatelessWidget {
       body: FutureBuilder(
         future: FireStoreServices.searchProducts(title ?? ''),
         builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
+          if (snapshot.hasError) {
+            return LoadFailed(error: snapshot.error);
+          }
           if (!snapshot.hasData) {
             return Center(
               child: loadingIndicator(),

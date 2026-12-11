@@ -1,5 +1,6 @@
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
+import 'package:emart/widgets_common/ordbek_widgets.dart';
 import 'package:emart/services/image_helper.dart';
 import 'package:emart/controllers/cart_controller.dart';
 import 'package:emart/services/firestore_services.dart';
@@ -41,6 +42,9 @@ class CartScreen extends StatelessWidget {
           stream: FireStoreServices.getCart(currentUser!.uid),
           builder:
               (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
+            if (snapshot.hasError) {
+              return LoadFailed(error: snapshot.error);
+            }
             if (!snapshot.hasData) {
               return Center(
                 child: loadingIndicator(),
