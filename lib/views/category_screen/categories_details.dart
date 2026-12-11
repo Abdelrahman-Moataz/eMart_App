@@ -27,7 +27,11 @@ class _CategoryDetailsState extends State<CategoryDetails> {
   @override
   void initState() {
     super.initState();
-    _products = ShopApi.products();
+    try {
+      _products = ShopApi.products();
+    } catch (e) {
+      _products = Stream<List<Map<String, dynamic>>>.error(e);
+    }
   }
 
   bool _inSection(Map<String, dynamic> p) {

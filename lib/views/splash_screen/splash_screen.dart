@@ -4,6 +4,7 @@ import 'package:emart/consts/consts.dart';
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/theme/ordbek.dart';
 
+import '../auth_screen/login_screen.dart';
 import '../home_screen/home.dart';
 
 /// First screen on a cold start: the brand mark, then the shop.
@@ -20,11 +21,23 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    // The catalogue is readable without an account, so the shop opens straight
-    // away. Signing in is only needed for cart, wishlist, orders and profile.
+    // Sign in first, then the shop. The catalogue is read as a signed-in
+    // shopper, which is also the only path that has been proven to work on a
+    // real device.
     _handover = Timer(const Duration(seconds: 3), () {
-      if (mounted) Get.offAll(() => const Home());
+      if (!mounted) return;
+      Get.offAll(() => _signedIn() ? const Home() : const LoginScreen());
     });
+  }
+
+  /// Firebase can be absent (widget tests, a broken install); treat that as
+  /// signed out rather than crashing on the way to the shop.
+  bool _signedIn() {
+    try {
+      return auth.currentUser != null;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override

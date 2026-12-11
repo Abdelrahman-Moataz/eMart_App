@@ -27,10 +27,20 @@ class _CategoryScreenState extends State<CategoryScreen> {
   @override
   void initState() {
     super.initState();
-    _products = ShopApi.products();
+    _products = _open();
   }
 
-  void _reload() => setState(() => _products = ShopApi.products());
+  void _reload() => setState(() => _products = _open());
+
+  /// A stream that throws while being created becomes an error state, not a
+  /// blank tab.
+  Stream<List<Map<String, dynamic>>> _open() {
+    try {
+      return ShopApi.products();
+    } catch (e) {
+      return Stream<List<Map<String, dynamic>>>.error(e);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

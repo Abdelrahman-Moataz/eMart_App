@@ -54,8 +54,19 @@ class _HomeScreenState extends State<HomeScreen> {
   void _listen() {
     _stallTimer?.cancel();
     _stalled = false;
-    _featured = ShopApi.featured();
-    _products = ShopApi.products();
+    // Creating the stream can throw (no Firebase app, bad collection path).
+    // Turn that into the error state instead of an exception that leaves the
+    // tab blank.
+    try {
+      _featured = ShopApi.featured();
+    } catch (e) {
+      _featured = Future<List<Map<String, dynamic>>>.error(e);
+    }
+    try {
+      _products = ShopApi.products();
+    } catch (e) {
+      _products = Stream<List<Map<String, dynamic>>>.error(e);
+    }
     _stallTimer = Timer(const Duration(seconds: 10), () {
       if (!mounted || _gotData) return;
       setState(() => _stalled = true);
