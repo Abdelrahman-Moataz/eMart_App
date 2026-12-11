@@ -1,4 +1,5 @@
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:emart/app_guard.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/theme/ordbek.dart';
 import 'package:emart/views/splash_screen/splash_screen.dart';
@@ -6,6 +7,7 @@ import 'package:firebase_core/firebase_core.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  installAppGuard();
   await Firebase.initializeApp();
   runApp(const MyApp());
 }
