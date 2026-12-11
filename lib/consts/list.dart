@@ -29,28 +29,6 @@ const featuredImages2 = [imgS4,imgS5,imgS6];
 const featuredTitles1 = [womenDress, girlsDress,girlsWatches];
 const featuredTitles2 = [boysGlasses, mobilePhone,tShirts];
 
-const categoriesList = [
-  superMarket,
-  pharmacy,
-  restaurants,
-  stationery,
-  bakerySweets,
-  ride,
-  trainTickets
-];
-
-const categoriesImages = [
-  superMarketimg,
-  pharmacyimg,
-  restauranrimg,
-  stationeryimg,
-  bakerySweetsimg,
-  rideImg,
-  tTickt,
-
-];
-
-
 final profileButtonsList = [
   orders,
   wishList,

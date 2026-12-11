@@ -4,6 +4,19 @@ import 'package:get/get.dart';
 /// Arabic interface copy. Keys are the English source strings, so anything
 /// missing from this map falls back to English rather than breaking the screen.
 const Map<String, String> arStrings = <String, String>{
+  "No answer from the shop yet": "لا يوجد رد من المتجر حتى الآن",
+  "products": "منتج",
+  "Try again": "إعادة المحاولة",
+  "The sections could not load": "تعذر تحميل الأقسام",
+  "No products yet": "لا توجد منتجات بعد",
+  "The shop could not load": "تعذر تحميل المتجر",
+  "Audio": "صوتيات",
+  "Charging": "الشحن",
+  "Cables": "الكابلات",
+  "Computer": "الكمبيوتر",
+  "Storage": "التخزين",
+  "Wearables": "أجهزة قابلة للارتداء",
+  "Phone accessories": "ملحقات الهاتف",
   "Your orders": "طلباتك",
   "Your wishlist": "قائمة أمنياتك",
   "In your wishlist": "في قائمة أمنياتك",

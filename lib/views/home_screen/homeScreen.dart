@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/home_controller.dart';
 import 'package:emart/l10n/tr.dart';
@@ -29,15 +31,35 @@ class _HomeScreenState extends State<HomeScreen> {
   late Future<List<Map<String, dynamic>>> _featured;
   late Stream<List<Map<String, dynamic>>> _products;
 
+  /// Set when the catalogue stream has delivered at least once.
+  bool _gotData = false;
+
+  /// Set when the stream has neither delivered nor failed for a long time, so
+  /// the screen says so instead of showing skeletons forever.
+  bool _stalled = false;
+  Timer? _stallTimer;
+
   @override
   void initState() {
     super.initState();
     _listen();
   }
 
+  @override
+  void dispose() {
+    _stallTimer?.cancel();
+    super.dispose();
+  }
+
   void _listen() {
+    _stallTimer?.cancel();
+    _stalled = false;
     _featured = ShopApi.featured();
     _products = ShopApi.products();
+    _stallTimer = Timer(const Duration(seconds: 10), () {
+      if (!mounted || _gotData) return;
+      setState(() => _stalled = true);
+    });
   }
 
   Future<void> _refresh() async {
@@ -56,6 +78,24 @@ class _HomeScreenState extends State<HomeScreen> {
         return StreamBuilder<List<Map<String, dynamic>>>(
           stream: _products,
           builder: (context, productsSnapshot) {
+            if (productsSnapshot.hasData) _gotData = true;
+
+            // A failed read used to look like an empty shop: the skeletons
+            // stayed up and the error was never shown. Say what happened and
+            // offer a retry instead.
+            if (productsSnapshot.hasError) {
+              return _ShopMessage(
+                detail: '${productsSnapshot.error}',
+                onRetry: () => setState(_listen),
+              );
+            }
+            if (_stalled && !productsSnapshot.hasData) {
+              return _ShopMessage(
+                detail: tr('No answer from the shop yet'),
+                onRetry: () => setState(_listen),
+              );
+            }
+
             return HomeBody(
               featured: featuredSnapshot.data ?? const [],
               products: productsSnapshot.data ?? const [],
@@ -66,6 +106,59 @@ class _HomeScreenState extends State<HomeScreen> {
           },
         );
       },
+    );
+  }
+}
+
+/// What the shop shows when it cannot reach the catalogue.
+class _ShopMessage extends StatelessWidget {
+  const _ShopMessage({this.detail, required this.onRetry});
+
+  final String? detail;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: surfaceColor,
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.cloud_off_rounded, size: 44, color: fontGrey),
+              14.heightBox,
+              Text(
+                tr('The shop could not load'),
+                textAlign: TextAlign.center,
+                style: Ordbek.title.copyWith(fontSize: 16),
+              ),
+              if (detail != null) ...[
+                8.heightBox,
+                Text(
+                  detail!,
+                  textAlign: TextAlign.center,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: Ordbek.caption.copyWith(color: fontGrey),
+                ),
+              ],
+              16.heightBox,
+              TextButton(
+                onPressed: onRetry,
+                child: Text(
+                  tr('Try again'),
+                  style: Ordbek.caption.copyWith(
+                    color: brandColor,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

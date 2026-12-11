@@ -8,6 +8,8 @@ import 'dart:io';
 
 import 'package:emart/theme/ordbek.dart';
 import 'package:emart/widgets_common/bg_widget.dart';
+import 'package:emart/services/shop_api.dart';
+import 'package:emart/views/category_screen/category_screen.dart';
 import 'package:emart/views/home_screen/homeScreen.dart';
 import 'package:emart/views/profile_screen/profile_screen.dart';
 import 'package:flutter/material.dart';
@@ -84,6 +86,30 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/shop_full.png'),
+    );
+    debugDisableShadows = true;
+  });
+
+  testWidgets('categories tab', (WidgetTester tester) async {
+    debugDisableShadows = false;
+    Get.updateLocale(const Locale('ar'));
+    final List<Map<String, dynamic>> all = _catalogue();
+    ShopApi.products = () =>
+        Stream<List<Map<String, dynamic>>>.value(all);
+
+    await tester.runAsync(() async {
+      await _loadMaterialIcons();
+      await _loadFonts();
+    });
+    await tester.binding.setSurfaceSize(const Size(412, 915));
+    await tester.pumpWidget(_wrap(const CategoryScreen()));
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+    });
+    await tester.pump(const Duration(milliseconds: 200));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/categories.png'),
     );
     debugDisableShadows = true;
   });
