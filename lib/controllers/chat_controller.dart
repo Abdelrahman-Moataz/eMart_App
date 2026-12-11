@@ -27,9 +27,12 @@ class ChatsController extends GetxController{
 
   var isLoading = false.obs;
 
+  var error = ''.obs;
+
   getChatId()async {
 
     isLoading(true);
+    error('');
 
     // One document per pair of users, under an id both sides can compute.
     // The previous version looked the pair up with a map-equality query, which
@@ -38,6 +41,7 @@ class ChatsController extends GetxController{
     chatDocId = ids.join('_');
 
     final chatRef = chats.doc(chatDocId);
+    try {
     final existing = await chatRef.get();
     if (!existing.exists) {
       await chatRef.set({
@@ -51,8 +55,12 @@ class ChatsController extends GetxController{
       });
     }
 
-    isLoading(false);
-
+    } catch (e) {
+      // A refused read must not leave the screen on a spinner for ever.
+      error('$e');
+    } finally {
+      isLoading(false);
+    }
   }
 
 

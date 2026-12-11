@@ -51,7 +51,7 @@ class OrdersDetails extends StatelessWidget {
                 title: tr("Delivered"),
                 showDone: data['order_delivered'],
               ),
-              if (data['order_returned'] == true)
+              if (orderField(data, 'order_returned') == true)
                 orderStatus(
                   color: redColor,
                   icon: Icons.assignment_return,
@@ -68,9 +68,7 @@ class OrdersDetails extends StatelessWidget {
                       title1: "Order Code",
                       title2: "Shipping method"),
                   orderPlaceDetails(
-                      d1: intl.DateFormat()
-                          .add_yMd()
-                          .format((data['order_date'].toDate())),
+                      d1: orderDate(data),
                       d2: data['payment_method'] ?? cashOnDelivery,
                       title1: "Order Date",
                       title2: "Payment method"),
@@ -163,5 +161,31 @@ class OrdersDetails extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Reads an optional field from an order document.
+///
+/// Order documents in the demo shop, and older ones in the wild, do not all
+/// carry every field. Reading a missing field throws "field does not exist
+/// within the DocumentSnapshotPlatform", which is what crashed this screen;
+/// a missing field is an absent value, not an error.
+dynamic orderField(dynamic data, String field, {dynamic fallback}) {
+  try {
+    return data[field] ?? fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
+/// The order date, formatted, whether it was stored as a timestamp or as text.
+String orderDate(dynamic data) {
+  final dynamic raw = orderField(data, 'order_date');
+  if (raw == null) return '';
+  try {
+    if (raw is DateTime) return intl.DateFormat().add_yMd().format(raw);
+    return intl.DateFormat().add_yMd().format(raw.toDate());
+  } catch (_) {
+    return '$raw';
   }
 }

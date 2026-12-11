@@ -40,14 +40,12 @@ class OrdersScreen extends StatelessWidget {
                         .color(darkFontGrey)
                         .xl
                         .make(),
-                    title: data[index]['order_code']
-                        .toString()
+                    title: '${orderField(data[index], 'order_code', fallback: '')}'
                         .text
                         .color(redColor)
                         .fontFamily(semibold)
                         .make(),
-                    subtitle: data[index]['total_amount']
-                        .toString()
+                    subtitle: '${orderField(data[index], 'total_amount', fallback: 0)}'
                         .numCurrency
                         .text
                         .fontFamily(semibold)

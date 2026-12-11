@@ -4,6 +4,7 @@ import 'package:emart/controllers/chat_controller.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/views/chat_screen/components/sender_buble.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
+import 'package:emart/widgets_common/ordbek_widgets.dart';
 
 class ChatScreen extends StatelessWidget {
   const ChatScreen({Key? key}) : super(key: key);
@@ -33,11 +34,20 @@ class ChatScreen extends StatelessWidget {
                 child: StreamBuilder(
                   stream: FireStoreServices.getChatMessages(controller.chatDocId.toString()),
                   builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot){
+                    if (snapshot.hasError) {
+                      return EmptyState(
+                        icon: Icons.cloud_off_rounded,
+                        title: tr('The messages could not load'),
+                        subtitle: '${snapshot.error}',
+                      );
+                    }
                     if(!snapshot.hasData){
                       return Center(child: loadingIndicator(),);
                     }else if(snapshot.data!.docs.isEmpty){
-                      return Center(
-                        child: tr("Send a message...").text.color(darkFontGrey).make(),
+                      return EmptyState(
+                        icon: Icons.chat_bubble_outline_rounded,
+                        title: tr('No messages yet'),
+                        subtitle: tr('Say hello to the shop'),
                       );
                     }else{
                       return ListView(
