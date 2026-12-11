@@ -4,6 +4,7 @@ import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/home_controller.dart';
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/services/firestore_services.dart';
+import 'package:emart/services/catalogue_sections.dart';
 import 'package:emart/services/shop_api.dart';
 import 'package:emart/theme/ordbek.dart';
 import 'package:emart/views/auth_screen/login_screen.dart';
@@ -356,11 +357,7 @@ class _HomeBodyState extends State<HomeBody> {
   /// The pill row is built from what the catalogue actually holds: the
   /// subcategory when a product has one, otherwise its category. A demo shop
   /// with a single category would otherwise show one lonely chip.
-  static String _group(Map<String, dynamic> p) {
-    final String sub = '${p['p_subcategory'] ?? ''}'.trim();
-    if (sub.isNotEmpty) return sub;
-    return '${p['p_category'] ?? ''}'.trim();
-  }
+  static String _group(Map<String, dynamic> p) => CatalogueSections.of(p);
 
   List<String> get _categories {
     final List<String> out = [tr('All')];

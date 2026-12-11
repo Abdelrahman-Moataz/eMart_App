@@ -1,5 +1,6 @@
 import 'package:emart/consts/consts.dart';
 import 'package:emart/l10n/tr.dart';
+import 'package:emart/services/catalogue_sections.dart';
 import 'package:emart/services/shop_api.dart';
 import 'package:emart/theme/ordbek.dart';
 import 'package:emart/widgets_common/bg_widget.dart';
@@ -104,20 +105,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
   /// Groups the catalogue by subcategory, biggest section first.
   static List<_Section> _sectionsOf(List<Map<String, dynamic>> products) {
-    final Map<String, int> counts = <String, int>{};
-    for (final Map<String, dynamic> p in products) {
-      final String name = '${p['p_subcategory'] ?? p['sub'] ?? ''}'.trim();
-      if (name.isEmpty) continue;
-      counts[name] = (counts[name] ?? 0) + 1;
-    }
-    final List<_Section> out = counts.entries
-        .map((e) => _Section(e.key, e.value))
-        .toList()
-      ..sort((a, b) {
-        final int byCount = b.count.compareTo(a.count);
-        return byCount != 0 ? byCount : a.name.compareTo(b.name);
-      });
-    return out;
+    return CatalogueSections.ofCatalogue(products)
+        .map((name) => _Section(name, CatalogueSections.countOf(products, name)))
+        .toList();
   }
 }
 

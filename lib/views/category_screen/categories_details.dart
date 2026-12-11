@@ -1,6 +1,7 @@
 import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/product_controller.dart';
 import 'package:emart/l10n/tr.dart';
+import 'package:emart/services/catalogue_sections.dart';
 import 'package:emart/services/shop_api.dart';
 import 'package:emart/theme/ordbek.dart';
 import 'package:emart/widgets_common/bg_widget.dart';
@@ -34,13 +35,6 @@ class _CategoryDetailsState extends State<CategoryDetails> {
     }
   }
 
-  bool _inSection(Map<String, dynamic> p) {
-    final String title = (widget.title ?? '').trim();
-    final String sub = '${p['p_subcategory'] ?? p['sub'] ?? ''}'.trim();
-    final String cat = '${p['p_category'] ?? ''}'.trim();
-    return sub == title || cat == title;
-  }
-
   @override
   Widget build(BuildContext context) {
     final ProductController controller = Get.put(ProductController());
@@ -63,9 +57,10 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                 ),
               );
             }
-            final List<Map<String, dynamic>> data = snapshot.data!
-                .where(_inSection)
-                .toList();
+            final List<Map<String, dynamic>> data = CatalogueSections.inSection(
+              snapshot.data!,
+              widget.title ?? '',
+            );
             if (data.isEmpty) {
               return tr('No products found!')
                   .text
