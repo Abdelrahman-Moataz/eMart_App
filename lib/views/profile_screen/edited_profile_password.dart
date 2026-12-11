@@ -103,25 +103,26 @@ class EditProfilePassword extends StatelessWidget {
                               //   controller.profileImageLink = data['imageUrl'];
                               // }
 
-                              // if all password matched data base
-                              if (data['password'] ==
-                                  controller.oldPassController.text) {
-                                await controller.changeAuthPassword(
-                                    email: data['email'],
-                                    password: controller.oldPassController.text,
-                                    newPassword:
-                                        controller.newPassController.text);
+                              // The password is checked by Firebase Auth, not
+                              // by comparing against a copy in the database.
+                              final String? error =
+                                  await controller.changeAuthPassword(
+                                email: '${data['email']}',
+                                password: controller.oldPassController.text,
+                                newPassword: controller.newPassController.text,
+                              );
+                              if (error == null) {
                                 await controller.updateProfile(
-                                    imgUrl: controller.profileImageLink,
-                                    name: controller.nameController.text,
-                                    password:
-                                        controller.newPassController.text);
-                                VxToast.show(context, msg: tr("Updated"));
-                                //Get.to(const ProfileScreen());
-                              } else {
+                                  imgUrl: controller.profileImageLink,
+                                  name: controller.nameController.text,
+                                );
+                                controller.oldPassController.clear();
+                                controller.newPassController.clear();
                                 VxToast.show(context,
-                                    msg: tr("Something went wrong"));
+                                    msg: tr('Password changed'));
+                              } else {
                                 controller.isLoading(false);
+                                VxToast.show(context, msg: error);
                               }
                             },
                             color: redColor,

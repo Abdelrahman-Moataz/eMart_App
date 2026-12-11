@@ -37,11 +37,13 @@ class ProfileController extends GetxController {
   }
 
 
-  updateProfile({name, password, imgUrl}) async {
+  /// Name and photo only. A password is never written to the database: the
+  /// rules refuse it, and storing one in plain text would be a hole even if
+  /// they did not.
+  updateProfile({name, imgUrl}) async {
     var store = fireStore.collection('users').doc(currentUser!.uid);
     await store.set({
       'name': name,
-      'password': password,
       'imageUrl': imgUrl,
     }, SetOptions(merge: true));
     isLoading(false);
@@ -63,13 +65,23 @@ class ProfileController extends GetxController {
     isLoading(false);
   }
 
-  changeAuthPassword({email, password, newPassword}) async {
+  /// Changes the password through Firebase Auth: re-authenticate with the
+  /// current one, then set the new one. The update is awaited, so a failure
+  /// reaches the screen instead of vanishing into a print().
+  Future<String?> changeAuthPassword(
+      {required String email,
+      required String password,
+      required String newPassword}) async {
+    if (newPassword.trim().length < 6) {
+      return 'Password must be at least 6 characters';
+    }
     final cred = EmailAuthProvider.credential(email: email, password: password);
-
-    await currentUser!.reauthenticateWithCredential(cred).then((value) {
-      currentUser!.updatePassword(newPassword);
-    }).catchError((error) {
-      print(error.toString());
-    });
+    try {
+      await currentUser!.reauthenticateWithCredential(cred);
+      await currentUser!.updatePassword(newPassword);
+      return null;
+    } catch (e) {
+      return '$e';
+    }
   }
 }
