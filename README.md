@@ -20,9 +20,10 @@ is covered by the same rules.
 
 Two follow-ups that the rules cannot do for you:
 
-1. Existing documents still carry the plain-text `password` field written by
-   older builds. Rules only stop new writes. Delete the field from existing
-   `users` and `vendors` documents, and reset those passwords.
+1. No document carries a plain-text `password` field any more, and the app no
+   longer writes one: the change-password screen re-authenticates with Firebase
+   Auth and writes only the name and photo. Passwords live in the vault, never
+   in this repository.
 2. `android/app/google-services.json` is committed to this repository. The key
    in it should be restricted in Google Cloud (APIs & Services > Credentials)
    to this app's package name and signing certificate.
@@ -34,3 +35,12 @@ The Android APK is built from `main` by GitHub Actions on every push and attache
 https://github.com/Abdelrahman-Moataz/eMart_App/releases/download/apk-latest/ordbek-buyer.apk
 
 It is signed with the debug key, so it installs on any phone for testing. The app opens in Arabic with an English toggle in the profile screen, and checkout is cash on delivery only.
+
+## Demo accounts
+
+- Shopper: `buyer@shopdemo.app` - password in the vault entry "Shop Demo buyer
+  (buyer@shopdemo.app)". Never quote it here.
+- Vendor: `seller@shopdemo.app` - vault entry "Shop Demo seller
+  (seller@shopdemo.app)".
+- QA: `qa.shopper@shopdemo.app` - a separate shopper account used by automated
+  checks, with two orders of its own.
