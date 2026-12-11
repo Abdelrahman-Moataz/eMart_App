@@ -4,6 +4,8 @@ import 'package:emart/consts/consts.dart';
 import 'package:emart/views/legal_screen.dart';
 
 import 'package:emart/controllers/auth_controller.dart';
+import 'package:emart/services/auth_errors.dart';
+import 'package:emart/widgets_common/auth_error_banner.dart';
 import '../../widgets_common/applogo_widget.dart';
 import '../../widgets_common/bg_widget.dart';
 import '../../widgets_common/custom_textfield.dart';
@@ -57,6 +59,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         child: forgetPassword.text.make(),
                       ),
                     ),
+                    AuthErrorBanner(message: controller.authError.value),
                     Column(
                       children: [
                         Row(
@@ -130,7 +133,7 @@ style: TextStyle(
                                  });
                                }catch (e){
                                  auth.signOut();
-                                 VxToast.show(context, msg: e.toString());
+                                 controller.authError.value = friendlyAuthError(e);
                                  controller.isLoading(false);
                                }
                              }

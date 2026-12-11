@@ -3,6 +3,7 @@ import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/auth_controller.dart';
 import 'package:emart/views/auth_screen/signup_screen.dart';
 import 'package:emart/widgets_common/applogo_widget.dart';
+import 'package:emart/widgets_common/auth_error_banner.dart';
 import 'package:emart/widgets_common/custom_textfield.dart';
 import 'package:emart/widgets_common/our_button.dart';
 
@@ -49,6 +50,9 @@ class LoginScreen extends StatelessWidget {
                       ),
                     ),
                     5.heightBox,
+
+                    // The failure, in words a customer can act on.
+                    AuthErrorBanner(message: controller.authError.value),
 
                     //ourButton().box.width(context.screenWidth - 50).make(),
 

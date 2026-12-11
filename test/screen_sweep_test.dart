@@ -68,6 +68,15 @@ void main() {
         await tester.pumpWidget(_app(screen.value(), Locale(locale)));
         await tester.pump(const Duration(milliseconds: 300));
 
+        // The password field must keep its show/hide control: a screen that
+        // loses it fails here.
+        if (screen.key == 'sign in' || screen.key == 'sign up') {
+          expect(find.byKey(const Key('password-visibility-toggle')),
+              findsWidgets,
+              reason:
+                  '${screen.key} must offer show/hide on its password field');
+        }
+
         final Object? thrown = tester.takeException();
 
         // Screens that read the signed-in account cannot work without

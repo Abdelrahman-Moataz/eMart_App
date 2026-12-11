@@ -2,6 +2,7 @@ import 'package:emart/services/image_helper.dart';
 import 'dart:io';
 
 import 'package:emart/consts/consts.dart';
+import 'package:emart/services/auth_errors.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart';
 
@@ -16,6 +17,9 @@ class ProfileController extends GetxController {
   var oldPassController = TextEditingController();
   var newPassController = TextEditingController();
 
+  /// The last password-change failure, already phrased for a person.
+  var passwordError = Rxn<String>();
+
   changeImage(context) async {
     try {
       final img = await ImagePicker()
@@ -23,7 +27,8 @@ class ProfileController extends GetxController {
       if (img == null) return;
       profileImPath.value = img.path;
     } on PlatformException catch (e) {
-      VxToast.show(context, msg: e.toString());
+      VxToast.show(context,
+          msg: friendlyError(e, fallback: 'Could not open your photos'));
     }
   }
 
@@ -72,8 +77,9 @@ class ProfileController extends GetxController {
       {required String email,
       required String password,
       required String newPassword}) async {
+    passwordError.value = null;
     if (newPassword.trim().length < 6) {
-      return 'Password must be at least 6 characters';
+      return AuthMessages.weakPassword();
     }
     final cred = EmailAuthProvider.credential(email: email, password: password);
     try {
@@ -81,7 +87,7 @@ class ProfileController extends GetxController {
       await currentUser!.updatePassword(newPassword);
       return null;
     } catch (e) {
-      return '$e';
+      return friendlyAuthError(e);
     }
   }
 }

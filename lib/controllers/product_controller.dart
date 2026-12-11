@@ -1,6 +1,7 @@
 
 
 import 'package:emart/consts/consts.dart';
+import 'package:emart/services/auth_errors.dart';
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/models/categories_model.dart';
 import 'package:emart/views/auth_screen/login_screen.dart';
@@ -69,7 +70,7 @@ class ProductController extends GetxController{
       'added_by': currentUser!.uid,
       'is_featured': false,
     }).catchError((error){
-      VxToast.show(context, msg: error.toString());
+      VxToast.show(context, msg: friendlyError(error));
     });
   }
 

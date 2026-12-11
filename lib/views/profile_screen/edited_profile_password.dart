@@ -2,6 +2,7 @@ import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/profile_controller.dart';
 import 'package:emart/widgets_common/bg_widget.dart';
+import 'package:emart/widgets_common/auth_error_banner.dart';
 import 'package:emart/widgets_common/custom_textfield.dart';
 import 'package:emart/widgets_common/our_button.dart';
 
@@ -85,6 +86,9 @@ class EditProfilePassword extends StatelessWidget {
                   isPass: true,
                 ),
 
+                // A failed change says why, in words, under the fields.
+                AuthErrorBanner(message: controller.passwordError.value),
+
                 20.heightBox,
                 controller.isLoading.value
                     ? const CircularProgressIndicator(
@@ -118,11 +122,12 @@ class EditProfilePassword extends StatelessWidget {
                                 );
                                 controller.oldPassController.clear();
                                 controller.newPassController.clear();
+                                controller.passwordError.value = null;
                                 VxToast.show(context,
                                     msg: tr('Password changed'));
                               } else {
                                 controller.isLoading(false);
-                                VxToast.show(context, msg: error);
+                                controller.passwordError.value = error;
                               }
                             },
                             color: redColor,

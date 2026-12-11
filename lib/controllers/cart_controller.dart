@@ -1,4 +1,6 @@
 import 'package:emart/consts/consts.dart';
+import 'package:emart/l10n/tr.dart';
+import 'package:emart/services/auth_errors.dart';
 import 'package:emart/controllers/home_controller.dart';
 import 'dart:math';
 
@@ -62,7 +64,7 @@ class CartController extends GetxController {
         'vendors': FieldValue.arrayUnion(vendors)
       });
     } catch (e) {
-      Get.snackbar("Order not placed", e.toString(),
+      Get.snackbar(tr('Order not placed'), friendlyError(e),
           snackPosition: SnackPosition.BOTTOM);
       rethrow;
     } finally {

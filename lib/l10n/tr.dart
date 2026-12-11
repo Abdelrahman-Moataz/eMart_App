@@ -4,6 +4,21 @@ import 'package:get/get.dart';
 /// Arabic interface copy. Keys are the English source strings, so anything
 /// missing from this map falls back to English rather than breaking the screen.
 const Map<String, String> arStrings = <String, String>{
+  "Wrong email or password. Tap \"Forgot password\" to reset it.": "البريد الإلكتروني أو كلمة المرور غير صحيحة. اضغط على «نسيت كلمة المرور» لإعادة تعيينها.",
+  "No account with this email. Tap \"Sign up\" to create one.": "لا يوجد حساب بهذا البريد الإلكتروني. اضغط على «إنشاء حساب» لإنشاء واحد.",
+  "This email is already registered. Sign in instead.": "هذا البريد الإلكتروني مسجل بالفعل. سجّل الدخول بدلًا من ذلك.",
+  "Password must be at least 6 characters.": "كلمة المرور يجب أن تكون 6 أحرف على الأقل.",
+  "Too many attempts. Wait a minute and try again.": "محاولات كثيرة جدًا. انتظر دقيقة ثم حاول مرة أخرى.",
+  "The connection failed, not your details. Check your internet and try again.": "المشكلة في الاتصال وليست في بياناتك. تحقق من الإنترنت وحاول مرة أخرى.",
+  "That email address is not valid. Check it and try again.": "هذا البريد الإلكتروني غير صالح. تحقق منه وحاول مرة أخرى.",
+  "This account is disabled. Contact the shop for help.": "هذا الحساب معطّل. تواصل مع المتجر للمساعدة.",
+  "Please sign in again to continue.": "سجّل الدخول مرة أخرى للمتابعة.",
+  "Signing in is not available right now. Please try again later.": "تسجيل الدخول غير متاح الآن. حاول مرة أخرى لاحقًا.",
+  "Something went wrong. Please try again.": "حدث خطأ ما. حاول مرة أخرى.",
+  "Order not placed": "لم يتم تنفيذ الطلب",
+  "Show password": "إظهار كلمة المرور",
+  "Hide password": "إخفاء كلمة المرور",
+  "Could not open your photos": "تعذر فتح صورك",
   "Could not load this": "تعذر تحميل هذه الصفحة",
   "Password changed": "تم تغيير كلمة المرور",
   "Loading the conversation": "جارٍ تحميل المحادثة",
