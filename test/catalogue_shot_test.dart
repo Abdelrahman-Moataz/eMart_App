@@ -11,6 +11,7 @@ import 'package:emart/widgets_common/bg_widget.dart';
 import 'package:emart/views/home_screen/homeScreen.dart';
 import 'package:emart/views/profile_screen/profile_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -60,6 +61,7 @@ void main() {
 
   testWidgets('shop full of products', (WidgetTester tester) async {
     debugDisableShadows = false;
+    Get.updateLocale(const Locale('ar'));
     final List<Map<String, dynamic>> all = _catalogue();
     final List<Map<String, dynamic>> featured =
         all.where((p) => p['is_featured'] == true).toList();
@@ -88,6 +90,7 @@ void main() {
 
   testWidgets('account screen', (WidgetTester tester) async {
     debugDisableShadows = false;
+    Get.updateLocale(const Locale('ar'));
     await tester.runAsync(() async {
       await _loadMaterialIcons();
       await _loadFonts();
