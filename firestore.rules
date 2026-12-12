@@ -91,6 +91,38 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ---- reviews --------------------------------------------------------
+    // One review per shopper per product: the document id is
+    // "<productId>_<uid>", so rating again replaces the shopper's own review
+    // instead of adding another. The catalogue is public, so the stars show
+    // before sign-in; writing needs an account.
+    match /reviews/{reviewId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.order_by == me()
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() <= 500
+        && reviewId == request.resource.data.product_id + '_' + me();
+
+      // A shopper can change the stars and the words, nothing else, and the
+      // review stays theirs.
+      allow update: if signedIn()
+        && resource.data.order_by == me()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['rating', 'comment', 'updated_on'])
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() <= 500;
+
+      allow delete: if false;
+    }
+
     // ---- chat -----------------------------------------------------------
     // A chat belongs to the two people named on it. The list screens query by
     // fromId (shopper) and toId (vendor), so those are the fields this rule

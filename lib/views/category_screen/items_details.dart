@@ -7,6 +7,7 @@ import 'package:emart/widgets_common/our_button.dart';
 import '../../consts/list.dart';
 import 'package:emart/services/image_helper.dart';
 import 'package:emart/services/product_fields.dart';
+import 'package:emart/views/category_screen/product_reviews.dart';
 
 class ItemsDetails extends StatelessWidget {
   final dynamic data;
@@ -110,17 +111,12 @@ class ItemsDetails extends StatelessWidget {
                           .make(),
                       10.heightBox,
 
-                      /// rating
+                      /// rating, and the way in to add one
 
-                      VxRating(
-                        isSelectable: false,
-                        value: double.tryParse('${product['p_rating'] ?? ''}') ?? 0,
-                        onRatingUpdate: (value) {},
-                        normalColor: textfieldGrey,
-                        selectionColor: golden,
-                        count: 5,
-                        size: 25,
-                        maxRating: 5,
+                      ProductRating(
+                        productId: productId,
+                        vendorId: '${product['vendor_id']}',
+                        fallback: double.tryParse('${product['p_rating'] ?? ''}'),
                       ),
                       10.heightBox,
 
@@ -305,6 +301,10 @@ class ItemsDetails extends StatelessWidget {
                           .make(),
                       10.heightBox,
                       "${product['p_desc']}".text.color(darkFontGrey).make(),
+
+                      /// what shoppers wrote
+
+                      ProductReviews(productId: productId),
 
                       20.heightBox,
 

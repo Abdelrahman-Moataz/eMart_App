@@ -255,6 +255,18 @@ const Map<String, String> arStrings = <String, String>{
   "Send the link": "أرسل الرابط",
   "Cancel": "إلغاء",
   "If there is an account for that email, a reset link is on its way. Check your inbox and the spam folder.": "إذا كان هناك حساب بهذا البريد، فرابط إعادة التعيين في طريقه إليك. تحقق من صندوق الوارد ومجلد البريد المزعج.",
+  "No ratings yet. Tap the stars to be the first.": "لا توجد تقييمات بعد. اضغط على النجوم لتكون أول من يقيّم.",
+  "ratings": "تقييم",
+  "Sign in to rate this product": "سجّل الدخول لتقييم هذا المنتج",
+  "Rate this product": "قيّم هذا المنتج",
+  "Your rating": "تقييمك",
+  "Write a comment (optional)": "اكتب تعليقًا (اختياري)",
+  "Publish review": "نشر التقييم",
+  "Thanks for rating": "شكرًا لتقييمك",
+  "Pick a rating from one to five stars": "اختر تقييمًا من نجمة إلى خمس نجوم",
+  "The reviews could not load": "تعذر تحميل التقييمات",
+  "A shopper": "أحد المتسوقين",
+  "Ratings are not available right now. Please try again later.": "التقييم غير متاح الآن. حاول مرة أخرى لاحقًا.",
 };
 
 /// True when the app is showing Arabic.

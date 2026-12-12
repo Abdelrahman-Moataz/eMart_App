@@ -6,6 +6,7 @@
 // number: the stepper's handler called int.parse() on that number, threw, and
 // the screen stayed exactly as it was. Nothing could be added to the cart.
 
+import 'package:emart/services/reviews.dart';
 import 'package:emart/views/category_screen/items_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +40,13 @@ Future<void> _open(WidgetTester tester, Map<String, dynamic> data) async {
 }
 
 void main() {
+  setUp(() {
+    // The product screen reads its reviews through this seam, so the tests do
+    // not need a Firebase app.
+    ReviewsSource.watch =
+        (String productId) => Stream<List<Review>>.value(const <Review>[]);
+  });
+
   testWidgets('a product with no colours shows no colour row and opens at one',
       (WidgetTester tester) async {
     await _open(tester, _product());
