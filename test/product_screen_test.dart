@@ -7,6 +7,7 @@
 // the screen stayed exactly as it was. Nothing could be added to the cart.
 
 import 'package:emart/services/reviews.dart';
+import 'package:emart/services/shop_api.dart';
 import 'package:emart/views/category_screen/items_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,6 +46,10 @@ void main() {
     // not need a Firebase app.
     ReviewsSource.watch =
         (String productId) => Stream<List<Review>>.value(const <Review>[]);
+    // And the "you may also like" row reads the shop through its own seam.
+    ShopApi.products = () => Stream<List<Map<String, dynamic>>>.value(
+          const <Map<String, dynamic>>[],
+        );
   });
 
   testWidgets('a product with no colours shows no colour row and opens at one',

@@ -8,6 +8,7 @@ import '../../consts/list.dart';
 import 'package:emart/services/image_helper.dart';
 import 'package:emart/services/product_fields.dart';
 import 'package:emart/views/category_screen/product_reviews.dart';
+import 'package:emart/views/category_screen/similar_products.dart';
 
 class ItemsDetails extends StatelessWidget {
   final dynamic data;
@@ -308,55 +309,9 @@ class ItemsDetails extends StatelessWidget {
 
                       20.heightBox,
 
-                      /// product you may like
+                      /// products from the same shelf, by price
 
-                      productsYouMayLike.text
-                          .fontFamily(bold)
-                          .size(16)
-                          .color(darkFontGrey)
-                          .make(),
-                      10.heightBox,
-
-                      /// i copied this widget from home screen featured products
-
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: List.generate(
-                            6,
-                            (index) => Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Image.asset(
-                                  imgP1,
-                                  width: 150,
-                                  fit: BoxFit.cover,
-                                ),
-                                10.heightBox,
-                                "LapTop 4GB/64GB"
-                                    .text
-                                    .fontFamily(semibold)
-                                    .color(darkFontGrey)
-                                    .make(),
-                                10.heightBox,
-                                "EG 600"
-                                    .text
-                                    .color(redColor)
-                                    .fontFamily(bold)
-                                    .size(16)
-                                    .make(),
-                              ],
-                            )
-                                .box
-                                .white
-                                .margin(
-                                    const EdgeInsets.symmetric(horizontal: 4))
-                                .roundedSM
-                                .padding(const EdgeInsets.all(8))
-                                .make(),
-                          ),
-                        ),
-                      ),
+                      SimilarProducts(product: product, productId: productId),
                     ],
                   ),
                 ),
