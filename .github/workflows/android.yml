@@ -28,6 +28,23 @@ jobs:
       - name: Install packages
         run: flutter pub get
 
+      # The release key lives in the repository secret ORDBEK_KEYSTORE_B64 as a
+      # gzipped tar of android/key.properties and android/keystore/release.jks.
+      # It is never committed. Without the secret the build still runs, but it is
+      # signed with a debug key made fresh on this machine, and that APK will not
+      # install over the previous one.
+      - name: Use the release signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ORDBEK_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::ORDBEK_KEYSTORE_B64 is not set, so this build is signed with a throwaway debug key and will not install over the last APK."
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 -d | tar -xz -C android
+          test -f android/key.properties
+          test -f android/keystore/release.jks
+
       - name: Build the release APK
         run: flutter build apk --release
 
