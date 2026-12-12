@@ -4,6 +4,7 @@ import 'package:emart/controllers/auth_controller.dart';
 import 'package:emart/views/auth_screen/signup_screen.dart';
 import 'package:emart/widgets_common/applogo_widget.dart';
 import 'package:emart/widgets_common/auth_error_banner.dart';
+import 'package:emart/widgets_common/password_reset_dialog.dart';
 import 'package:emart/widgets_common/custom_textfield.dart';
 import 'package:emart/widgets_common/our_button.dart';
 
@@ -51,7 +52,11 @@ class LoginScreen extends StatelessWidget {
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton(
-                        onPressed: () {},
+                        onPressed: () => showPasswordResetDialog(
+                          context,
+                          sender: controller.requestPasswordReset,
+                          initialEmail: controller.emailController.text,
+                        ),
                         child: forgetPassword.text.make(),
                       ),
                     ),

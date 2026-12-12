@@ -46,6 +46,21 @@ class AuthController extends GetxController {
     return userCredential;
   }
 
+  /// Asks Firebase to email a password-reset link. Returns null when the person
+  /// should be told a link is on its way, or the sentence to show when the
+  /// request failed. An address with no account returns null as well, so the
+  /// screen never says which emails exist.
+  Future<String?> requestPasswordReset(String email) async {
+    final String address = email.trim();
+    if (address.isEmpty) return AuthMessages.missingEmail();
+    try {
+      await auth.sendPasswordResetEmail(email: address);
+      return null;
+    } catch (e) {
+      return passwordResetError(e);
+    }
+  }
+
   ///storing data method
   storeUserData({name, password, email}) async {
     DocumentReference store =

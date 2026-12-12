@@ -250,6 +250,11 @@ const Map<String, String> arStrings = <String, String>{
   "English": "English",
   "العربية": "العربية",
   "This order was returned or refused by the buyer.": "العميل رجّع الطلب أو رفضه.",
+  "Reset your password": "إعادة تعيين كلمة المرور",
+  "We will email you a link to set a new password.": "سنرسل لك رابطًا على بريدك الإلكتروني لتعيين كلمة مرور جديدة.",
+  "Send the link": "أرسل الرابط",
+  "Cancel": "إلغاء",
+  "If there is an account for that email, a reset link is on its way. Check your inbox and the spam folder.": "إذا كان هناك حساب بهذا البريد، فرابط إعادة التعيين في طريقه إليك. تحقق من صندوق الوارد ومجلد البريد المزعج.",
 };
 
 /// True when the app is showing Arabic.

@@ -22,6 +22,11 @@ class AuthMessages {
   static String secondStep() => tr(_secondStep);
   static String badCode() => tr(_badCode);
   static String generic() => tr(_generic);
+  static String resetTitle() => tr(_resetTitle);
+  static String resetBody() => tr(_resetBody);
+  static String resetSend() => tr(_resetSend);
+  static String resetCancel() => tr(_resetCancel);
+  static String resetSent() => tr(_resetSent);
 }
 
 // The English source strings. tr() turns each into the app's language.
@@ -50,6 +55,16 @@ const String _secondStep =
     'This account needs a second step to sign in. Contact the shop for help.';
 const String _badCode = 'That code is not right. Check it and try again.';
 const String _generic = 'Something went wrong. Please try again.';
+
+// The reset sheet. The confirmation never says whether the address has an
+// account, so the screen cannot be used to find out which emails exist.
+const String _resetTitle = 'Reset your password';
+const String _resetBody = 'We will email you a link to set a new password.';
+const String _resetSend = 'Send the link';
+const String _resetCancel = 'Cancel';
+const String _resetSent =
+    'If there is an account for that email, a reset link is on its way. '
+    'Check your inbox and the spam folder.';
 const String _unexpected = 'Something unexpected happened';
 
 /// Every failure code the installed firebase_auth (4.6) documents, plus the
@@ -166,4 +181,24 @@ String _normalise(String raw) {
 String friendlyError(Object error, {String fallback = ''}) {
   debugPrint('error: $error');
   return fallback.isEmpty ? AuthMessages.generic() : tr(fallback);
+}
+
+/// Codes that mean "no account with that address". A reset request answers them
+/// the same way as a real send, so the screen cannot be used to find out which
+/// addresses are registered.
+const Set<String> _noSuchAccount = <String>{
+  'user-not-found',
+  'invalid-credential',
+  'invalid-login-credentials',
+};
+
+/// What to show when a password-reset request failed, or null when the person
+/// should be told a link is on its way - which includes an address that has no
+/// account, because saying so would reveal which emails exist.
+String? passwordResetError(Object error) {
+  if (_noSuchAccount.contains(_codeOf(error))) {
+    debugPrint('password reset: answered as sent (no account for that address)');
+    return null;
+  }
+  return friendlyAuthError(error);
 }
