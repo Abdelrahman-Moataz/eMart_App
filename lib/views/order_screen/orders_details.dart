@@ -138,14 +138,17 @@ class OrdersDetails extends StatelessWidget {
                           title2: data['orders'][index]['tPrice'],
                           d1: "${data['orders'][index]['qty']}x",
                           d2: "Refundable"),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Container(
-                          width: 30,
-                          height: 20,
-                          color: Color(data['orders'][index]['color']),
+                      // A product sold without a colour has none to show, and
+                      // Color(null) would throw and take the whole screen down.
+                      if (data['orders'][index]['color'] is int)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Container(
+                            width: 30,
+                            height: 20,
+                            color: Color(data['orders'][index]['color']),
+                          ),
                         ),
-                      ),
                       const Divider(),
                     ],
                   );

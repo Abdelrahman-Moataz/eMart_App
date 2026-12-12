@@ -9,9 +9,11 @@ import 'package:flutter/services.dart';
 
 class ProductController extends GetxController{
 
-  var quantity = 0.obs;
+  // A product screen opens with one in the basket, so the total shows the
+  // price straight away and Add to cart works on the first tap. Starting at 0
+  // meant a fresh product could not be added at all.
+  var quantity = 1.obs;
   var colorIndex = 0.obs;
-  var totalPrice = 0.obs;
 
   var subCat = [];
 
@@ -48,10 +50,6 @@ class ProductController extends GetxController{
   }
 
 
-  calculatingTotalPrice(price){
-    totalPrice.value = price * quantity.value;
-  }
-
   addToCart({title, img, sellerName, color, qty, tPrice, context, vendorId})async{
     if (auth.currentUser == null) {
       VxToast.show(context, msg: tr("Sign in to add items to the cart"));
@@ -75,8 +73,7 @@ class ProductController extends GetxController{
   }
 
   resetValues(){
-    totalPrice.value = 0;
-    quantity.value = 0;
+    quantity.value = 1;
     colorIndex.value = 0;
   }
   

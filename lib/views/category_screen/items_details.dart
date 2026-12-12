@@ -6,6 +6,7 @@ import 'package:emart/widgets_common/our_button.dart';
 
 import '../../consts/list.dart';
 import 'package:emart/services/image_helper.dart';
+import 'package:emart/services/product_fields.dart';
 
 class ItemsDetails extends StatelessWidget {
   final dynamic data;
@@ -24,6 +25,12 @@ class ItemsDetails extends StatelessWidget {
         : Map<String, dynamic>.from(data as Map);
     final String productId =
         data is DocumentSnapshot ? data.id : '${product['_id'] ?? ''}';
+
+    // Price and stock arrive as numbers for the seeded products and as text for
+    // the ones saved from the vendor screen. Read them once here, so no button
+    // has to guess and no handler can throw on the shape it did not expect.
+    final int unitPrice = productPrice(product);
+    final int stock = productStock(product);
 
     return WillPopScope(
       onWillPop: () async {
@@ -169,47 +176,51 @@ class ItemsDetails extends StatelessWidget {
                       Obx(
                         () => Column(
                           children: [
-                            Row(
-                              children: [
-                                SizedBox(
-                                  width: 100,
-                                  child: tr("Color: ")
-                                      .text
-                                      .color(textfieldGrey)
-                                      .make(),
-                                ),
-                                Row(
-                                  children: List.generate(
-                                      productColors(data).length,
-                                      (index) => Stack(
-                                            alignment: Alignment.center,
-                                            children: [
-                                              VxBox()
-                                                  .size(40, 40)
-                                                  .roundedFull
-                                                  .color(Color(productColors(
-                                                          data)[index])
-                                                      .withOpacity(1.0))
-                                                  .margin(const EdgeInsets
-                                                      .symmetric(horizontal: 4))
-                                                  .make()
-                                                  .onTap(() {
-                                                controller
-                                                    .changeColorIndex(index);
-                                              }),
-                                              Visibility(
-                                                visible: index ==
-                                                    controller.colorIndex.value,
-                                                child: const Icon(
-                                                  Icons.done,
-                                                  color: Colors.white,
-                                                ),
-                                              )
-                                            ],
-                                          )),
-                                ),
-                              ],
-                            ).box.padding(const EdgeInsets.all(8)).make(),
+                            // A product with no colour options shows no colour
+                            // row at all: an empty row holding only the label
+                            // reads as a broken screen and gives nothing to tap.
+                            if (productColors(data).isNotEmpty)
+                              Row(
+                                children: [
+                                  SizedBox(
+                                    width: 100,
+                                    child: tr("Color: ")
+                                        .text
+                                        .color(textfieldGrey)
+                                        .make(),
+                                  ),
+                                  Row(
+                                    children: List.generate(
+                                        productColors(data).length,
+                                        (index) => Stack(
+                                              alignment: Alignment.center,
+                                              children: [
+                                                VxBox()
+                                                    .size(40, 40)
+                                                    .roundedFull
+                                                    .color(Color(productColors(
+                                                            data)[index])
+                                                        .withOpacity(1.0))
+                                                    .margin(const EdgeInsets
+                                                        .symmetric(horizontal: 4))
+                                                    .make()
+                                                    .onTap(() {
+                                                  controller
+                                                      .changeColorIndex(index);
+                                                }),
+                                                Visibility(
+                                                  visible: index ==
+                                                      controller.colorIndex.value,
+                                                  child: const Icon(
+                                                    Icons.done,
+                                                    color: Colors.white,
+                                                  ),
+                                                )
+                                              ],
+                                            )),
+                                  ),
+                                ],
+                              ).box.padding(const EdgeInsets.all(8)).make(),
 
                             /// quantity section
 
@@ -222,13 +233,15 @@ class ItemsDetails extends StatelessWidget {
                                       .color(textfieldGrey)
                                       .make(),
                                 ),
-                                Obx(
+                                // The stepper shares the row with the label,
+                                // so it takes the space that is left and the
+                                // count shrinks rather than overflowing.
+                                Flexible(
+                                  child: Obx(
                                   () => Row(children: [
                                     IconButton(
                                         onPressed: () {
                                           controller.decreaseQuantity();
-                                          controller.calculatingTotalPrice(
-                                              int.parse(product['p_price']));
                                         },
                                         icon: const Icon(Icons.remove)),
                                     controller.quantity.value.text
@@ -238,18 +251,22 @@ class ItemsDetails extends StatelessWidget {
                                         .make(),
                                     IconButton(
                                         onPressed: () {
-                                          controller.increaseQuantity(
-                                              int.parse(data["p_quantity"]));
-                                          controller.calculatingTotalPrice(
-                                              int.parse(product['p_price']));
+                                          controller.increaseQuantity(stock);
                                         },
                                         icon: const Icon(Icons.add)),
                                     10.widthBox,
-                                    "(${product['p_quantity']} available)"
-                                        .text
-                                        .color(textfieldGrey)
-                                        .make(),
+                                    // The count shares the row with two buttons
+                                    // and a label, so on a narrow phone it has
+                                    // to be allowed to shrink instead of
+                                    // overflowing the card.
+                                    Flexible(
+                                      child: "($stock available)"
+                                          .text
+                                          .color(textfieldGrey)
+                                          .make(),
+                                    ),
                                   ]),
+                                  ),
                                 ),
                               ],
                             ).box.padding(const EdgeInsets.all(8)).make(),
@@ -265,7 +282,7 @@ class ItemsDetails extends StatelessWidget {
                                       .color(textfieldGrey)
                                       .make(),
                                 ),
-                                "${controller.totalPrice.value}"
+                                "${unitPrice * controller.quantity.value}"
                                     .numCurrency
                                     .text
                                     .color(redColor)
@@ -363,7 +380,7 @@ class ItemsDetails extends StatelessWidget {
                             qty: controller.quantity.value,
                             sellerName: product['p_name'],
                             title: product['p_name'],
-                            tPrice: controller.totalPrice.value);
+                            tPrice: unitPrice * controller.quantity.value);
                         VxToast.show(context, msg: tr("Added to cart"));
                       }else{
                         VxToast.show(context, msg: tr("Minimum 1 product is required"));
