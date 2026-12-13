@@ -291,6 +291,39 @@ begin
   raise notice 'ok: open_chat is idempotent and adds both members';
 end $$;
 
+-- ---- a return is the shop's to declare -----------------------------------
+set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+do $$
+declare v_n integer;
+begin
+  with touched as (
+    update public.orders set order_returned = true
+     where id = 'ORDER000000000000001'
+     returning 1
+  )
+  select count(*) into v_n from touched;
+  if v_n <> 1 then
+    raise exception 'the vendor could not mark an order returned (% rows)', v_n;
+  end if;
+  raise notice 'ok: the shop may mark an order returned';
+end $$;
+
+set local request.jwt.claim.sub = '22222222-2222-2222-2222-222222222222';
+do $$
+declare v_n integer;
+begin
+  with touched as (
+    update public.orders set order_returned = false
+     where id = 'ORDER000000000000001'
+     returning 1
+  )
+  select count(*) into v_n from touched;
+  if v_n <> 0 then
+    raise exception 'a shopper marked an order returned (% rows)', v_n;
+  end if;
+  raise notice 'ok: a shopper cannot declare a return (0 rows touched)';
+end $$;
+
 rollback;
 
 \echo 'ALL POLICY CHECKS PASSED'

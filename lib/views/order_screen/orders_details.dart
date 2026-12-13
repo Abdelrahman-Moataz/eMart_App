@@ -173,6 +173,9 @@ class OrdersDetails extends StatelessWidget {
 
   /// Only a flag that is set names a state; an order carrying none says so.
   String _deliveryStatus(Map<String, dynamic> order) {
+    // A return is the last thing that happened to the order, so it is the state
+    // the header names, whatever came before it.
+    if (docFlag(order, 'order_returned')) return tr('Returned');
     if (docFlag(order, 'order_delivered')) return tr('Delivered');
     if (docFlag(order, 'order_on_delivery')) return tr('On delivery');
     if (docFlag(order, 'order_placed')) return tr('Placed');
