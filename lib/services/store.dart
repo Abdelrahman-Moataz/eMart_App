@@ -153,7 +153,7 @@ class Store {
     if (me == null) return Stream<List<Map<String, dynamic>>>.value(const []);
     return live(
       watch: const <String>['cart'],
-      fetch: (db) => db.from('cart').select().eq('added_by', me).order('created_at'),
+      fetch: (db) => db.from('cart').select().eq('added_by', me).order('created_at', ascending: true),
     );
   }
 
@@ -200,7 +200,10 @@ class Store {
             .from('messages')
             .select()
             .eq('chat_id', chatId)
-            .order('created_on'),
+            // postgrest's order() is descending unless told otherwise, and a
+            // conversation reads oldest first. Without this the chat list came
+            // out upside down.
+            .order('created_on', ascending: true),
       );
 
   static Stream<List<Map<String, dynamic>>> reviewsOf(String productId) => live(
