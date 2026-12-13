@@ -81,7 +81,9 @@ create table public.products (
   p_seller      text not null default '',
   p_rating      text not null default '',
   p_imgs        text[] not null default '{}',
-  p_colors      integer[] not null default '{}',
+  -- Colours are the seller app's ARGB ints (0xFFF44336 = 4285814070),
+  -- which do not fit in int4. bigint holds them as Dart wrote them.
+  p_colors      bigint[] not null default '{}',
   p_wishlist    text[] not null default '{}',
   is_featured   boolean not null default false,
   featured_id   text not null default '',
@@ -106,7 +108,7 @@ create table public.cart (
   title       text not null default '',
   img         text not null default '',
   seller_name text not null default '',
-  color       integer,
+  color       bigint,     -- ARGB, as the seller app writes it
   qty         integer not null default 1,
   t_price     text not null default '',
   is_featured boolean not null default false,
@@ -158,7 +160,7 @@ create table public.order_items (
   position   integer not null default 0,
   title      text not null default '',
   img        text not null default '',
-  color      integer,
+  color      bigint,      -- ARGB, as the seller app writes it
   qty        integer not null default 1,
   t_price    text not null default ''
 );

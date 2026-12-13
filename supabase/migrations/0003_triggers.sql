@@ -18,6 +18,13 @@ language plpgsql security definer set search_path = public as $$
 declare
   changed text[];
 begin
+  -- No caller identity means the SQL editor or the service role, which bypass
+  -- row level security entirely; the field guard is for signed-in people, as
+  -- the Firestore rule was. Without this the seed could not re-run.
+  if auth.uid() is null then
+    return new;
+  end if;
+
   if new.vendor_id is not distinct from auth.uid() then
     return new;                                   -- the owner: anything goes
   end if;
@@ -62,6 +69,10 @@ language plpgsql security definer set search_path = public as $$
 declare
   changed text[];
 begin
+  if auth.uid() is null then
+    return new;                 -- SQL editor or service role: no field guard
+  end if;
+
   select array_agg(key) into changed
   from jsonb_each(to_jsonb(new)) n
   where n.value is distinct from (to_jsonb(old) -> n.key);
@@ -97,6 +108,11 @@ language plpgsql security definer set search_path = public as $$
 declare
   changed text[];
 begin
+  if auth.uid() is null then
+    new.updated_on := coalesce(new.updated_on, now());
+    return new;                 -- SQL editor or service role: no field guard
+  end if;
+
   select array_agg(key) into changed
   from jsonb_each(to_jsonb(new)) n
   where n.value is distinct from (to_jsonb(old) -> n.key);
