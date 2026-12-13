@@ -30,6 +30,11 @@ jobs:
       - name: Install packages
         run: flutter pub get
 
+      # The suite gates the build. A branch once shipped three red tests because
+      # the build only asked whether the APK compiled; this is what stops that.
+      - name: Run the tests
+        run: flutter test
+
       # A build from main is the shop's build and goes to apk-latest, the tag
       # his phone installs from. A build from any other branch is a preview of
       # the other backend and goes to its own tag, so it can never replace the

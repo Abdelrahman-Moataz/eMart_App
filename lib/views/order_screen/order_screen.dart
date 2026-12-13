@@ -74,6 +74,9 @@ class OrdersScreen extends StatelessWidget {
     final String date = orderDate(order);
     final bool delivered = orderField(order, 'order_delivered') == true;
     final bool placed = orderField(order, 'order_placed') == true;
+    // A return is the last thing that happened, so the row names it instead of
+    // the state that came before it.
+    final bool returned = orderField(order, 'order_returned') == true;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -131,12 +134,16 @@ class OrdersScreen extends StatelessWidget {
                 // that carries neither one says nothing, rather than
                 // claiming to be "preparing" when it may already have
                 // arrived.
-                if (delivered || placed) ...<Widget>[
+                if (returned || delivered || placed) ...<Widget>[
                   4.heightBox,
                   Text(
-                    delivered ? tr('Delivered') : tr('Placed'),
+                    returned
+                        ? tr('Returned')
+                        : (delivered ? tr('Delivered') : tr('Placed')),
                     style: Ordbek.caption.copyWith(
-                      color: delivered ? brandColor : fontGrey,
+                      color: returned
+                          ? redColor
+                          : (delivered ? brandColor : fontGrey),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
