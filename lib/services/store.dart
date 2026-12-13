@@ -85,16 +85,24 @@ class Store {
       onListen: () async {
         await refresh();
         if (closed) return;
-        final RealtimeChannel ch = db.channel('store-live-${_channelSeq++}');
-        for (final String table in watch) {
-          ch.on(
-            RealtimeListenTypes.postgresChanges,
-            ChannelFilter(event: '*', schema: 'public', table: table),
-            (dynamic payload, [dynamic ref]) => refresh(),
-          );
+        // A live channel is an extra, not the read itself: the first read has
+        // already delivered what it could, and where there is no backend (a
+        // widget test) the screen shows that instead of crashing on the way to
+        // a channel it cannot open.
+        try {
+          final RealtimeChannel ch = db.channel('store-live-${_channelSeq++}');
+          for (final String table in watch) {
+            ch.on(
+              RealtimeListenTypes.postgresChanges,
+              ChannelFilter(event: '*', schema: 'public', table: table),
+              (dynamic payload, [dynamic ref]) => refresh(),
+            );
+          }
+          ch.subscribe();
+          channel = ch;
+        } catch (error) {
+          debugPrint('live: no realtime channel ($error)');
         }
-        ch.subscribe();
-        channel = ch;
       },
       onCancel: () {
         closed = true;
