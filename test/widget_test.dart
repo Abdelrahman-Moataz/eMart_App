@@ -18,7 +18,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text(appName), findsOneWidget);
-    expect(find.text(appVersion), findsOneWidget);
+    expect(find.text('الإصدار $appVersion'), findsOneWidget);
 
     // Let the handover timer fire so the test does not end with a live timer.
     await tester.pump(const Duration(seconds: 4));

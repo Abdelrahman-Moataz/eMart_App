@@ -632,3 +632,102 @@ class LoadFailed extends StatelessWidget {
     );
   }
 }
+
+/// A row that looks like an order while the shop is still answering.
+class RowSkeleton extends StatelessWidget {
+  const RowSkeleton({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Builder(
+      builder: (BuildContext context) => Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(12),
+        decoration: const BoxDecoration(
+          color: whiteColor,
+          borderRadius: Ordbek.cardRadius,
+        ),
+        child: Row(
+          children: [
+            const SkeletonBox(width: 44, height: 44, radius: 22),
+            12.widthBox,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  SkeletonBox(width: 140, height: 12),
+                  SizedBox(height: 8),
+                  SkeletonBox(width: 90, height: 12),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ListSkeleton extends StatelessWidget {
+  const ListSkeleton({Key? key, this.rows = 4}) : super(key: key);
+  final int rows;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: rows,
+      itemBuilder: (_, __) => const RowSkeleton(),
+    );
+  }
+}
+
+/// A card that dips a little while a finger is on it.
+class PressCard extends StatefulWidget {
+  const PressCard({
+    Key? key,
+    required this.child,
+    this.onTap,
+    this.color = whiteColor,
+    this.padding = const EdgeInsets.all(12),
+  }) : super(key: key);
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final Color color;
+  final EdgeInsets padding;
+
+  @override
+  State<PressCard> createState() => _PressCardState();
+}
+
+class _PressCardState extends State<PressCard> {
+  bool _down = false;
+
+  void _set(bool value) {
+    if (_down == value) return;
+    setState(() => _down = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      scale: _down ? 0.97 : 1,
+      duration: const Duration(milliseconds: 130),
+      curve: Curves.easeOut,
+      child: Material(
+        color: widget.color,
+        borderRadius: Ordbek.cardRadius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: widget.onTap,
+          onTapDown: (_) => _set(true),
+          onTapUp: (_) => _set(false),
+          onTapCancel: () => _set(false),
+          child: Padding(padding: widget.padding, child: widget.child),
+        ),
+      ),
+    );
+  }
+}

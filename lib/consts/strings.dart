@@ -1,8 +1,11 @@
 import 'package:emart/l10n/tr.dart';
 
 const appName = "Ordbek";
-const appVersion = "Version 1.0.0";
-const credits = "@Baaba Devs";
+/// The version the build was made from, passed by the build itself
+/// (--dart-define=APP_VERSION=...), never typed in by hand.
+const String appVersion =
+    String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
+const credits = "Abdelrahman Moataz";
 String get email => tr("Email");
 const emailHint = "admin@admin.com";
 String get password => tr("Password");

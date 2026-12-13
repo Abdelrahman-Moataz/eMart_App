@@ -109,7 +109,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      appVersion,
+                      'الإصدار $appVersion',
                       textDirection: TextDirection.ltr,
                       style: Ordbek.caption.copyWith(
                         color: whiteColor.withOpacity(0.72),

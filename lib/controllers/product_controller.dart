@@ -19,6 +19,11 @@ class ProductController extends GetxController{
 
   var isFav = false.obs;
 
+  /// Which product this controller is holding state for. The screen resets the
+  /// count when it opens a different one, so a quantity never follows the
+  /// shopper from product to product.
+  String productId = '';
+
 
   getSubCategories(title)async {
     subCat.clear();

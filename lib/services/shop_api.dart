@@ -1,3 +1,4 @@
+import 'package:emart/consts/consts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:emart/services/firestore_services.dart';
 
@@ -10,6 +11,14 @@ class ShopApi {
   /// Products marked `is_featured`, used by the promo carousel.
   static Future<List<Map<String, dynamic>>> Function() featured =
       _featuredFromFirestore;
+
+  /// Whether someone is signed in. Screens ask this instead of reading
+  /// Firebase directly, so a test or a recorder can stand in for a shopper.
+  static bool Function() signedIn = () => signedInUser != null;
+
+  /// Every order this shopper placed.
+  static Stream<List<Map<String, dynamic>>> Function() orders =
+      _ordersFromFirestore;
 
   /// Every product in the catalogue.
   static Stream<List<Map<String, dynamic>>> Function() products =
@@ -30,6 +39,9 @@ class ShopApi {
 
   static Future<List<Map<String, dynamic>>> _featuredFromFirestore() async =>
       toDocs(await FireStoreServices.getFeaturedProducts());
+
+  static Stream<List<Map<String, dynamic>>> _ordersFromFirestore() =>
+      FireStoreServices.getAllOrders().map<List<Map<String, dynamic>>>(toDocs);
 
   static Stream<List<Map<String, dynamic>>> _productsFromFirestore() =>
       FireStoreServices.allProducts().map<List<Map<String, dynamic>>>(toDocs);

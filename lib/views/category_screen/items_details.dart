@@ -34,6 +34,20 @@ class _ItemsDetailsState extends State<ItemsDetails> {
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
+    // One controller serves every product screen, so a product opening on top
+    // of another starts its own count at one instead of inheriting three.
+    final dynamic raw = widget.data;
+    final Map<String, dynamic> map = raw is DocumentSnapshot
+        ? Map<String, dynamic>.from(raw.data() as Map)
+        : Map<String, dynamic>.from(raw as Map);
+    final String id = raw is DocumentSnapshot ? raw.id : '${map['_id'] ?? ''}';
+    final ProductController controller = Get.put(ProductController());
+    if (controller.productId != id) {
+      controller.productId = id;
+      // The reset touches observables, so it waits for the build that is
+      // already running to finish; it lands before the next frame paints.
+      Future<void>.microtask(controller.resetValues);
+    }
   }
 
   void _onScroll() {

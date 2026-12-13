@@ -4,6 +4,15 @@ import 'package:get/get.dart';
 /// Arabic interface copy. Keys are the English source strings, so anything
 /// missing from this map falls back to English rather than breaking the screen.
 const Map<String, String> arStrings = <String, String>{
+  "My order": "طلباتي",
+  "Pull down to try again": "اسحب للأسفل للمحاولة مرة أخرى",
+  "Orders land here as soon as you check out.": "تظهر طلباتك هنا بمجرد إتمام الشراء.",
+  "The orders could not load": "تعذر تحميل الطلبات",
+  "Order": "طلب",
+  "No date": "بدون تاريخ",
+  "Delivered": "تم التوصيل",
+  "Placed": "تم الطلب",
+  "Preparing": "قيد التجهيز",
   "Wrong email or password. Tap \"Forgot password\" to reset it.": "البريد الإلكتروني أو كلمة المرور غير صحيحة. اضغط على «نسيت كلمة المرور» لإعادة تعيينها.",
   "No account with this email. Tap \"Sign up\" to create one.": "لا يوجد حساب بهذا البريد الإلكتروني. اضغط على «إنشاء حساب» لإنشاء واحد.",
   "This email is already registered. Sign in instead.": "هذا البريد الإلكتروني مسجل بالفعل. سجّل الدخول بدلًا من ذلك.",
@@ -194,9 +203,7 @@ const Map<String, String> arStrings = <String, String>{
   "Old Password": "كلمة المرور الحالية",
   "New Password": "كلمة المرور الجديدة",
   "Confirmed": "تم التأكيد",
-  "Delivered": "تم التوصيل",
-  "Placed": "تم الطلب",
-  "On delivery": "قيد التوصيل",
+      "On delivery": "قيد التوصيل",
   "On Delivery": "قيد التوصيل",
   "Unpaid": "غير مدفوع",
   "paid": "مدفوع",
