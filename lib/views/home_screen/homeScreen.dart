@@ -423,7 +423,7 @@ class _HomeBodyState extends State<HomeBody> {
 
   void _open(Map<String, dynamic> product) {
     if (!widget.interactive) return;
-    Get.to(() => ItemsDetails(
+    Get.to(preventDuplicates: false, () => ItemsDetails(
           title: '${product['p_name'] ?? ''}',
           data: product,
         ));

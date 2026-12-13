@@ -145,8 +145,18 @@ class _SimilarProductsState extends State<SimilarProducts> {
       color: whiteColor,
       borderRadius: Ordbek.cardRadius,
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => Get.to(() => ItemsDetails(title: name, data: other)),
+      // A plain opaque gesture on the whole card, so every pixel of it is the
+      // target: a ripple inside a clipped Material was losing the tap to the
+      // row's own scroll.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        // preventDuplicates is the whole fix: from a product screen the
+        // unnamed route already reads /ItemsDetails, so GetX refused the push
+        // and the shelf card did nothing at all.
+        onTap: () => Get.to(
+          () => ItemsDetails(title: name, data: other),
+          preventDuplicates: false,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

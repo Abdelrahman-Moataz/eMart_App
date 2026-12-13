@@ -76,7 +76,7 @@ class SearchScreen extends StatelessWidget {
                           .roundedSM
                           .padding(const EdgeInsets.all(12))
                           .make().onTap(() {
-                        Get.to(() => ItemsDetails(
+                        Get.to(preventDuplicates: false, () => ItemsDetails(
                           title: "${filtered[index]['p_name']}",
                           data: filtered[index],
                         ));

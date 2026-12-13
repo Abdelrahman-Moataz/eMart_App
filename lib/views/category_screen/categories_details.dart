@@ -113,7 +113,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
                   if (signedInUser != null) {
                     controller.checkIfFav(p);
                   }
-                  Get.to(() => ItemsDetails(
+                  Get.to(preventDuplicates: false, () => ItemsDetails(
                         title: '${p['p_name'] ?? p['name'] ?? ''}',
                         data: p,
                       ));

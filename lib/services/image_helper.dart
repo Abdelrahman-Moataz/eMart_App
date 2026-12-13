@@ -39,6 +39,30 @@ Widget imagePlaceholder({double? width, double? height}) {
   );
 }
 
+/// Decoded photo bytes, kept by their data URI.
+///
+/// A base64 photo used to be decoded into a fresh buffer on every build, and
+/// the image cache keys a memory image on that buffer, so every screen that
+/// showed the photo decoded it again: the shopper watched the picture arrive a
+/// second time on a product they had just tapped. One buffer per photo means
+/// one decode, and the card and the product screen share it.
+final Map<String, Uint8List> _decodedPhotos = <String, Uint8List>{};
+
+Uint8List? _photoBytes(String url) {
+  final Uint8List? cached = _decodedPhotos[url];
+  if (cached != null) return cached;
+  try {
+    final String raw = url.contains(',') ? url.split(',').last : url;
+    final Uint8List bytes = base64Decode(raw);
+    // A shop's worth of photos is bounded; keep the map from growing forever.
+    if (_decodedPhotos.length > 80) _decodedPhotos.clear();
+    _decodedPhotos[url] = bytes;
+    return bytes;
+  } catch (_) {
+    return null;
+  }
+}
+
 Widget productImage(
   dynamic data, {
   int index = 0,
@@ -51,19 +75,20 @@ Widget productImage(
   // Product photos can be a normal URL (seeded demo products) or a base64
   // data URI written straight into the document by the seller app.
   if (url.startsWith('data:image')) {
-    try {
-      final raw = url.contains(',') ? url.split(',').last : url;
-      return Image.memory(
-        base64Decode(raw),
-        width: width,
-        height: height,
-        fit: fit,
-        errorBuilder: (context, error, stack) =>
-            imagePlaceholder(width: width, height: height),
-      );
-    } catch (_) {
-      return imagePlaceholder(width: width, height: height);
-    }
+    final Uint8List? bytes = _photoBytes(url);
+    if (bytes == null) return imagePlaceholder(width: width, height: height);
+    return Image.memory(
+      bytes,
+      width: width,
+      height: height,
+      fit: fit,
+      // Never blank the frame while a decode settles, and keep the photo on
+      // screen when the same widget is rebuilt.
+      gaplessPlayback: true,
+      filterQuality: FilterQuality.low,
+      errorBuilder: (context, error, stack) =>
+          imagePlaceholder(width: width, height: height),
+    );
   }
   return Image.network(
     url,
