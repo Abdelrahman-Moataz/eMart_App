@@ -70,6 +70,7 @@ class Store {
   }) {
     late StreamController<List<Map<String, dynamic>>> controller;
     RealtimeChannel? channel;
+    StreamSubscription<AuthState>? authSub;
     bool closed = false;
 
     Future<void> refresh() async {
@@ -81,31 +82,66 @@ class Store {
       }
     }
 
+    // A channel that joins while nobody is signed in stays anonymous for the
+    // rest of its life: the client sets its token when the session arrives, but
+    // an already-joined channel is never re-authorised, so it receives nothing.
+    // Measured on the live project: subscribing before signing in gave zero
+    // events, subscribing after gave every one. So the channel is rebuilt when
+    // the person signs in or out. A token refresh does not need this - the
+    // client re-authorises the existing channel for that.
+    void openChannel() {
+      final RealtimeChannel ch = db.channel('store-live-${_channelSeq++}');
+      for (final String table in watch) {
+        ch.on(
+          RealtimeListenTypes.postgresChanges,
+          ChannelFilter(event: '*', schema: 'public', table: table),
+          (dynamic payload, [dynamic ref]) => refresh(),
+        );
+      }
+      ch.subscribe();
+      channel = ch;
+    }
+
+    void reopen() {
+      final RealtimeChannel? old = channel;
+      channel = null;
+      if (old != null) db.removeChannel(old);
+      try {
+        openChannel();
+      } catch (error) {
+        debugPrint('live: no realtime channel ($error)');
+      }
+      refresh();
+    }
+
     controller = StreamController<List<Map<String, dynamic>>>(
       onListen: () async {
         await refresh();
         if (closed) return;
-        // A live channel is an extra, not the read itself: the first read has
-        // already delivered what it could, and where there is no backend (a
-        // widget test) the screen shows that instead of crashing on the way to
-        // a channel it cannot open.
+        // A live channel is an extra, not the read itself: where there is no
+        // backend (a widget test) the screen shows the read's own error instead
+        // of crashing on the way to a channel it cannot open.
         try {
-          final RealtimeChannel ch = db.channel('store-live-${_channelSeq++}');
-          for (final String table in watch) {
-            ch.on(
-              RealtimeListenTypes.postgresChanges,
-              ChannelFilter(event: '*', schema: 'public', table: table),
-              (dynamic payload, [dynamic ref]) => refresh(),
-            );
-          }
-          ch.subscribe();
-          channel = ch;
+          openChannel();
         } catch (error) {
           debugPrint('live: no realtime channel ($error)');
+        }
+        try {
+          authSub = db.auth.onAuthStateChange.listen((AuthState state) {
+            if (closed) return;
+            if (state.event == AuthChangeEvent.signedIn ||
+                state.event == AuthChangeEvent.signedOut) {
+              reopen();
+            }
+          });
+        } catch (error) {
+          debugPrint('live: no auth listener ($error)');
         }
       },
       onCancel: () {
         closed = true;
+        authSub?.cancel();
+        authSub = null;
         final RealtimeChannel? ch = channel;
         channel = null;
         if (ch != null) db.removeChannel(ch);
