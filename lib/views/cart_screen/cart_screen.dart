@@ -8,6 +8,8 @@ import 'package:emart/views/cart_screen/shipping_screen.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
 import 'package:emart/widgets_common/our_button.dart';
 import 'package:emart/widgets_common/sign_in_required.dart';
+import 'package:emart/services/doc.dart';
+import 'package:emart/services/money.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({Key? key}) : super(key: key);
@@ -68,18 +70,21 @@ class CartScreen extends StatelessWidget {
                           itemBuilder: (BuildContext context, int index) {
                             return ListTile(
                               leading: productImage(
-                                {'p_imgs': [data[index]['img']]},
+                                <String, dynamic>{
+                                  'p_imgs': <dynamic>[
+                                    docField(data[index], 'img')
+                                  ]
+                                },
                                 width: 80,
                                 height: 80,
                               ),
                               title:
-                                  "${data[index]['title']} ( x${data[index]['qty']} )"
+                                  "${docText(data[index], 'title', fallback: tr('Product'))} ( x${docField(data[index], 'qty', fallback: 1)} )"
                                       .text
                                       .fontFamily(semibold)
                                       .size(16)
                                       .make(),
-                              subtitle: "${data[index]['tPrice']}"
-                                  .numCurrency
+                              subtitle: money(docField(data[index], 'tPrice'))
                                   .text
                                   .color(redColor)
                                   .fontFamily(semibold)

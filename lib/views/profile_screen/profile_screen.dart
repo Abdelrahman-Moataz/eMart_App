@@ -16,6 +16,7 @@ import 'package:emart/widgets_common/bg_widget.dart';
 import 'package:emart/widgets_common/sign_in_required.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:emart/services/doc.dart';
 
 /// The shopper's account.
 ///
@@ -46,7 +47,7 @@ class ProfileScreen extends StatelessWidget {
               );
             }
             final data = snapshot.data!;
-            final String name = '${data['name'] ?? ''}';
+            final String name = docText(data, 'name');
 
             return FutureBuilder(
               future: FireStoreServices.getCounts(),
@@ -59,8 +60,8 @@ class ProfileScreen extends StatelessWidget {
 
                 return ProfileBody(
                   name: name,
-                  email: '${data['email'] ?? ''}',
-                  imageUrl: '${data['imageUrl'] ?? ''}',
+                  email: docText(data, 'email'),
+                  imageUrl: docText(data, 'imageUrl'),
                   counts: counts,
                   onLogout: () async {
                     await Get.put(AuthController()).signOutMethod(context);

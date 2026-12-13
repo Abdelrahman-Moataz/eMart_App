@@ -6,6 +6,7 @@ import 'package:emart/services/image_helper.dart';
 import 'package:emart/controllers/profile_controller.dart';
 import 'package:emart/widgets_common/bg_widget.dart';
 import 'package:emart/widgets_common/our_button.dart';
+import 'package:emart/services/doc.dart';
 
 class EditProfileImage extends StatelessWidget {
   final dynamic data;
@@ -30,7 +31,8 @@ class EditProfileImage extends StatelessWidget {
               children: [
                 /// if data image url and controller path is empty
 
-                data['imageUrl'] == '' && controller.profileImPath.isEmpty
+                docText(data, 'imageUrl').isEmpty &&
+                        controller.profileImPath.isEmpty
                     ? Image.asset(
                         emptyProfile,
                         width: 100,
@@ -39,8 +41,13 @@ class EditProfileImage extends StatelessWidget {
 
                     ///if data is not empty but controller path in empty
 
-                    : data['imageUrl'] != '' && controller.profileImPath.isEmpty
-                        ? avatarImage(data['imageUrl'], width: 100).box.roundedFull.clip(Clip.antiAlias).make()
+                    : docText(data, 'imageUrl').isNotEmpty &&
+                            controller.profileImPath.isEmpty
+                        ? avatarImage(docText(data, 'imageUrl'), width: 100)
+                            .box
+                            .roundedFull
+                            .clip(Clip.antiAlias)
+                            .make()
 
                         /// else if controller path is not empty but data image url is
 
@@ -83,7 +90,8 @@ class EditProfileImage extends StatelessWidget {
                                 VxToast.show(context, msg: tr("Updated"));
                                 controller.isLoading(false);
                               } else {
-                                controller.profileImageLink = data['imageUrl'];
+                                controller.profileImageLink =
+                                    docText(data, 'imageUrl');
                                 VxToast.show(context, msg: tr("Wrong one"));
                                 controller.isLoading(false);
                               }

@@ -3,6 +3,8 @@ import 'package:emart/l10n/tr.dart';
 import 'package:emart/services/auth_errors.dart';
 import 'package:emart/controllers/home_controller.dart';
 import 'dart:math';
+import 'package:emart/services/doc.dart';
+import 'package:emart/services/product_fields.dart';
 
 class CartController extends GetxController {
   var totalP = 0.obs;
@@ -26,7 +28,9 @@ class CartController extends GetxController {
   calculate(data) {
     totalP.value = 0;
     for (var i = 0; i < data.length; i++) {
-      totalP.value = totalP.value + int.parse(data[i]['tPrice'].toString());
+      // tPrice is a number in some cart documents and text in others, and it
+      // can be missing. int.parse on "1,299" throws, which froze the cart.
+      totalP.value = totalP.value + moneyValue(docField(data[i], 'tPrice'));
     }
   }
 

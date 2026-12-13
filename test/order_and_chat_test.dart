@@ -6,6 +6,7 @@
 // screen.
 
 import 'package:emart/l10n/tr.dart';
+import 'package:emart/services/doc.dart';
 import 'package:emart/views/order_screen/orders_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +17,8 @@ class _StrictDoc {
   _StrictDoc(this.fields);
 
   final Map<String, dynamic> fields;
+
+  Map<String, dynamic> data() => fields;
 
   dynamic operator [](String key) {
     if (!fields.containsKey(key)) {

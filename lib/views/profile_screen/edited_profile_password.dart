@@ -5,6 +5,7 @@ import 'package:emart/widgets_common/bg_widget.dart';
 import 'package:emart/widgets_common/auth_error_banner.dart';
 import 'package:emart/widgets_common/custom_textfield.dart';
 import 'package:emart/widgets_common/our_button.dart';
+import 'package:emart/services/doc.dart';
 
 class EditProfilePassword extends StatelessWidget {
   final dynamic data;
@@ -111,7 +112,7 @@ class EditProfilePassword extends StatelessWidget {
                               // by comparing against a copy in the database.
                               final String? error =
                                   await controller.changeAuthPassword(
-                                email: '${data['email']}',
+                                email: docText(data, 'email'),
                                 password: controller.oldPassController.text,
                                 newPassword: controller.newPassController.text,
                               );

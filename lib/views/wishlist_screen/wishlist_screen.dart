@@ -5,6 +5,8 @@ import 'package:emart/services/firestore_services.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
 import 'package:emart/services/image_helper.dart';
 import 'package:emart/widgets_common/sign_in_required.dart';
+import 'package:emart/services/doc.dart';
+import 'package:emart/services/money.dart';
 
 class WishListScreen extends StatelessWidget {
   const WishListScreen({Key? key}) : super(key: key);
@@ -47,13 +49,12 @@ class WishListScreen extends StatelessWidget {
                           width: 80,
                           fit: BoxFit.cover,
                         ),
-                        title: "${data[index]['p_name']}"
+                        title: docText(data[index], 'p_name', fallback: tr('Product'))
                             .text
                             .fontFamily(semibold)
                             .size(16)
                             .make(),
-                        subtitle: "${data[index]['p_price']}"
-                            .numCurrency
+                        subtitle: money(docField(data[index], 'p_price'))
                             .text
                             .color(redColor)
                             .fontFamily(semibold)

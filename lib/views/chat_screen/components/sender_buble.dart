@@ -1,5 +1,6 @@
 import 'package:emart/consts/consts.dart';
 import 'package:emart/services/dates.dart';
+import 'package:emart/services/doc.dart';
 
 /// One message in a conversation.
 ///
@@ -7,11 +8,11 @@ import 'package:emart/services/dates.dart';
 /// caller's decision, because only the caller knows who sent it.
 Widget senderBubble(dynamic data,
     {String senderName = '', bool isMine = false}) {
-  var t = data['created_on'] == null
-      ? DateTime.now()
-      : data['created_on'].toDate();
+  // The stamp may be a Timestamp, an ISO string or missing entirely; a
+  // message with no readable date shows the current time rather than throwing.
+  final DateTime t = asDateTime(docField(data, 'created_on')) ?? DateTime.now();
 
-  var time = formatTime(t);
+  final String time = formatTime(t);
 
   final bool mine = isMine;
 
@@ -39,7 +40,7 @@ Widget senderBubble(dynamic data,
         children: [
           //todo check this one after making the seller app
           senderName.text.color(whiteColor.withOpacity(0.5)).make(),
-          "${data['msg']}".text.white.size(16).make(),
+          docText(data, 'msg').text.white.size(16).make(),
           5.heightBox,
           time.text.color(whiteColor.withOpacity(0.5)).make(),
         ],

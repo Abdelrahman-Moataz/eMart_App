@@ -1,3 +1,5 @@
+import 'package:emart/services/doc.dart';
+
 /// Reading a product's price and stock without guessing their type.
 ///
 /// The catalogue has two shapes: the seeded products store p_price and
@@ -5,18 +7,16 @@
 /// as text. A screen that calls int.parse() on the number shape throws, and a
 /// thrown error inside a button's handler leaves the screen exactly as it was -
 /// which looks like a dead button, not like a failure.
-int productPrice(dynamic data) => _asInt(data is Map ? data['p_price'] : null);
+int productPrice(dynamic data) => _asInt(docField(data, 'p_price'));
 
-int productStock(dynamic data) =>
-    _asInt(data is Map ? data['p_quantity'] : null);
+int productStock(dynamic data) => _asInt(docField(data, 'p_quantity'));
 
 /// The product's description, or an empty string when it has none.
 ///
 /// A missing field used to print the word "null" on the product screen. An
 /// empty answer lets the screen hide the whole section instead.
 String productDesc(dynamic data) {
-  if (data is! Map) return '';
-  final dynamic raw = data['p_desc'];
+  final dynamic raw = docField(data, 'p_desc');
   if (raw == null) return '';
   final String text = '$raw'.trim();
   return text.toLowerCase() == 'null' ? '' : text;

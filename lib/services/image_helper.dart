@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:emart/services/doc.dart';
 
 /// Product image helpers.
 ///
@@ -11,7 +12,7 @@ import 'package:flutter/material.dart';
 
 String? productImageUrl(dynamic data, {int index = 0}) {
   if (data == null) return null;
-  final dynamic raw = data['p_imgs'];
+  final dynamic raw = docData(data)?['p_imgs'];
   if (raw is! List || raw.isEmpty || index >= raw.length) return null;
   final dynamic url = raw[index];
   if (url is! String || url.trim().isEmpty) return null;
@@ -21,7 +22,7 @@ String? productImageUrl(dynamic data, {int index = 0}) {
 /// Number of usable image entries on a product document.
 int productImageCount(dynamic data) {
   if (data == null) return 0;
-  final dynamic raw = data['p_imgs'];
+  final dynamic raw = docData(data)?['p_imgs'];
   return raw is List ? raw.length : 0;
 }
 
@@ -103,7 +104,7 @@ Widget productImage(
 /// Colours stored on a product, always a list of ints.
 List<int> productColors(dynamic data) {
   if (data == null) return const [];
-  final dynamic raw = data['p_colors'];
+  final dynamic raw = docData(data)?['p_colors'];
   if (raw is! List) return const [];
   return raw.whereType<int>().toList();
 }

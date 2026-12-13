@@ -6,6 +6,7 @@ import 'package:emart/theme/ordbek.dart';
 import 'package:emart/views/order_screen/orders_details.dart';
 import 'package:emart/widgets_common/ordbek_widgets.dart';
 import 'package:emart/widgets_common/sign_in_required.dart';
+import 'package:emart/services/doc.dart';
 
 /// What the shopper ordered.
 ///

@@ -4,6 +4,7 @@ import 'package:emart/widgets_common/ordbek_widgets.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/views/chat_screen/chat_screen.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
+import 'package:emart/services/doc.dart';
 
 class MessagesScreen extends StatelessWidget {
   const MessagesScreen({Key? key}) : super(key: key);
@@ -41,7 +42,10 @@ class MessagesScreen extends StatelessWidget {
                         child: ListTile(
                           onTap: (){
                             Get.to(()=> const ChatScreen(),
-                              arguments: [data[index]['friend_name'],data[index]['toId']],
+                              arguments: [
+                                docText(data[index], 'friend_name'),
+                                docText(data[index], 'toId'),
+                              ],
                             );
                           },
                           leading: const CircleAvatar(
@@ -51,8 +55,12 @@ class MessagesScreen extends StatelessWidget {
                               color: whiteColor,
                             ),
                           ),
-                          title: "${data[index]['friend_name']}".text.fontFamily(semibold).color(darkFontGrey).make(),
-                          subtitle: "${data[index]['last_msg']}".text.make(),
+                          title: docText(data[index], 'friend_name')
+                              .text
+                              .fontFamily(semibold)
+                              .color(darkFontGrey)
+                              .make(),
+                          subtitle: docText(data[index], 'last_msg').text.make(),
                         ),
                       );
                       },

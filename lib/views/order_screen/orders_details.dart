@@ -1,11 +1,22 @@
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
-import 'package:emart/views/order_screen/components/order_place_details.dart';
-import 'package:intl/intl.dart' as intl;
+import 'package:emart/services/doc.dart';
+import 'package:emart/services/money.dart';
+import 'package:emart/widgets_common/ordbek_widgets.dart';
 
+import 'components/order_place_details.dart';
 import 'components/order_status.dart';
-import 'package:emart/services/dates.dart';
 
+/// One order, in full.
+///
+/// Order documents do not share a shape: the app writes some, the seeded ones
+/// carry others, and a field can be missing entirely. Reading one field at a
+/// time with `order['field']` threw "field does not exist within the
+/// DocumentSnapshotPlatform" and took the screen down, which is what the
+/// shopper saw when they tapped an order. Every read here goes through the
+/// tolerant readers in services/doc.dart, so a missing field, a date stored as
+/// text, a price stored as text or an empty item list renders as absent or
+/// empty instead of throwing.
 class OrdersDetails extends StatelessWidget {
   final dynamic data;
 
@@ -13,6 +24,7 @@ class OrdersDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Map<String, dynamic>? order = docData(data);
     return Scaffold(
       backgroundColor: whiteColor,
       appBar: AppBar(
@@ -22,172 +34,211 @@ class OrdersDetails extends StatelessWidget {
             .color(darkFontGrey)
             .make(),
       ),
-      body: Padding(
+      body: order == null
+          ? EmptyState(
+              icon: Icons.receipt_long_outlined,
+              title: tr('This order could not be read'),
+              subtitle: tr('Go back and open it again'),
+            )
+          : _body(order),
+    );
+  }
+
+  Widget _body(Map<String, dynamic> order) {
+    final List<Map<String, dynamic>> items = docMaps(order, 'orders');
+    final String date = orderDate(order);
+
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      child: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Column(
-            children: [
+        child: Column(
+          children: [
+            orderStatus(
+              color: redColor,
+              icon: Icons.done,
+              title: tr('Placed'),
+              showDone: docFlag(order, 'order_placed'),
+            ),
+            orderStatus(
+              color: Colors.blue,
+              icon: Icons.thumb_up,
+              title: tr('Confirmed'),
+              showDone: docFlag(order, 'order_confirmed'),
+            ),
+            orderStatus(
+              color: Colors.yellow,
+              icon: Icons.car_crash,
+              title: tr('On delivery'),
+              showDone: docFlag(order, 'order_on_delivery'),
+            ),
+            orderStatus(
+              color: Colors.purple,
+              icon: Icons.done_all_rounded,
+              title: tr('Delivered'),
+              showDone: docFlag(order, 'order_delivered'),
+            ),
+            if (docFlag(order, 'order_returned'))
               orderStatus(
                 color: redColor,
-                icon: Icons.done,
-                title: "placed",
-                showDone: data['order_placed'],
+                icon: Icons.assignment_return,
+                title: tr('Returned'),
+                showDone: true,
               ),
-              orderStatus(
-                color: Colors.blue,
-                icon: Icons.thumb_up,
-                title: tr("Confirmed"),
-                showDone: data['order_confirmed'],
-              ),
-              orderStatus(
-                color: Colors.yellow,
-                icon: Icons.car_crash,
-                title: tr("On delivery"),
-                showDone: data['order_on_delivery'],
-              ),
-              orderStatus(
-                color: Colors.purple,
-                icon: Icons.done_all_rounded,
-                title: tr("Delivered"),
-                showDone: data['order_delivered'],
-              ),
-              if (orderField(data, 'order_returned') == true)
-                orderStatus(
-                  color: redColor,
-                  icon: Icons.assignment_return,
-                  title: tr("Returned"),
-                  showDone: true,
-                ),
-              const Divider(),
-              10.heightBox,
-              Column(
-                children: [
-                  orderPlaceDetails(
-                      d1: data['order_code'],
-                      d2: data['shipping_method'],
-                      title1: "Order Code",
-                      title2: "Shipping method"),
-                  orderPlaceDetails(
-                      d1: orderDate(data),
-                      d2: data['payment_method'] ?? cashOnDelivery,
-                      title1: "Order Date",
-                      title2: "Payment method"),
-                  orderPlaceDetails(
-                      d1: data['payment_status'] ?? paymentStatusUnpaid,
-                      d2: 'order placed',
-                      title1: "Payment Status",
-                      title2: "Delivery Status"),
-                  Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            tr("Shipping Address").text.fontFamily(semibold).make(),
-                            "${data['order_by_name']}".text.make(),
-                            "${data['order_by_email']}".text.make(),
-                            "${data['order_by_address']}".text.make(),
-                            "${data['order_by_city']}".text.make(),
-                            "${data['order_by_state']}".text.make(),
-                            "${data['order_by_phone']}".text.make(),
-                            "${data['order_by_postalCode']}".text.make(),
-                          ],
-                        ),
-                        SizedBox(
-                          width: 130,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              tr("Total Amount").text.fontFamily(semibold).make(),
-                              "${data['total_amount']}"
-                                  .text
-                                  .color(redColor)
-                                  .fontFamily(bold)
-                                  .make(),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                ],
-              ).box.outerShadowSm.white.make(),
-              const Divider(),
-              10.heightBox,
-              "Order Product"
-                  .text
-                  .size(16)
-                  .color(darkFontGrey)
-                  .fontFamily(semibold)
-                  .makeCentered(),
-              10.heightBox,
+            const Divider(),
+            10.heightBox,
+            Column(
+              children: [
+                orderPlaceDetails(
+                    d1: docText(order, 'order_code', fallback: tr('No code')),
+                    d2: docText(order, 'shipping_method',
+                        fallback: tr('Not set')),
+                    title1: tr('Order Code'),
+                    title2: tr('Shipping method')),
+                orderPlaceDetails(
+                    d1: date.isEmpty ? tr('No date') : date,
+                    d2: docText(order, 'payment_method',
+                        fallback: cashOnDelivery),
+                    title1: tr('Order Date'),
+                    title2: tr('Payment method')),
+                orderPlaceDetails(
+                    d1: docText(order, 'payment_status',
+                        fallback: paymentStatusUnpaid),
+                    d2: _deliveryStatus(order),
+                    title1: tr('Payment Status'),
+                    title2: tr('Delivery Status')),
+                _address(order),
+              ],
+            ).box.outerShadowSm.white.make(),
+            const Divider(),
+            10.heightBox,
+            tr('Order Product')
+                .text
+                .size(16)
+                .color(darkFontGrey)
+                .fontFamily(semibold)
+                .makeCentered(),
+            10.heightBox,
+            if (items.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                child: tr('No products in this order')
+                    .text
+                    .color(darkFontGrey)
+                    .makeCentered(),
+              )
+            else
               ListView(
                 physics: const NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
-                children: List.generate(data['orders'], (index) {
+                children: List<Widget>.generate(items.length, (int index) {
+                  final Map<String, dynamic> item = items[index];
+                  final dynamic color = docField(item, 'color');
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       orderPlaceDetails(
-                          title1: data['orders'][index]['title'],
-                          title2: data['orders'][index]['tPrice'],
-                          d1: "${data['orders'][index]['qty']}x",
-                          d2: "Refundable"),
+                          title1: docText(item, 'title',
+                              fallback: tr('Product')),
+                          title2: money(docField(item, 'tPrice', fallback: 0)),
+                          d1: '${docField(item, 'qty', fallback: 1)}x',
+                          d2: tr('Refundable')),
                       // A product sold without a colour has none to show, and
                       // Color(null) would throw and take the whole screen down.
-                      if (data['orders'][index]['color'] is int)
+                      if (color is int)
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Container(
                             width: 30,
                             height: 20,
-                            color: Color(data['orders'][index]['color']),
+                            color: Color(color),
                           ),
                         ),
                       const Divider(),
                     ],
                   );
-                }).toList(),
+                }),
               )
                   .box
                   .outerShadowMd
                   .white
                   .margin(const EdgeInsets.only(bottom: 4))
                   .make(),
-              20.heightBox,
+            20.heightBox,
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Only a flag that is set names a state; an order carrying none says so.
+  String _deliveryStatus(Map<String, dynamic> order) {
+    if (docFlag(order, 'order_delivered')) return tr('Delivered');
+    if (docFlag(order, 'order_on_delivery')) return tr('On delivery');
+    if (docFlag(order, 'order_placed')) return tr('Placed');
+    return tr('Not set');
+  }
+
+  Widget _address(Map<String, dynamic> order) {
+    final List<String> lines = <String>[
+      docText(order, 'order_by_name'),
+      docText(order, 'order_by_email'),
+      docText(order, 'order_by_address'),
+      docText(order, 'order_by_city'),
+      docText(order, 'order_by_state'),
+      docText(order, 'order_by_phone'),
+      docText(order, 'order_by_postalCode'),
+    ].where((String line) => line.isNotEmpty).toList();
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              tr("Shipping Address").text.fontFamily(semibold).make(),
+              if (lines.isEmpty)
+                tr('Not set').text.make()
+              else
+                for (final String line in lines)
+                  Text(
+                    line,
+                    // A Latin address inside an Arabic page reads backwards
+                    // ("Nile Street, Apt 4 12") unless its own direction is
+                    // stated. Arabic lines keep the page's direction.
+                    textDirection: _lineDirection(line),
+                    style: const TextStyle(color: darkFontGrey),
+                  ),
             ],
           ),
-        ),
+          SizedBox(
+            width: 130,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                tr("Total Amount").text.fontFamily(semibold).make(),
+                // The page's own direction, exactly as the orders list draws
+                // the same amount: forcing left-to-right here put the
+                // currency before the number.
+                money(docField(order, 'total_amount', fallback: 0))
+                    .text
+                    .color(redColor)
+                    .fontFamily(bold)
+                    .make(),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Reads an optional field from an order document.
-///
-/// Order documents in the demo shop, and older ones in the wild, do not all
-/// carry every field. Reading a missing field throws "field does not exist
-/// within the DocumentSnapshotPlatform", which is what crashed this screen;
-/// a missing field is an absent value, not an error.
-dynamic orderField(dynamic data, String field, {dynamic fallback}) {
-  try {
-    return data[field] ?? fallback;
-  } catch (_) {
-    return fallback;
-  }
-}
-
-/// The order date, formatted, whether it was stored as a timestamp or as text.
-String orderDate(dynamic data) {
-  final dynamic raw = orderField(data, 'order_date');
-  if (raw == null) return '';
-  // Stored as a Timestamp by the app, but a seeded order carries an ISO
-  // string: both format, and an unreadable one shows as empty instead of
-  // taking the screen down.
-  return formatDate(raw);
+/// Latin and numeric lines read left to right; Arabic lines right to left.
+TextDirection _lineDirection(String text) {
+  final bool hasArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(text);
+  return hasArabic ? TextDirection.rtl : TextDirection.ltr;
 }

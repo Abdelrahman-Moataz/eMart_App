@@ -8,6 +8,7 @@ import 'package:emart/views/chat_screen/components/sender_buble.dart';
 import 'package:emart/widgets_common/custom_textfield.dart';
 import 'package:emart/widgets_common/ordbek_widgets.dart';
 import 'package:emart/services/data_errors.dart';
+import 'package:emart/services/doc.dart';
 
 /// One conversation.
 ///
@@ -147,7 +148,7 @@ class ChatMessageList extends StatelessWidget {
       itemCount: newestFirst.length,
       itemBuilder: (context, index) {
         final data = newestFirst[index];
-        final bool mine = data['uid'] == myUid;
+        final bool mine = docText(data, 'uid') == myUid;
         return Align(
           // End and start, not left and right: in Arabic the whole row mirrors,
           // and a shopper's own messages swap sides with it.
