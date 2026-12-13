@@ -13,6 +13,7 @@ What is in this folder:
 | `migrations/0004_views.sql` | the shapes the screens already read |
 | `migrations/0005_storage.sql` | the two image buckets and their policies |
 | `migrations/0006_rpcs.sql` | the two multi-row writes, as one call each |
+| `migrations/0007_realtime.sql` | the watched tables, for the live screens |
 | `tests/rls_test.sql` | the policy test suite (one transaction, rolled back) |
 | `tests/run-local.sh` | how to run the tests on a local Postgres |
 | `import/` | the Firestore to Supabase import script |
@@ -117,14 +118,40 @@ Every rule in the file, and where it went. `0002_rls.sql` quotes each rule above
 Nothing else differs. `products` read stays public, `reviews` read stays public, the catalogue
 renders before sign-in, and the order state machine is the same four fields.
 
-## 3. Realtime is the real app-side change
+## 3. Realtime
 
-Both apps use `.snapshots()` streams on nearly every screen. Supabase's equivalent is a realtime
-subscription on a table, which has to be enabled per table and which also honours row level
-security. The screens will need `stream()` instead of `snapshots()`, and the tables
-`products`, `cart`, `orders`, `order_items`, `chats`, `messages` and `reviews` need adding to the
-realtime publication. That is the largest single piece of app work in the move, and it is why I have
-not touched either app yet.
+Decided: realtime, not polling. Both apps already behave like live screens.
+
+`0007_realtime.sql` puts the nine tables the apps watch into the `supabase_realtime` publication and
+sets `replica identity full` on each, so a change event carries the whole row. Without the second
+part, an update event carries only the id, and row level security, which decides per subscriber
+whether a row may be sent, has nothing to check. Realtime runs the same policies as a select, so no
+separate permission model is needed. The migration is idempotent: running it twice logs "already
+watched" and changes nothing.
+
+Watched: `profiles`, `vendors`, `products`, `cart`, `orders`, `order_items`, `reviews`, `chats`,
+`messages`. The views are not broadcast (views never are), so a screen reading `orders_with_items`
+watches `orders` and `order_items` and re-reads the view when either changes.
+
+**Free-plan limits that matter** (supabase.com/docs/guides/realtime/limits and /pricing, read
+today):
+
+| Limit | Free | What it means here |
+| --- | --- | --- |
+| Concurrent connections | 200 | one per open app; a demo catalogue will not come close |
+| Messages per second | 100 | one change fans out to each watcher; a demo will not come close |
+| Channel joins per second | 100 | one per screen open; fine |
+| Channels per connection | 100 | we use one per watched table, nine at most |
+| Database | 500 MB | the catalogue is text; the photos are not in it |
+| File storage | 1 GB | the images move here; the dry run will report bytes |
+| Egress | 5 GB / month | catalogue reads and images; watch it if photos are large |
+| Auth users (MAU) | 50,000 | irrelevant at demo scale |
+| Projects | 2 active | why the new project needs one of his slots freed |
+| Idle | pauses after 1 week of inactivity | a paused project needs a click to wake |
+
+None of these are a risk at demo scale. The two that could bite are the 1 GB of storage if the
+base64 photos turn out large (the dry run answers that before anything moves) and the project
+pausing after a week of no traffic, which is worth knowing before handing him a link.
 
 ## 4. Images
 
@@ -208,14 +235,61 @@ server package installed, `tests/run-local.sh` is the entry point.
 - **The security rules in Firebase stay live** until they are deployed closed, so nothing is lost by
   keeping them as they are during the transition.
 
-## 8. Open questions
+## 8. The write helper
 
-1. Should these migrations be committed to `eMart_App` (the buyer repo) or a separate repo? I have
-   not committed or pushed anything; both repos are still clean.
-2. Supabase project URL and keys. The migrations can be applied with `supabase db push` or by pasting
-   them in the SQL editor in order; the import needs the URL, the service role key and a Firebase
-   service account key.
-3. Realtime: enable it for the seven tables above, or start with plain queries and polling on the
-   screens that matter? Realtime is the closer match to today's behaviour.
-4. Do the imported accounts set their passwords by "forgot password" in the app, or should the import
-   send invite emails instead? Invites need the SMTP settings to be configured in Supabase first.
+A refused write in Firestore throws. A refused write in Postgres touches zero rows and succeeds.
+That difference is the most dangerous part of this port: a button that silently does nothing is worse
+than one that shows an error, and nothing in either app checks today, because it never had to.
+
+So: one helper, and every write goes through it.
+
+```dart
+// services/write_guard.dart, one per app (same code, different import path)
+Future<void> guardedWrite(Future<dynamic> Function() write) async {
+  // runs the write, counts the rows it returned, and
+  //  - returns quietly when at least one row changed
+  //  - throws a DataRefused exception when none did
+}
+```
+
+- **Counting rows.** Every write asks for the rows back (`select()`), so a refusal arrives as an
+  empty list rather than an error. `guardedWrite` treats zero rows as a refusal.
+- **The sentence on the screen** comes from the existing `friendlyDataError()` in
+  `lib/services/data_errors.dart`, which already returns the app's language through `tr()`:
+  "You do not have access to this. Sign in again." for a refusal, the offline sentence for a
+  network failure, and the raw text only to the log. No new copy, no new translation keys.
+- **Where it goes.** Every write in both apps, 29 call sites:
+
+  buyer (`eMart_App/lib`): `controllers/product_controller.dart` (cart add, two product writes),
+  `controllers/cart_controller.dart` (order, cart delete), `controllers/profile_controller.dart`
+  (three profile writes), `controllers/chat_controller.dart` (open chat, chat update, message),
+  `controllers/review_controller.dart`, `controllers/auth_controller.dart`,
+  `views/home_screen/homeScreen.dart` (wishlist toggle),
+  `views/wishlist_screen/wishlist_screen.dart` (wishlist remove),
+  `services/firestore_services.dart` (cart delete).
+
+  seller (`seller_app/lib`): `controllers/products_controller.dart` (five writes),
+  `controllers/profile_controller.dart` (four), `controllers/auth_controller.dart`,
+  `views/messages_screen/chat_screen.dart` (chat update, message).
+
+- **Order and chat writes** call `place_order()` and `open_chat()` instead, and those cannot
+  half-succeed, so they go through the same helper for the error sentence, not for the count.
+
+## 9. Open questions
+
+Settled: the migrations live in `eMart_App/supabase/` on a branch, not on `main`; realtime rather
+than polling; imported accounts set their passwords through "forgot password" in the app, no invite
+emails; the seller repo is untouched until its turn.
+
+Still open:
+
+1. **The Supabase project.** Both free slots are in use and he is choosing which to pause. The
+   migrations and the import both wait on the URL and keys, and the service role key must not come
+   through chat.
+2. **The write helper's timing.** It is app-side code, and the instruction is also that no app code
+   starts until the project exists and the migrations are applied. The helper needs the `supabase`
+   package in each app's `pubspec.yaml` to compile, which is itself an app change. My reading is
+   that it lands with the port, first thing, before any screen is converted; say if it should go in
+   ahead of the project instead.
+3. **The import dry run** reports bytes for the photos before anything moves. If they exceed the
+   1 GB of free storage, the answer is to re-encode the photos smaller, not to buy storage.
