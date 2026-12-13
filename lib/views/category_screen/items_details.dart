@@ -572,7 +572,7 @@ class _AddToCartBarState extends State<_AddToCartBar> {
                           : Row(
                               key: const ValueKey<String>('idle'),
                               children: [
-                                const SizedBox(width: 6),
+                                const SizedBox(width: 4),
                                 Icon(
                                   live
                                       ? Icons.shopping_bag_rounded
@@ -581,22 +581,27 @@ class _AddToCartBarState extends State<_AddToCartBar> {
                                   size: 20,
                                 ),
                                 10.widthBox,
-                                Text(
-                                  live
-                                      ? tr('Add to cart')
-                                      : tr('Out of stock'),
-                                  style: TextStyle(
-                                    fontFamily: Ordbek.font,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.2,
-                                    color: live ? whiteColor : fontGrey,
+                                Flexible(
+                                  child: Text(
+                                    live
+                                        ? tr('Add to cart')
+                                        : tr('Out of stock'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontFamily: Ordbek.font,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.2,
+                                      color: live ? whiteColor : fontGrey,
+                                    ),
                                   ),
                                 ),
-                                const Spacer(),
+                                const SizedBox(width: 12),
                                 if (live)
                                   Text(
                                     widget.total,
+                                    maxLines: 1,
                                     style: const TextStyle(
                                       fontFamily: Ordbek.font,
                                       fontSize: 15,
@@ -604,7 +609,7 @@ class _AddToCartBarState extends State<_AddToCartBar> {
                                       color: whiteColor,
                                     ),
                                   ),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: 4),
                               ],
                             ),
                     ),
