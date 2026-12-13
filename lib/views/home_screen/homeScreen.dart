@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:emart/consts/consts.dart';
+import 'package:emart/services/store.dart';
 import 'package:emart/controllers/home_controller.dart';
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/services/firestore_services.dart';
@@ -395,11 +396,7 @@ class _HomeBodyState extends State<HomeBody> {
       }
     });
     try {
-      await fireStore.collection(productsCollection).doc(id).update({
-        'p_wishlist': wasSaved
-            ? FieldValue.arrayRemove([user.uid])
-            : FieldValue.arrayUnion([user.uid]),
-      });
+      await Store.setWishlisted('$id', !wasSaved);
       if (!wasSaved) _snack(tr('Saved to favourites'));
     } catch (_) {
       if (mounted) {
@@ -684,8 +681,9 @@ class _CartAction extends StatelessWidget {
     return StreamBuilder(
       stream: FireStoreServices.getCart(user.uid),
       builder: (context, snapshot) {
-        final int count =
-            snapshot.hasData ? (snapshot.data as QuerySnapshot).docs.length : 0;
+        final int count = snapshot.hasData
+            ? (snapshot.data as List<dynamic>).length
+            : 0;
         return Stack(
           clipBehavior: Clip.none,
           children: [

@@ -54,20 +54,87 @@ Widget _app(Widget child, Locale locale) => GetMaterialApp(
       ),
     );
 
-/// A message document without a Firebase project behind it.
-class _FakeDoc implements QueryDocumentSnapshot<Map<String, dynamic>> {
+/// A message row without a backend behind it.
+class _FakeDoc implements Map<String, dynamic> {
   _FakeDoc(this._fields);
 
   final Map<String, dynamic> _fields;
 
-  @override
   String get id => 'doc';
 
-  @override
   Map<String, dynamic> data() => _fields;
 
   @override
-  dynamic operator [](Object key) => _fields[key];
+  dynamic operator [](Object? key) => _fields[key];
+
+  @override
+  void operator []=(String key, dynamic value) => _fields[key] = value;
+
+  @override
+  void addAll(Map<String, dynamic> other) => _fields.addAll(other);
+
+  @override
+  void addEntries(Iterable<MapEntry<String, dynamic>> newEntries) =>
+      _fields.addEntries(newEntries);
+
+  @override
+  Map<RK, RV> cast<RK, RV>() => _fields.cast<RK, RV>();
+
+  @override
+  void clear() => _fields.clear();
+
+  @override
+  bool containsKey(Object? key) => _fields.containsKey(key);
+
+  @override
+  bool containsValue(Object? value) => _fields.containsValue(value);
+
+  @override
+  Iterable<MapEntry<String, dynamic>> get entries => _fields.entries;
+
+  @override
+  void forEach(void Function(String key, dynamic value) action) =>
+      _fields.forEach(action);
+
+  @override
+  bool get isEmpty => _fields.isEmpty;
+
+  @override
+  bool get isNotEmpty => _fields.isNotEmpty;
+
+  @override
+  Iterable<String> get keys => _fields.keys;
+
+  @override
+  int get length => _fields.length;
+
+  @override
+  Map<K2, V2> map<K2, V2>(
+          MapEntry<K2, V2> Function(String key, dynamic value) convert) =>
+      _fields.map(convert);
+
+  @override
+  dynamic putIfAbsent(String key, dynamic Function() ifAbsent) =>
+      _fields.putIfAbsent(key, ifAbsent);
+
+  @override
+  dynamic remove(Object? key) => _fields.remove(key);
+
+  @override
+  void removeWhere(bool Function(String key, dynamic value) test) =>
+      _fields.removeWhere(test);
+
+  @override
+  dynamic update(String key, dynamic Function(dynamic value) update,
+          {dynamic Function()? ifAbsent}) =>
+      _fields.update(key, update, ifAbsent: ifAbsent);
+
+  @override
+  void updateAll(dynamic Function(String key, dynamic value) update) =>
+      _fields.updateAll(update);
+
+  @override
+  Iterable<dynamic> get values => _fields.values;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -164,8 +231,7 @@ void main() {
   testWidgets('the conversation opens at the newest message, at the bottom',
       (WidgetTester tester) async {
     await tester.binding.setSurfaceSize(phone);
-    final List<QueryDocumentSnapshot<Map<String, dynamic>>> docs =
-        <QueryDocumentSnapshot<Map<String, dynamic>>>[
+    final List<Map<String, dynamic>> docs = <Map<String, dynamic>>[
       _FakeDoc(<String, dynamic>{
         'uid': 'shop',
         'msg': 'first message',

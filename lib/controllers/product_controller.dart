@@ -1,14 +1,13 @@
-
-
 import 'package:emart/consts/consts.dart';
 import 'package:emart/services/auth_errors.dart';
+import 'package:emart/services/data_errors.dart';
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/models/categories_model.dart';
+import 'package:emart/services/store.dart';
 import 'package:emart/views/auth_screen/login_screen.dart';
 import 'package:flutter/services.dart';
 
-class ProductController extends GetxController{
-
+class ProductController extends GetxController {
   // A product screen opens with one in the basket, so the total shows the
   // price straight away and Add to cart works on the first tap. Starting at 0
   // meant a fresh product could not be added at all.
@@ -24,41 +23,37 @@ class ProductController extends GetxController{
   /// shopper from product to product.
   String productId = '';
 
-
-  getSubCategories(title)async {
+  getSubCategories(title) async {
     subCat.clear();
-     var data = await rootBundle.loadString("lib/services/category_model.json");
-     var decoded = categoryModelFromJson(data);
-     var s = decoded.categories.where((element) => element.name == title).toList();
+    var data = await rootBundle.loadString("lib/services/category_model.json");
+    var decoded = categoryModelFromJson(data);
+    var s = decoded.categories.where((element) => element.name == title).toList();
 
-     for(var e in s[0].subcategory){
-       subCat.add(e);
-     }
+    for (var e in s[0].subcategory) {
+      subCat.add(e);
+    }
   }
 
-
-  changeColorIndex(index){
+  changeColorIndex(index) {
     colorIndex.value = index;
   }
 
-
-  increaseQuantity(totalQuantity){
-    if(quantity.value < totalQuantity){
+  increaseQuantity(totalQuantity) {
+    if (quantity.value < totalQuantity) {
       quantity.value++;
     }
   }
 
-  decreaseQuantity(){
-    if(quantity.value > 0){
+  decreaseQuantity() {
+    if (quantity.value > 0) {
       quantity.value--;
     }
   }
 
-
   /// Who is signed in, or null when the app cannot tell yet.
   ///
-  /// Reading the signed-in user used to throw when Firebase was not ready,
-  /// which turned a tap into a crash. Not knowing is treated as not signed in.
+  /// Reading the signed-in user used to throw when auth was not ready, which
+  /// turned a tap into a crash. Not knowing is treated as not signed in.
   bool get _authReady {
     try {
       currentUser;
@@ -68,7 +63,7 @@ class ProductController extends GetxController{
     }
   }
 
-  User? get _user {
+  AppUser? get _user {
     try {
       return currentUser;
     } catch (_) {
@@ -76,9 +71,17 @@ class ProductController extends GetxController{
     }
   }
 
-  addToCart({title, img, sellerName, color, qty, tPrice, context, vendorId})async{
+  addToCart(
+      {title,
+      img,
+      sellerName,
+      color,
+      qty,
+      tPrice,
+      context,
+      vendorId}) async {
     final bool authReady = _authReady;
-    final User? user = authReady ? _user : null;
+    final AppUser? user = authReady ? _user : null;
     if (user == null) {
       // Signed out: say so and offer the way in. If the app cannot reach auth
       // at all it stays quiet rather than nagging about a state it cannot see.
@@ -88,27 +91,27 @@ class ProductController extends GetxController{
       }
       return;
     }
-    await fireStore.collection(cartCollection).doc().set({
-
-      'title': title,
-      'img':img,
-      'sellerName': sellerName,
-      'color': color,
-      'qty': qty,
-      'tPrice': tPrice,
-      'vendor_id': vendorId,
-      'added_by': currentUser!.uid,
-      'is_featured': false,
-    }).catchError((error){
-      VxToast.show(context, msg: friendlyError(error));
-    });
+    try {
+      await Store.addToCart(<String, dynamic>{
+        'title': '$title',
+        'img': '$img',
+        'seller_name': '$sellerName',
+        'color': color,
+        'qty': qty ?? 1,
+        't_price': '$tPrice',
+        'vendor_id': (vendorId == null || '$vendorId'.isEmpty) ? null : '$vendorId',
+        'is_featured': false,
+      });
+    } catch (error) {
+      VxToast.show(context, msg: friendlyDataError(error));
+    }
   }
 
-  resetValues(){
+  resetValues() {
     quantity.value = 1;
     colorIndex.value = 0;
   }
-  
+
   /// The heart fills the moment it is tapped; the write follows and never
   /// takes the fill back off the screen.
   addToWishList(docId, context) async {
@@ -116,11 +119,9 @@ class ProductController extends GetxController{
     // The heart's own animation is the feedback; a toast on top of it is noise.
 
     try {
-      final User? user = _user;
+      final AppUser? user = _user;
       if (user == null) return;
-      await fireStore.collection(productsCollection).doc(docId).set({
-        'p_wishlist': FieldValue.arrayUnion([user.uid])
-      }, SetOptions(merge: true));
+      await Store.setWishlisted('$docId', true);
     } catch (error) {
       logWishError(error);
     }
@@ -130,34 +131,28 @@ class ProductController extends GetxController{
     isFav(false);
 
     try {
-      final User? user = _user;
+      final AppUser? user = _user;
       if (user == null) return;
-      await fireStore.collection(productsCollection).doc(docId).set({
-        'p_wishlist': FieldValue.arrayRemove([user.uid])
-      }, SetOptions(merge: true));
+      await Store.setWishlisted('$docId', false);
     } catch (error) {
       logWishError(error);
     }
   }
 
   /// Kept in the log, not on the screen: the shopper already saw the heart
-  /// fill, and a raw Firestore error would read as a broken shop.
+  /// fill, and a raw database error would read as a broken shop.
   void logWishError(Object error) {
     // ignore: avoid_print
     print('wishlist write failed: $error');
   }
 
-
   checkIfFav(data) async {
-    // Firestore field names are case sensitive and older products were saved
-    // with 'p_wishList', so accept either spelling and never assume the field
+    // Field names are case sensitive and older products were saved with
+    // 'p_wishList', so accept either spelling and never assume the field
     // exists.
     final dynamic raw = data['p_wishlist'] ?? data['p_wishList'];
     final List wishList = raw is List ? raw : const [];
-    final User? user = _user;
+    final AppUser? user = _user;
     isFav(user != null && wishList.contains(user.uid));
   }
-
-
-
 }

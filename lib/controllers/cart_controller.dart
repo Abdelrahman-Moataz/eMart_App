@@ -1,10 +1,12 @@
 import 'package:emart/consts/consts.dart';
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/services/auth_errors.dart';
+import 'package:emart/services/data_errors.dart';
 import 'package:emart/controllers/home_controller.dart';
 import 'dart:math';
 import 'package:emart/services/doc.dart';
 import 'package:emart/services/product_fields.dart';
+import 'package:emart/services/store.dart';
 
 class CartController extends GetxController {
   var totalP = 0.obs;
@@ -19,7 +21,9 @@ class CartController extends GetxController {
 
   var paymentIndex = 0.obs;
 
-  late dynamic productSnapshot;
+  /// The cart rows as the screen sees them, each with its id in `_id`.
+  List<Map<String, dynamic>> productSnapshot = <Map<String, dynamic>>[];
+
   var products = [];
   var vendors = [];
 
@@ -28,8 +32,8 @@ class CartController extends GetxController {
   calculate(data) {
     totalP.value = 0;
     for (var i = 0; i < data.length; i++) {
-      // tPrice is a number in some cart documents and text in others, and it
-      // can be missing. int.parse on "1,299" throws, which froze the cart.
+      // tPrice is a number in some cart rows and text in others, and it can be
+      // missing. int.parse on "1,299" throws, which froze the cart.
       totalP.value = totalP.value + moneyValue(docField(data[i], 'tPrice'));
     }
   }
@@ -38,37 +42,38 @@ class CartController extends GetxController {
     paymentIndex.value = index;
   }
 
+  /// Places the order.
+  ///
+  /// One call to `place_order`: the order row and its line items are written
+  /// together, so a vendor never sees an order with no items, and a refusal
+  /// leaves nothing behind.
   placeMyOrder({required orderPaymentMethod, required totalAmount}) async {
     placingOrder(true);
     try {
-      await getProductDetails();
+      getProductDetails();
 
-      await fireStore.collection(ordersCollection).doc().set({
-        'order_code': _generateOrderCode(),
-        'order_date': FieldValue.serverTimestamp(),
-        'order_by': currentUser!.uid,
-        'order_by_name': Get.find<HomeController>().userName,
-        'order_by_email': currentUser!.email,
-        'order_by_address': addressController.text,
-        'order_by_state': stateController.text,
-        'order_by_city': cityController.text,
-        'order_by_phone': phoneController.text,
-        'order_by_postalCode': postalCodeController.text,
-        'shipping_method': "Home Delivery",
-        'payment_method': orderPaymentMethod,
-        // Nothing is charged in the app. The order is paid in cash to the
-        // courier, so it starts as unpaid and only the vendor marks it paid.
-        'payment_status': paymentStatusUnpaid,
-        'order_placed': true,
-        'order_confirmed': false,
-        'order_delivered': false,
-        'order_on_delivery': false,
-        'total_amount': totalAmount,
-        'orders': FieldValue.arrayUnion(products),
-        'vendors': FieldValue.arrayUnion(vendors)
-      });
+      final String orderId = await Store.placeOrder(
+        order: <String, dynamic>{
+          'order_code': _generateOrderCode(),
+          'order_date': DateTime.now().toUtc().toIso8601String(),
+          'order_by_name': Get.find<HomeController>().userName,
+          'order_by_email': Store.myEmail,
+          'order_by_address': addressController.text,
+          'order_by_state': stateController.text,
+          'order_by_city': cityController.text,
+          'order_by_phone': phoneController.text,
+          'order_by_postalcode': postalCodeController.text,
+          'shipping_method': 'Home Delivery',
+          'payment_method': orderPaymentMethod,
+          // Nothing is charged in the app. The order is paid in cash to the
+          // courier, so it starts as unpaid and only the vendor marks it paid.
+          'total_amount': totalAmount,
+        },
+        items: List<Map<String, dynamic>>.from(products),
+      );
+      debugPrint('order placed: $orderId');
     } catch (e) {
-      Get.snackbar(tr('Order not placed'), friendlyError(e),
+      Get.snackbar(tr('Order not placed'), friendlyDataError(e),
           snackPosition: SnackPosition.BOTTOM);
       rethrow;
     } finally {
@@ -90,21 +95,29 @@ class CartController extends GetxController {
     products.clear();
     vendors.clear();
     for (var i = 0; i < productSnapshot.length; i++) {
-      products.add({
-        'color': productSnapshot[i]['color'],
-        'img': productSnapshot[i]['img'],
-        'vendor_id': productSnapshot[i]['vendor_id'],
-        'tPrice': productSnapshot[i]['tPrice'],
-        'qty': productSnapshot[i]['qty'],
-        'title': productSnapshot[i]['title'],
+      final Map<String, dynamic> row = productSnapshot[i];
+      final String vendorId = '${docField(row, 'vendor_id') ?? ''}';
+      products.add(<String, dynamic>{
+        'vendor_id': vendorId.isEmpty ? null : vendorId,
+        'title': '${docField(row, 'title') ?? ''}',
+        'img': '${docField(row, 'img') ?? ''}',
+        'color': docField(row, 'color'),
+        'qty': docField(row, 'qty') ?? 1,
+        'tPrice': '${docField(row, 'tPrice') ?? ''}',
       });
-      vendors.add(productSnapshot[i]['vendor_id']);
+      if (vendorId.isNotEmpty) vendors.add(vendorId);
     }
   }
 
-  clearCart() {
-    for (var i = 0; i < productSnapshot.length; i++) {
-      fireStore.collection(cartCollection).doc(productSnapshot[i].id).delete();
+  /// Empties the cart in one statement, and only the rows the policy allows
+  /// (the shopper's own).
+  clearCart() async {
+    final List<String> ids = <String>[];
+    for (final Map<String, dynamic> row in productSnapshot) {
+      final String id = '${row['_id'] ?? row['id'] ?? ''}';
+      if (id.isNotEmpty) ids.add(id);
     }
+    if (ids.isEmpty) return;
+    await Store.clearCart(ids);
   }
 }

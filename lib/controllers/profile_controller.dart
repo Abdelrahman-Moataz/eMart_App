@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:emart/consts/consts.dart';
 import 'package:emart/services/auth_errors.dart';
+import 'package:emart/services/store.dart';
 import 'package:flutter/services.dart';
-import 'package:path/path.dart';
 
 class ProfileController extends GetxController {
   var profileImPath = ''.obs;
@@ -33,46 +33,42 @@ class ProfileController extends GetxController {
   }
 
   ///upload profile image
+  ///
+  /// The photo goes to the profile-images bucket and the row keeps its URL, so
+  /// a profile document stays small. The screen still shows either shape: the
+  /// avatar widget accepts a data URI from an older row and a URL from this.
   uploadProfileImage() async {
-    // The photo is stored as a base64 data URI on the user document, because
-    // this project cannot use Cloud Storage on the free plan.
     final bytes = await File(profileImPath.value).readAsBytes();
     final encoded = await encodeProfileImage(bytes);
     if (encoded != null) profileImageLink = encoded;
   }
 
-
-  /// Name and photo only. A password is never written to the database: the
-  /// rules refuse it, and storing one in plain text would be a hole even if
-  /// they did not.
+  /// Name and photo only. A password is never written to the database.
   updateProfile({name, imgUrl}) async {
-    var store = fireStore.collection('users').doc(currentUser!.uid);
-    await store.set({
-      'name': name,
-      'imageUrl': imgUrl,
-    }, SetOptions(merge: true));
+    await Store.saveProfile(<String, dynamic>{
+      'name': '$name',
+      'image_url': '$imgUrl',
+    });
     isLoading(false);
   }
 
   updateProfileName({name}) async {
-    var store = fireStore.collection('users').doc(currentUser!.uid);
-    await store.set({
-      'name': name,
-    }, SetOptions(merge: true));
+    await Store.saveProfile(<String, dynamic>{
+      'name': '$name',
+    });
     isLoading(false);
   }
 
   updateProfileImage({imgUrl}) async {
-    var store = fireStore.collection('users').doc(currentUser!.uid);
-    await store.set({
-      'imageUrl': imgUrl,
-    }, SetOptions(merge: true));
+    await Store.saveProfile(<String, dynamic>{
+      'image_url': '$imgUrl',
+    });
     isLoading(false);
   }
 
-  /// Changes the password through Firebase Auth: re-authenticate with the
-  /// current one, then set the new one. The update is awaited, so a failure
-  /// reaches the screen instead of vanishing into a print().
+  /// Changes the password: the current one is checked by signing in again, then
+  /// the new one is set. The update is awaited, so a failure reaches the screen
+  /// instead of vanishing into a print().
   Future<String?> changeAuthPassword(
       {required String email,
       required String password,
@@ -81,10 +77,9 @@ class ProfileController extends GetxController {
     if (newPassword.trim().length < 6) {
       return AuthMessages.weakPassword();
     }
-    final cred = EmailAuthProvider.credential(email: email, password: password);
     try {
-      await currentUser!.reauthenticateWithCredential(cred);
-      await currentUser!.updatePassword(newPassword);
+      await supabase.auth.signInWithPassword(email: email, password: password);
+      await Store.changePassword(newPassword);
       return null;
     } catch (e) {
       return friendlyAuthError(e);

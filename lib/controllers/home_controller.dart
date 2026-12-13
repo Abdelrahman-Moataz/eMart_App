@@ -1,8 +1,7 @@
 import 'package:emart/consts/consts.dart';
+import 'package:emart/services/store.dart';
 
-
-class HomeController extends GetxController{
-
+class HomeController extends GetxController {
   @override
   void onInit() {
     getUserName();
@@ -15,9 +14,7 @@ class HomeController extends GetxController{
 
   var searchController = TextEditingController();
 
-
-  getUserName()async{
-
+  getUserName() async {
     // Nobody signed in yet: the shop is browsable without an account.
     final user = signedInUser;
     if (user == null) {
@@ -25,17 +22,16 @@ class HomeController extends GetxController{
       return;
     }
 
-    // Read the document by id: the rules only allow users/<uid>, so a query
-    // filtered on an 'id' field is refused.
-    var n = await fireStore.collection(userCollection).doc(user.uid).get().then((value) {
-      final data = value.data();
-      if (data != null && data['name'] != null) {
-        return data['name'];
-      }
-    });
-
-    userName = n ?? '';
-
+    // The profile row is read by id, which the policy allows for its owner.
+    try {
+      final List<Map<String, dynamic>> rows = await Store.once(
+        (db) => db.from('profiles').select('name').eq('id', user.uid).limit(1),
+      );
+      final String name = rows.isEmpty ? '' : '${rows.first['name'] ?? ''}'.trim();
+      userName = name;
+    } catch (_) {
+      // A name is a convenience: the shop works without it.
+      userName = '';
+    }
   }
-
 }

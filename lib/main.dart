@@ -13,7 +13,19 @@ void main() async {
   // writes into - which crashes the whole app with "Cannot modify unmodifiable
   // map" the moment the first screen builds.
   installAppGuard();
-  await Firebase.initializeApp();
+
+  // The shop reads and writes through Supabase.
+  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseKey);
+
+  // Firebase is still initialised while the two backends overlap: the build has
+  // to keep working on his phone until the new one is verified there. Nothing
+  // reads it, and a failure to start it must not stop the app.
+  try {
+    await Firebase.initializeApp();
+  } catch (_) {
+    // No Firebase config on this build: the shop does not need it.
+  }
+
   runApp(const MyApp());
 }
 

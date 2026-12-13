@@ -2,6 +2,7 @@ import 'package:emart/consts/consts.dart';
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/services/data_errors.dart';
 import 'package:emart/services/reviews.dart';
+import 'package:emart/services/store.dart';
 
 /// The reviews of one product, and the one write path for adding or changing
 /// the shopper's own review.
@@ -23,14 +24,17 @@ class ReviewController extends GetxController {
   /// The shopper's own review of this product, or null when they have not
   /// rated it yet. Used to open the sheet on what they already wrote.
   Future<Review?> mine(String productId) async {
-    final user = auth.currentUser;
-    if (user == null) return null;
+    final String? me = Store.uid;
+    if (me == null) return null;
     try {
-      final DocumentSnapshot<Map<String, dynamic>> doc = await fireStore
-          .collection(reviewsCollection)
-          .doc(reviewId(productId, user.uid))
-          .get();
-      return reviewFromDoc(doc);
+      final List<Map<String, dynamic>> rows = await Store.once(
+        (db) => db
+            .from('reviews')
+            .select()
+            .eq('id', reviewId(productId, me))
+            .limit(1),
+      );
+      return rows.isEmpty ? null : reviewFromRow(rows.first);
     } catch (e) {
       debugPrint('review read: $e');
       return null;
@@ -45,34 +49,28 @@ class ReviewController extends GetxController {
     required int rating,
     required String comment,
   }) async {
-    final user = auth.currentUser;
-    if (user == null) return tr('Sign in to rate this product');
+    final String? me = Store.uid;
+    if (me == null) return tr('Sign in to rate this product');
     if (rating < 1 || rating > 5) return tr('Pick a rating from one to five stars');
     try {
-      final DocumentReference<Map<String, dynamic>> ref =
-          fireStore.collection(reviewsCollection).doc(reviewId(productId, user.uid));
-      final DocumentSnapshot<Map<String, dynamic>> existing = await ref.get();
-      await ref.set(<String, dynamic>{
-        'product_id': productId,
-        'vendor_id': vendorId,
-        'order_by': user.uid,
-        'name': '${currentUser?.displayName ?? ''}'.trim().isEmpty
-            ? '${user.email ?? ''}'.split('@').first
-            : '${user.displayName}',
-        'rating': rating,
-        'comment': comment.trim(),
-        if (!existing.exists) 'created_on': FieldValue.serverTimestamp(),
-        'updated_on': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      String name = '';
+      try {
+        final List<Map<String, dynamic>> rows = await Store.once(
+          (db) => db.from('profiles').select('name').eq('id', me).limit(1),
+        );
+        name = rows.isEmpty ? '' : '${rows.first['name'] ?? ''}'.trim();
+      } catch (_) {
+        // A missing name is not a reason to lose the review.
+      }
+      if (name.isEmpty) name = Store.myEmail.split('@').first;
+      await Store.saveReview(
+        productId: productId,
+        name: name,
+        rating: rating,
+        comment: comment.trim(),
+      );
       return null;
     } catch (e) {
-      // Until the reviews rule is published in the console, every save is
-      // refused. Say that in a sentence a shopper can act on, instead of the
-      // generic "you do not have access".
-      if ('${e}'.toLowerCase().contains('permission-denied')) {
-        debugPrint('review save: $e');
-        return tr('Ratings are not available right now. Please try again later.');
-      }
       return friendlyDataError(e);
     }
   }

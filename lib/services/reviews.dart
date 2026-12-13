@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/services/dates.dart';
+import 'package:emart/services/doc.dart';
+import 'package:emart/services/store.dart';
 
 /// One shopper's rating and comment on one product.
 class Review {
@@ -30,13 +32,28 @@ String reviewId(String productId, String uid) => '${productId}_$uid';
 /// A review from a stored document, or null when the document cannot be read
 /// as one. A half-written or hand-edited document is skipped rather than
 /// breaking the whole list.
-Review? reviewFromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-  final Map<String, dynamic>? data = doc.data();
+Review? reviewFromDoc(dynamic doc) {
+  final Map<String, dynamic>? data = docData(doc);
   if (data == null) return null;
   final int rating = ratingFrom(data['rating']);
   if (rating < 1 || rating > 5) return null;
   return Review(
-    id: doc.id,
+    id: '${data['id'] ?? docField(doc, 'id') ?? ''}',
+    productId: '${data['product_id'] ?? ''}',
+    uid: '${data['order_by'] ?? ''}',
+    name: '${data['name'] ?? ''}'.trim(),
+    rating: rating,
+    comment: '${data['comment'] ?? ''}'.trim(),
+    createdOn: asDateTime(data['created_on']),
+  );
+}
+
+/// A review from a plain row, or null when the row cannot be read as one.
+Review? reviewFromRow(Map<String, dynamic> data) {
+  final int rating = ratingFrom(data['rating']);
+  if (rating < 1 || rating > 5) return null;
+  return Review(
+    id: '${data['id'] ?? ''}',
     productId: '${data['product_id'] ?? ''}',
     uid: '${data['order_by'] ?? ''}',
     name: '${data['name'] ?? ''}'.trim(),
@@ -82,16 +99,10 @@ String ratingText(double value) => value.toStringAsFixed(1);
 /// reviews, so a product screen can be pumped without a Firebase app, the same
 /// way the seller app swaps its StoreApi.
 class ReviewsSource {
-  static Stream<List<Review>> Function(String productId) watch = _fromFirestore;
+  static Stream<List<Review>> Function(String productId) watch = _fromStore;
 
-  static Stream<List<Review>> _fromFirestore(String productId) {
-    return fireStore
-        .collection(reviewsCollection)
-        .where('product_id', isEqualTo: productId)
-        .snapshots()
-        .map((QuerySnapshot<Map<String, dynamic>> snapshot) => snapshot.docs
-            .map(reviewFromDoc)
-            .whereType<Review>()
-            .toList());
+  static Stream<List<Review>> _fromStore(String productId) {
+    return Store.reviewsOf(productId).map((List<Map<String, dynamic>> rows) =>
+        rows.map(reviewFromRow).whereType<Review>().toList());
   }
 }

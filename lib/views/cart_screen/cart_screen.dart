@@ -16,7 +16,7 @@ class CartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (auth.currentUser == null) {
+    if (currentUser == null) {
       return const SignInRequired(what: 'Your cart');
     }
     var controller = Get.put(CartController());
@@ -43,7 +43,8 @@ class CartScreen extends StatelessWidget {
         body: StreamBuilder(
           stream: FireStoreServices.getCart(currentUser!.uid),
           builder:
-              (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
+              (BuildContext context,
+                  AsyncSnapshot<List<Map<String, dynamic>>> snapshot) {
             if (snapshot.hasError) {
               return LoadFailed(error: snapshot.error);
             }
@@ -51,12 +52,12 @@ class CartScreen extends StatelessWidget {
               return Center(
                 child: loadingIndicator(),
               );
-            } else if (snapshot.data!.docs.isEmpty) {
+            } else if (snapshot.data!.isEmpty) {
               return Center(
                 child: tr("Cart is Empty").text.color(darkFontGrey).make(),
               );
             } else {
-              var data = snapshot.data!.docs;
+              var data = snapshot.data!;
               controller.calculate(data);
               controller.productSnapshot = data;
 
@@ -94,7 +95,7 @@ class CartScreen extends StatelessWidget {
                                 color: redColor,
                               ).onTap(() {
                                 FireStoreServices.deleteDocument(
-                                    data[index].id);
+                                    '${data[index]['_id']}');
                               }),
                             );
                           }),

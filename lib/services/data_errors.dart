@@ -1,6 +1,8 @@
 import 'package:emart/l10n/tr.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:emart/services/write_guard.dart';
 
 /// Short sentences for a failed read or write, in the app's language.
 ///
@@ -14,10 +16,30 @@ const String _offline =
     'The connection failed, not your data. Check your internet and try again.';
 const String _missing = 'This is no longer available.';
 const String _unexpected = 'Something unexpected happened';
+const String _duplicate = 'That already exists.';
+const String _tooLong = 'That is too long to save.';
 
 String friendlyDataError(Object error) {
-  final String code = _codeOf(error);
   debugPrint('data error: $error');
+
+  // A write the policies refused. Postgres answers a refused write with zero
+  // rows and no error at all, so the guard raises this instead: the person sees
+  // the same sentence a refused Firestore write used to give them.
+  if (error is WriteRefused) return tr(_noAccess);
+
+  // PostgREST failures. 42501 is a row level security refusal; PGRST116 is a
+  // query that expected one row and found none.
+  if (error is PostgrestException) {
+    if (error.code == '42501') return tr(_noAccess);
+    if (error.code == 'PGRST116') return tr(_missing);
+    if (error.code == '23505') return tr(_duplicate);
+    if (error.code == '23503') return tr(_missing);
+    if (error.code == '23514' || error.code == '22001') return tr(_tooLong);
+    return tr(_unexpected);
+  }
+  if (error is AuthException) return tr(_noAccess);
+
+  final String code = _codeOf(error);
 
   switch (code) {
     case 'permission-denied':

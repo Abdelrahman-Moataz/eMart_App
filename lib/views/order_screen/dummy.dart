@@ -26,12 +26,13 @@ class Dummy extends StatelessWidget {
         body: StreamBuilder(
             stream: FireStoreServices.getAllOrders(),
             builder:
-                (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
+                (BuildContext context,
+                    AsyncSnapshot<List<Map<String, dynamic>>> snapshot) {
               if (!snapshot.hasData) {
                 return Center(
                   child: loadingIndicator(),
                 );
-              } else if (snapshot.data!.docs.isEmpty) {
+              } else if (snapshot.data!.isEmpty) {
                 return tr("No orders yet!").text.color(darkFontGrey).makeCentered();
               } else {
                 //var data = snapshot.data!.docs;

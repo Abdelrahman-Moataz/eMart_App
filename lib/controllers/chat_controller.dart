@@ -1,59 +1,43 @@
-
-
-
 import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/home_controller.dart';
 import 'package:emart/services/data_errors.dart';
+import 'package:emart/services/store.dart';
 
-class ChatsController extends GetxController{
-
-
+class ChatsController extends GetxController {
   @override
   void onInit() {
     getChatId();
     super.onInit();
   }
 
-  var chats = fireStore.collection(chatsCollection);
-
   var friendName = Get.arguments[0];
   var friendId = Get.arguments[1];
 
   var senderName = Get.find<HomeController>().userName;
-  var currentId = currentUser!.uid;
 
   var msgController = TextEditingController();
 
-  dynamic chatDocId;
+  /// The conversation's id: the two user ids in a fixed order, computed by the
+  /// database function so both sides land in the same conversation.
+  String chatDocId = '';
 
   var isLoading = false.obs;
 
   var error = ''.obs;
 
-  getChatId()async {
-
+  getChatId() async {
     isLoading(true);
     error('');
 
-    // One document per pair of users, under an id both sides can compute.
-    // The previous version looked the pair up with a map-equality query, which
-    // could create duplicate chats and cannot be authorised by security rules.
-    final ids = [friendId.toString(), currentId.toString()]..sort();
-    chatDocId = ids.join('_');
-
-    final chatRef = chats.doc(chatDocId);
     try {
-      // One write that works whether the conversation is new or already there.
-      // Reading a chat that does not exist yet is refused: the rules look at
-      // resource.data, which is null for a missing document, so a
-      // read-then-create could never open a first conversation.
-      await chatRef.set({
-        'users': {friendId: null, currentId: null},
-        'toId': friendId,
-        'fromId': currentId,
-        'friend_name': friendName,
-        'sender_name': senderName,
-      }, SetOptions(merge: true));
+      // One call that works whether the conversation is new or already there.
+      // The id is derived from the pair, so a second call cannot open a second
+      // conversation, and both people are added as members in the same write.
+      chatDocId = await Store.openChat(
+        friendId: '$friendId',
+        friendName: '$friendName',
+        senderName: senderName,
+      );
     } catch (e) {
       // A refused write must not leave the screen on a spinner for ever, and
       // the sentence on the screen has to be one a customer can act on.
@@ -63,27 +47,15 @@ class ChatsController extends GetxController{
     }
   }
 
-
-  sendMsg(String msg)async {
-    if(msg.trim().isNotEmpty){
-      chats.doc(chatDocId).update({
-        'created_on': FieldValue.serverTimestamp(),
-        'last_msg':msg,
-        'toId': friendId,
-        'fromId': currentId,
-        'sender_name': senderName,
-      });
-      
-      
-      chats.doc(chatDocId).collection(messagesCollection).doc().set({
-        'created_on': FieldValue.serverTimestamp(),
-        'msg':msg,
-        'uid': currentId,
-
-      });
-      
+  sendMsg(String msg) async {
+    if (msg.trim().isEmpty || chatDocId.isEmpty) return;
+    try {
+      // The message row is the only write: a trigger moves the conversation's
+      // last message and its date, so the list and the chat cannot disagree.
+      await Store.sendMessage(chatDocId, msg);
+      msgController.clear();
+    } catch (e) {
+      Get.snackbar(friendlyDataError(e), '', snackPosition: SnackPosition.BOTTOM);
     }
-    }
-
-
+  }
 }

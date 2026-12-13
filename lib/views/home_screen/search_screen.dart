@@ -20,7 +20,8 @@ class SearchScreen extends StatelessWidget {
       ),
       body: FutureBuilder(
         future: FireStoreServices.searchProducts(title ?? ''),
-        builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
+        builder: (BuildContext context,
+            AsyncSnapshot<List<Map<String, dynamic>>> snapshot) {
           if (snapshot.hasError) {
             return LoadFailed(error: snapshot.error);
           }
@@ -28,11 +29,11 @@ class SearchScreen extends StatelessWidget {
             return Center(
               child: loadingIndicator(),
             );
-          } else if (snapshot.data!.docs.isEmpty) {
+          } else if (snapshot.data!.isEmpty) {
             return tr("No products found").text.makeCentered();
           } else {
             
-            var data = snapshot.data!.docs;
+            var data = snapshot.data!;
             var filtered = data.where((element) => element["p_name"].toString().toLowerCase().contains(title!.toLowerCase()),).toList();
             
             return Padding(

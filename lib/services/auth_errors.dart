@@ -1,5 +1,6 @@
 import 'package:emart/l10n/tr.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/foundation.dart';
 
 /// The short sentences the auth screens show. Each one names the situation and
@@ -22,6 +23,7 @@ class AuthMessages {
   static String secondStep() => tr(_secondStep);
   static String badCode() => tr(_badCode);
   static String generic() => tr(_generic);
+  static String emailNotConfirmed() => tr(_emailNotConfirmed);
   static String resetTitle() => tr(_resetTitle);
   static String resetBody() => tr(_resetBody);
   static String resetSend() => tr(_resetSend);
@@ -66,6 +68,10 @@ const String _resetSent =
     'If there is an account for that email, a reset link is on its way. '
     'Check your inbox and the spam folder.';
 const String _unexpected = 'Something unexpected happened';
+const String _emailNotConfirmed =
+    'Confirm your email address before signing in. Check your inbox.';
+const String _supabaseOffline =
+    'Signing in could not reach the server. Check your internet and try again.';
 
 /// Every failure code the installed firebase_auth (4.6) documents, plus the
 /// ones its platform implementations raise for the flows these screens use:
@@ -136,15 +142,67 @@ const Map<String, String> _sentenceForCode = <String, String>{
 /// identifies the cause instead of hiding it. The exception object itself is
 /// never shown.
 String friendlyAuthError(Object error) {
-  final String code = _codeOf(error);
   debugPrint('auth error: $error');
 
+  // Supabase answers with a sentence, not a code. The message is matched on the
+  // stable part of it; anything unmatched still falls through to the generic
+  // line with the raw text in the log.
+  if (error is AuthException) {
+    final String text = error.message.toLowerCase();
+    final String? byText = _supabaseSentence(text, error.statusCode);
+    if (byText != null) return tr(byText);
+    return tr(_unexpected);
+  }
+  if (error is PostgrestException) {
+    return tr(_unexpected);
+  }
+  final String raw = '$error'.toLowerCase();
+  if (raw.contains('socketexception') ||
+      raw.contains('failed host lookup') ||
+      raw.contains('connection refused') ||
+      raw.contains('clientexception')) {
+    return tr(_supabaseOffline);
+  }
+
+  final String code = _codeOf(error);
   final String? sentence = _sentenceForCode[code];
   if (sentence != null) return tr(sentence);
 
   return code.isEmpty
       ? tr(_unexpected)
       : '${tr(_unexpected)} (auth/$code)';
+}
+
+/// The sentence for a Supabase auth message, or null when it is not one this
+/// file knows. Matching is on the part of the message that does not change.
+String? _supabaseSentence(String text, String? status) {
+  if (text.contains('invalid login credentials') ||
+      text.contains('invalid_grant')) {
+    return _wrongCredentials;
+  }
+  if (text.contains('email not confirmed')) return _emailNotConfirmed;
+  if (text.contains('user already registered') ||
+      text.contains('already been registered')) {
+    return _emailTaken;
+  }
+  if (text.contains('password should be at least') ||
+      text.contains('weak password')) {
+    return _weakPassword;
+  }
+  if (text.contains('unable to validate email') ||
+      text.contains('invalid email') ||
+      text.contains('email address') && text.contains('invalid')) {
+    return _invalidEmail;
+  }
+  if (text.contains('user not found')) return _noAccount;
+  if (status == '429' || text.contains('rate limit') || text.contains('too many')) {
+    return _tooMany;
+  }
+  if (text.contains('signups not allowed')) return _unavailable;
+  if (text.contains('failed to fetch') || text.contains('network')) {
+    return _supabaseOffline;
+  }
+  return null;
 }
 
 /// The Firebase code behind a failure, or '' when there is none to be found.

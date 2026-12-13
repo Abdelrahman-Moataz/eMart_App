@@ -27,7 +27,7 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final ChatsController controller = Get.put(ChatsController());
 
-  Stream<QuerySnapshot<Map<String, dynamic>>>? _messages;
+  Stream<List<Map<String, dynamic>>>? _messages;
   bool _opening = true;
   String? _error;
 
@@ -97,7 +97,7 @@ class _ChatScreenState extends State<ChatScreen> {
         subtitle: _error,
       );
     }
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+    return StreamBuilder<List<Map<String, dynamic>>>(
       stream: _messages,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
@@ -108,7 +108,7 @@ class _ChatScreenState extends State<ChatScreen> {
           );
         }
         if (!snapshot.hasData) return const ChatLoading();
-        final docs = snapshot.data!.docs;
+        final docs = snapshot.data!;
         if (docs.isEmpty) {
           return EmptyState(
             icon: Icons.chat_bubble_outline_rounded,
@@ -134,13 +134,13 @@ class ChatMessageList extends StatelessWidget {
       {Key? key, required this.docs, this.senderName = ''})
       : super(key: key);
 
-  final List<QueryDocumentSnapshot<Map<String, dynamic>>> docs;
+  final List<Map<String, dynamic>> docs;
   final String senderName;
 
   @override
   Widget build(BuildContext context) {
     final String? myUid = signedInUid();
-    final List<QueryDocumentSnapshot<Map<String, dynamic>>> newestFirst =
+    final List<Map<String, dynamic>> newestFirst =
         docs.reversed.toList();
     return ListView.builder(
       reverse: true,

@@ -34,7 +34,7 @@ class _SplashScreenState extends State<SplashScreen> {
   /// signed out rather than crashing on the way to the shop.
   bool _signedIn() {
     try {
-      return auth.currentUser != null;
+      return currentUser != null;
     } catch (_) {
       return false;
     }

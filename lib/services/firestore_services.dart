@@ -1,94 +1,50 @@
-import 'package:emart/consts/consts.dart';
+import 'package:emart/services/store.dart';
 
-
-
+/// The queries the screens ask for, by the names they have always used.
+///
+/// It used to talk to Firestore directly. Now every one of these is the store
+/// doing the same query, returning plain rows, so a screen keeps calling the
+/// same method and gets the same shape back.
 class FireStoreServices {
-
-
-  ///get users data
-  /// The user document is read by its id. The rules only allow reading
-  /// users/<uid>, so a query filtered on an 'id' field is refused and the
-  /// profile screen used to sit on a spinner forever.
-  static Stream<DocumentSnapshot<Map<String, dynamic>>> getUser(String uid) {
-    return fireStore.collection(userCollection).doc(uid).snapshots();
+  /// The signed-in person's own row, watched so a name or photo change lands
+  /// at once.
+  static Stream<List<Map<String, dynamic>>> getUser(String uid) {
+    return Store.live(
+      watch: const <String>['profiles'],
+      fetch: (db) => db.from('profiles').select().eq('id', uid).limit(1),
+    );
   }
 
-  ///get products according to category
+  static Stream<List<Map<String, dynamic>>> getProducts(String category) =>
+      Store.productsInCategory(category);
 
-    static Stream<QuerySnapshot<Map<String, dynamic>>> getProducts(String category) {
-    return fireStore.collection(productsCollection).where('p_category',isEqualTo: category).snapshots();
-    }
+  static Stream<List<Map<String, dynamic>>> getSubCategoryProducts(String title) =>
+      Store.productsInSubcategory(title);
 
-    static Stream<QuerySnapshot<Map<String, dynamic>>> getSubCategoryProducts(String title) {
-      return fireStore.collection(productsCollection).where('p_subcategory',isEqualTo: title).snapshots();
-    }
+  static Stream<List<Map<String, dynamic>>> getCart(String uid) => Store.cart();
 
-    /// get cart
-    static Stream<QuerySnapshot<Map<String, dynamic>>> getCart(String uid) {
-    return fireStore.collection(cartCollection).where('added_by', isEqualTo: uid).snapshots();
-    }
+  /// Deletes one cart row. The policy allows only the shopper's own, and a
+  /// refusal is thrown rather than silently ignored.
+  static Future<void> deleteDocument(String docId) => Store.removeFromCart(docId);
 
-    ///delete document
+  static Stream<List<Map<String, dynamic>>> getChatMessages(String docId) =>
+      Store.messages(docId);
 
-    static deleteDocument (docId){
-    return fireStore.collection(cartCollection).doc(docId).delete();
-    }
+  static Stream<List<Map<String, dynamic>>> getAllOrders() => Store.orders();
 
-    /// get all chat messages
-    static Stream<QuerySnapshot<Map<String, dynamic>>> getChatMessages(String docId) {
-    return fireStore.collection(chatsCollection).doc(docId).collection(messagesCollection).orderBy('created_on', descending: false).snapshots();
-    }
-    
-    
-    static Stream<QuerySnapshot<Map<String, dynamic>>> getAllOrders() {
-    return fireStore.collection(ordersCollection).where('order_by', isEqualTo: currentUser!.uid).snapshots();
-    }
+  static Stream<List<Map<String, dynamic>>> getWishlists() => Store.wishlist();
 
+  static Stream<List<Map<String, dynamic>>> getAllMessages() =>
+      Store.conversations();
 
-    static Stream<QuerySnapshot<Map<String, dynamic>>> getWishlists() {
-    return fireStore.collection(productsCollection).where('p_wishlist', arrayContains: currentUser!.uid).snapshots();
-    }
+  /// Cart, wishlist and order counts, in that order.
+  static Future<List<int>> getCounts() => Store.counts();
 
+  static Stream<List<Map<String, dynamic>>> allProducts() => Store.allProducts();
 
-    static Stream<QuerySnapshot<Map<String, dynamic>>> getAllMessages() {
-      return fireStore.collection(chatsCollection).where('fromId', isEqualTo: currentUser!.uid).snapshots();
-    }
+  static Future<List<Map<String, dynamic>>> getFeaturedProducts() =>
+      Store.featured();
 
-    static Future<List<int>> getCounts() async {
-    var res = Future.wait([
-
-      fireStore.collection(cartCollection).where('added_by', isEqualTo:  currentUser!.uid).get().then((value) {
-        return value.docs.length;
-      }),
-
-      fireStore.collection(productsCollection).where('p_wishlist', arrayContains: currentUser!.uid).get().then((value) {
-        return value.docs.length;
-      }),
-
-      fireStore.collection(ordersCollection).where('order_by', isEqualTo: currentUser!.uid).get().then((value) {
-        return value.docs.length;
-      }),
-
-    ]);
-    return res;
-    }
-
-    static Stream<QuerySnapshot<Map<String, dynamic>>> allProducts() {
-    return fireStore.collection(productsCollection).snapshots();
-
-    }
-
-    static Future<QuerySnapshot<Map<String, dynamic>>> getFeaturedProducts() {
-    return fireStore.collection(productsCollection).where("is_featured", isEqualTo: true ).get();
-    }
-    
-    static Future<QuerySnapshot<Map<String, dynamic>>> searchProducts(String title) {
-    return fireStore.collection(productsCollection).get();
-    }
-
-
-
-
-
-
+  static Future<List<Map<String, dynamic>>> searchProducts(String title) =>
+      Store.searchProducts(title);
 }

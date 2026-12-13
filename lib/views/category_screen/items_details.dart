@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
+import 'package:emart/services/doc.dart';
 import 'package:emart/controllers/product_controller.dart';
 import 'package:emart/services/money.dart';
 import 'package:emart/theme/ordbek.dart';
@@ -36,11 +37,8 @@ class _ItemsDetailsState extends State<ItemsDetails> {
     _scroll.addListener(_onScroll);
     // One controller serves every product screen, so a product opening on top
     // of another starts its own count at one instead of inheriting three.
-    final dynamic raw = widget.data;
-    final Map<String, dynamic> map = raw is DocumentSnapshot
-        ? Map<String, dynamic>.from(raw.data() as Map)
-        : Map<String, dynamic>.from(raw as Map);
-    final String id = raw is DocumentSnapshot ? raw.id : '${map['_id'] ?? ''}';
+    final Map<String, dynamic> map = docData(widget.data) ?? <String, dynamic>{};
+    final String id = '${map['_id'] ?? map['id'] ?? ''}';
     final ProductController controller = Get.put(ProductController());
     if (controller.productId != id) {
       controller.productId = id;
@@ -74,11 +72,8 @@ class _ItemsDetailsState extends State<ItemsDetails> {
 
     // The page opens from a Firestore document, and also from the home grid
     // where the product is a plain map. Normalise once here.
-    final Map<String, dynamic> product = data is DocumentSnapshot
-        ? Map<String, dynamic>.from(data.data() as Map)
-        : Map<String, dynamic>.from(data as Map);
-    final String productId =
-        data is DocumentSnapshot ? data.id : '${product['_id'] ?? ''}';
+    final Map<String, dynamic> product = docData(data) ?? <String, dynamic>{};
+    final String productId = '${product['_id'] ?? product['id'] ?? ''}';
 
     // Price and stock arrive as numbers for the seeded products and as text for
     // the ones saved from the vendor screen. Read them once here, so no button

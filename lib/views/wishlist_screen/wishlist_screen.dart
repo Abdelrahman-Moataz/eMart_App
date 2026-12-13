@@ -1,5 +1,6 @@
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
+import 'package:emart/services/store.dart';
 import 'package:emart/widgets_common/ordbek_widgets.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
@@ -13,7 +14,7 @@ class WishListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (auth.currentUser == null) {
+    if (currentUser == null) {
       return const SignInRequired(what: 'Your wishlist');
     }
     return Scaffold(
@@ -24,7 +25,8 @@ class WishListScreen extends StatelessWidget {
       ),
       body: StreamBuilder(
         stream: FireStoreServices.getWishlists(),
-        builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
+        builder: (BuildContext context,
+            AsyncSnapshot<List<Map<String, dynamic>>> snapshot) {
           if (snapshot.hasError) {
               return LoadFailed(error: snapshot.error);
             }
@@ -32,10 +34,10 @@ class WishListScreen extends StatelessWidget {
             return Center(
               child: loadingIndicator(),
             );
-          } else if (snapshot.data!.docs.isEmpty) {
+          } else if (snapshot.data!.isEmpty) {
             return tr("No favorites yet!").text.color(darkFontGrey).makeCentered();
           } else {
-            var data = snapshot.data!.docs;
+            var data = snapshot.data!;
             return Column(
               children: [
                 Expanded(
@@ -63,12 +65,8 @@ class WishListScreen extends StatelessWidget {
                           Icons.favorite,
                           color: redColor,
                         ).onTap(() async {
-                          fireStore
-                              .collection(productsCollection)
-                              .doc(data[index].id)
-                              .set({
-                            'p_wishlist': FieldValue.arrayRemove([currentUser!.uid])
-                          }, SetOptions(merge: true));
+                          await Store.setWishlisted(
+                              '${data[index]['_id']}', false);
                         }),
                       );
                     },

@@ -29,7 +29,7 @@ class ProductRating extends StatelessWidget {
   }) : super(key: key);
 
   Future<void> _rate(BuildContext context, ReviewController controller) async {
-    if (auth.currentUser == null) {
+    if (currentUser == null) {
       VxToast.show(context, msg: tr('Sign in to rate this product'));
       Get.to(() => const LoginScreen());
       return;

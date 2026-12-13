@@ -38,7 +38,8 @@ class ProfileScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         body: StreamBuilder(
           stream: FireStoreServices.getUser(signedInUser!.uid),
-          builder: (context, AsyncSnapshot<DocumentSnapshot> snapshot) {
+          builder: (context,
+              AsyncSnapshot<List<Map<String, dynamic>>> snapshot) {
             if (!snapshot.hasData) {
               return const Center(
                 child: CircularProgressIndicator(
@@ -46,7 +47,8 @@ class ProfileScreen extends StatelessWidget {
                 ),
               );
             }
-            final data = snapshot.data!;
+            final data =
+                snapshot.data!.isEmpty ? null : snapshot.data!.first;
             final String name = docText(data, 'name');
 
             return FutureBuilder(

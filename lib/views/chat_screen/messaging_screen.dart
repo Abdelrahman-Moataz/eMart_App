@@ -19,7 +19,8 @@ class MessagesScreen extends StatelessWidget {
 
       body: StreamBuilder(
         stream: FireStoreServices.getAllMessages(),
-        builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot){
+        builder: (BuildContext context,
+            AsyncSnapshot<List<Map<String, dynamic>>> snapshot) {
           if (snapshot.hasError) {
             return LoadFailed(error: snapshot.error);
           }
@@ -27,10 +28,10 @@ class MessagesScreen extends StatelessWidget {
             return Center(
               child: loadingIndicator(),
             );
-          }else if(snapshot.data!.docs.isEmpty){
+          }else if(snapshot.data!.isEmpty){
             return tr("No messages yet!").text.color(darkFontGrey).makeCentered();
           }else{
-            var data = snapshot.data!.docs;
+            var data = snapshot.data!;
             return Padding(
               padding: const EdgeInsets.all(8.0),
               child: Column(

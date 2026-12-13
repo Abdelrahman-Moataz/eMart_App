@@ -2,7 +2,10 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:emart/consts/backend.dart';
+import 'package:storage_client/storage_client.dart' show FileOptions;
 import 'package:emart/services/doc.dart';
+import 'package:emart/services/store.dart';
 
 /// Product image helpers.
 ///
@@ -131,16 +134,30 @@ Widget avatarImage(String? url,
           fallback ?? imagePlaceholder(width: width, height: height));
 }
 
-/// Encodes a picked profile photo as a base64 data URI small enough for a
-/// Firestore document. Uses the Flutter engine's own decoder, so no extra
-/// package is needed: the image is scaled to 320px wide and stored as PNG.
+/// Uploads a picked profile photo and returns its URL.
+///
+/// It used to return a base64 data URI, because the old backend had no file
+/// storage on this plan. The photo now goes to the profile-images bucket under
+/// the owner's own folder, which is the only path the bucket's policy allows,
+/// and the row keeps the URL. The readers still accept a data URI, so an older
+/// row keeps showing its photo.
 Future<String?> encodeProfileImage(Uint8List bytes) async {
   try {
     final codec = await ui.instantiateImageCodec(bytes, targetWidth: 320);
     final frame = await codec.getNextFrame();
     final data = await frame.image.toByteData(format: ui.ImageByteFormat.png);
     if (data == null) return null;
-    return 'data:image/png;base64,${base64Encode(data.buffer.asUint8List())}';
+    final Uint8List png = data.buffer.asUint8List();
+
+    final String? me = Store.uid;
+    if (me == null) return null;
+    final String path = 'profiles/$me/avatar.png';
+    await supabase.storage.from('profile-images').uploadBinary(
+          path,
+          png,
+          fileOptions: const FileOptions(contentType: 'image/png', upsert: true),
+        );
+    return supabase.storage.from('profile-images').getPublicUrl(path);
   } catch (_) {
     return null;
   }
