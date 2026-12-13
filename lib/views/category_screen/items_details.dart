@@ -387,6 +387,7 @@ class _ItemsDetailsState extends State<ItemsDetails> {
             /// the one action on the page, honest about stock
             _AddToCartBar(
               inStock: inStock,
+              total: money(unitPrice * controller.quantity.value),
               onAdd: () {
                 controller.addToCart(
                   color: colors.isEmpty
@@ -449,10 +450,17 @@ class _ItemsDetailsState extends State<ItemsDetails> {
 /// The one action on the page. It says what happened for a moment, then goes
 /// back to inviting the next tap, and it never pretends to work with no stock.
 class _AddToCartBar extends StatefulWidget {
-  const _AddToCartBar({required this.inStock, required this.onAdd});
+  const _AddToCartBar({
+    required this.inStock,
+    required this.onAdd,
+    required this.total,
+  });
 
   final bool inStock;
   final VoidCallback onAdd;
+
+  /// What the basket will cost, so the action states its own price.
+  final String total;
 
   @override
   State<_AddToCartBar> createState() => _AddToCartBarState();
@@ -488,72 +496,120 @@ class _AddToCartBarState extends State<_AddToCartBar> {
   Widget build(BuildContext context) {
     final bool live = widget.inStock;
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: whiteColor,
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0x14000000),
-            blurRadius: 18,
-            offset: const Offset(0, -6),
-          ),
-        ],
+        border: Border(top: BorderSide(color: Color(0xFFEDEFF1))),
       ),
       child: SafeArea(
         top: false,
+        minimum: const EdgeInsets.only(bottom: 4),
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 12),
           child: SizedBox(
             width: double.infinity,
-            height: 50,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    !live ? textfieldGrey : (_added ? brandDark : brandColor),
-                disabledBackgroundColor: textfieldGrey,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: Ordbek.pillRadius,
-                ),
-              ),
-              onPressed: live ? _press : null,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 240),
-                transitionBuilder: (Widget child, Animation<double> a) =>
-                    ScaleTransition(
-                  scale: Tween<double>(begin: 0.8, end: 1).animate(
-                    CurvedAnimation(parent: a, curve: Curves.easeOutBack),
-                  ),
-                  child: FadeTransition(opacity: a, child: child),
-                ),
-                child: _added
-                    ? Row(
-                        key: const ValueKey<String>('added'),
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.check_circle_rounded,
-                              color: whiteColor, size: 20),
-                          8.widthBox,
-                          Text(
-                            tr('Added to cart'),
-                            style: TextStyle(
-                              fontFamily: Ordbek.font,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: whiteColor,
-                            ),
-                          ),
-                        ],
-                      )
-                    : Text(
-                        live ? tr('Add to cart') : tr('Out of stock'),
-                        key: const ValueKey<String>('idle'),
-                        style: TextStyle(
-                          fontFamily: Ordbek.font,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: live ? whiteColor : darkFontGrey,
+            height: 58,
+            child: DecoratedBox(
+              // The one action the screen exists for: full width, tall, on the
+              // brand gradient, with a shadow that lifts it off the page.
+              decoration: BoxDecoration(
+                gradient: live
+                    ? (_added
+                        ? const LinearGradient(
+                            begin: AlignmentDirectional.topStart,
+                            end: AlignmentDirectional.bottomEnd,
+                            colors: [brandDark, Color(0xFF073F35)],
+                          )
+                        : Ordbek.brandGradient)
+                    : null,
+                color: live ? null : const Color(0xFFEDEFF1),
+                borderRadius: Ordbek.pillRadius,
+                boxShadow: live
+                    ? const [
+                        BoxShadow(
+                          color: Color(0x400E7C66),
+                          blurRadius: 22,
+                          offset: Offset(0, 8),
                         ),
+                      ]
+                    : null,
+              ),
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: Ordbek.pillRadius,
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: live ? _press : null,
+                  child: Center(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 240),
+                      transitionBuilder: (Widget child, Animation<double> a) =>
+                          ScaleTransition(
+                        scale: Tween<double>(begin: 0.82, end: 1).animate(
+                          CurvedAnimation(parent: a, curve: Curves.easeOutBack),
+                        ),
+                        child: FadeTransition(opacity: a, child: child),
                       ),
+                      child: _added
+                          ? Row(
+                              key: const ValueKey<String>('added'),
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.check_circle_rounded,
+                                    color: whiteColor, size: 22),
+                                10.widthBox,
+                                Text(
+                                  tr('Added to cart'),
+                                  style: const TextStyle(
+                                    fontFamily: Ordbek.font,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: whiteColor,
+                                    letterSpacing: 0.2,
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Row(
+                              key: const ValueKey<String>('idle'),
+                              children: [
+                                const SizedBox(width: 6),
+                                Icon(
+                                  live
+                                      ? Icons.shopping_bag_rounded
+                                      : Icons.remove_shopping_cart_rounded,
+                                  color: live ? whiteColor : fontGrey,
+                                  size: 20,
+                                ),
+                                10.widthBox,
+                                Text(
+                                  live
+                                      ? tr('Add to cart')
+                                      : tr('Out of stock'),
+                                  style: TextStyle(
+                                    fontFamily: Ordbek.font,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.2,
+                                    color: live ? whiteColor : fontGrey,
+                                  ),
+                                ),
+                                const Spacer(),
+                                if (live)
+                                  Text(
+                                    widget.total,
+                                    style: const TextStyle(
+                                      fontFamily: Ordbek.font,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: whiteColor,
+                                    ),
+                                  ),
+                                const SizedBox(width: 6),
+                              ],
+                            ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
