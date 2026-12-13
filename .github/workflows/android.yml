@@ -2,7 +2,9 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    # main is the shop's build. The preview branch builds itself to its own tag
+    # so a preview can be produced without touching what his phone installs.
+    branches: [main, supabase-migration]
   workflow_dispatch:
 
 permissions:
