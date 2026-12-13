@@ -28,6 +28,26 @@ jobs:
       - name: Install packages
         run: flutter pub get
 
+      # A build from main is the shop's build and goes to apk-latest, the tag
+      # his phone installs from. A build from any other branch is a preview of
+      # the other backend and goes to its own tag, so it can never replace the
+      # build he is working with.
+      - name: Choose where this build publishes
+        run: |
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            echo "PUBLISH_TAG=apk-latest" >> "$GITHUB_ENV"
+            echo "ASSET=ordbek-buyer.apk" >> "$GITHUB_ENV"
+            echo "CHANNEL_DEFINE=" >> "$GITHUB_ENV"
+            echo "RELEASE_TITLE=Ordbek buyer app" >> "$GITHUB_ENV"
+            echo "RELEASE_NOTES=Built from main by GitHub Actions. Cash on delivery demo shop." >> "$GITHUB_ENV"
+          else
+            echo "PUBLISH_TAG=apk-supabase-preview" >> "$GITHUB_ENV"
+            echo "ASSET=ordbek-buyer-supabase.apk" >> "$GITHUB_ENV"
+            echo "CHANNEL_DEFINE=--dart-define=APP_CHANNEL=supabase-preview" >> "$GITHUB_ENV"
+            echo "RELEASE_TITLE=Ordbek buyer app - Supabase preview" >> "$GITHUB_ENV"
+            echo "RELEASE_NOTES=Preview build: the same shop reading and writing through Supabase instead of Firebase. The splash says Supabase preview. apk-latest still points at the Firebase build." >> "$GITHUB_ENV"
+          fi
+
       # The release key lives in the repository secret ORDBEK_KEYSTORE_B64 as a
       # gzipped tar of android/key.properties and android/keystore/release.jks.
       # It is never committed. Without the secret the build still runs, but it is
@@ -52,7 +72,7 @@ jobs:
           echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
 
       - name: Build the release APK
-        run: flutter build apk --release --dart-define=APP_VERSION=$APP_VERSION
+        run: flutter build apk --release --dart-define=APP_VERSION=$APP_VERSION $CHANNEL_DEFINE
 
       - name: Check the SDK levels inside the APK
         run: |
@@ -64,9 +84,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view apk-latest >/dev/null 2>&1 || gh release create apk-latest \
-            --title "Ordbek buyer app" \
-            --notes "Built from main by GitHub Actions. Signed with the debug key, so it installs on any phone for testing. Cash on delivery demo shop."
-          cp build/app/outputs/flutter-apk/app-release.apk ordbek-buyer.apk
-          gh release delete-asset apk-latest app-release.apk -y >/dev/null 2>&1 || true
-          gh release upload apk-latest ordbek-buyer.apk --clobber
+          gh release view "$PUBLISH_TAG" >/dev/null 2>&1 || gh release create "$PUBLISH_TAG" \
+            --title "$RELEASE_TITLE" \
+            --notes "$RELEASE_NOTES"
+          cp build/app/outputs/flutter-apk/app-release.apk "$ASSET"
+          gh release delete-asset "$PUBLISH_TAG" "$ASSET" -y >/dev/null 2>&1 || true
+          gh release upload "$PUBLISH_TAG" "$ASSET" --clobber
+          echo "Published $ASSET to $PUBLISH_TAG"

@@ -5,6 +5,13 @@ const appName = "Ordbek";
 /// (--dart-define=APP_VERSION=...), never typed in by hand.
 const String appVersion =
     String.fromEnvironment('APP_VERSION', defaultValue: '1.0.0');
+
+/// Which build this is. Empty for the shop's normal build; the preview build
+/// passes `--dart-define=APP_CHANNEL=supabase-preview`, and the splash says so.
+/// It exists so the two builds on his phone can never be confused.
+const String appChannel =
+    String.fromEnvironment('APP_CHANNEL', defaultValue: '');
+bool get isPreviewBuild => appChannel.isNotEmpty;
 const credits = "@Abdelrahman Moataz";
 String get email => tr("Email");
 const emailHint = "admin@admin.com";

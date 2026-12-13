@@ -115,6 +115,28 @@ class _SplashScreenState extends State<SplashScreen> {
                         color: whiteColor.withOpacity(0.72),
                       ),
                     ),
+                    // The preview build says so on the first screen, so the two
+                    // builds on his phone are never mistaken for each other.
+                    if (isPreviewBuild) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: accentColor.withOpacity(0.18),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: accentColor, width: 1),
+                        ),
+                        child: Text(
+                          'Supabase preview',
+                          textDirection: TextDirection.ltr,
+                          style: Ordbek.caption.copyWith(
+                            color: accentColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 6),
                     Text(
                       credits,
