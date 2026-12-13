@@ -1,0 +1,15 @@
+{
+  "name": "ordbek-firestore-import",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "One-way, re-runnable import of the Ordbek Firestore data into Supabase.",
+  "scripts": {
+    "dry-run": "node import.mjs --dry-run",
+    "import": "node import.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.6.0",
+    "@supabase/supabase-js": "^2.45.4"
+  }
+}
