@@ -60,32 +60,32 @@ void main() {
     expect(find.text('Color: '), findsNothing);
     // One is already in the basket, and the total is that one's price.
     expect(find.text('1'), findsOneWidget);
-    expect(find.text('120.00'), findsWidgets);
+    expect(find.text('120 ج.م'), findsWidgets);
   });
 
   testWidgets('the stepper works when the price is stored as a number',
       (WidgetTester tester) async {
     await _open(tester, _product());
 
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(Icons.add_rounded));
     await tester.pump();
     expect(find.text('2'), findsOneWidget);
-    expect(find.text('240.00'), findsOneWidget);
+    expect(find.text('240 ج.م'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.remove));
+    await tester.tap(find.byIcon(Icons.remove_rounded));
     await tester.pump();
     expect(find.text('1'), findsOneWidget);
-    expect(find.text('120.00'), findsWidgets);
+    expect(find.text('120 ج.م'), findsWidgets);
   });
 
   testWidgets('the stepper works when the price is stored as text',
       (WidgetTester tester) async {
     await _open(tester, _product(price: '1299', stock: '10'));
 
-    expect(find.text('1,299.00'), findsWidgets);
-    await tester.tap(find.byIcon(Icons.add));
+    expect(find.text('1,299 ج.م'), findsWidgets);
+    await tester.tap(find.byIcon(Icons.add_rounded));
     await tester.pump();
-    expect(find.text('2,598.00'), findsOneWidget);
+    expect(find.text('2,598 ج.م'), findsOneWidget);
   });
 
   testWidgets('a product with colours still shows them to choose from',

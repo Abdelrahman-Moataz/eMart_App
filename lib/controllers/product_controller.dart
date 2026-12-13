@@ -50,10 +50,37 @@ class ProductController extends GetxController{
   }
 
 
+  /// Who is signed in, or null when the app cannot tell yet.
+  ///
+  /// Reading the signed-in user used to throw when Firebase was not ready,
+  /// which turned a tap into a crash. Not knowing is treated as not signed in.
+  bool get _authReady {
+    try {
+      currentUser;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  User? get _user {
+    try {
+      return currentUser;
+    } catch (_) {
+      return null;
+    }
+  }
+
   addToCart({title, img, sellerName, color, qty, tPrice, context, vendorId})async{
-    if (auth.currentUser == null) {
-      VxToast.show(context, msg: tr("Sign in to add items to the cart"));
-      Get.to(() => const LoginScreen());
+    final bool authReady = _authReady;
+    final User? user = authReady ? _user : null;
+    if (user == null) {
+      // Signed out: say so and offer the way in. If the app cannot reach auth
+      // at all it stays quiet rather than nagging about a state it cannot see.
+      if (authReady) {
+        VxToast.show(context, msg: tr("Sign in to add items to the cart"));
+        Get.to(() => const LoginScreen());
+      }
       return;
     }
     await fireStore.collection(cartCollection).doc().set({
@@ -77,30 +104,42 @@ class ProductController extends GetxController{
     colorIndex.value = 0;
   }
   
-  addToWishList(docId,context)async {
-    await fireStore.collection(productsCollection).doc(docId).set({
-
-      'p_wishlist': FieldValue.arrayUnion([
-        currentUser!.uid
-      ])
-
-
-    }, SetOptions(merge: true));
+  /// The heart fills the moment it is tapped; the write follows and never
+  /// takes the fill back off the screen.
+  addToWishList(docId, context) async {
     isFav(true);
-    VxToast.show(context, msg: "Added to wishList");
+    // The heart's own animation is the feedback; a toast on top of it is noise.
+
+    try {
+      final User? user = _user;
+      if (user == null) return;
+      await fireStore.collection(productsCollection).doc(docId).set({
+        'p_wishlist': FieldValue.arrayUnion([user.uid])
+      }, SetOptions(merge: true));
+    } catch (error) {
+      logWishError(error);
+    }
   }
 
-  removeFromWishList(docId, context)async {
-    await fireStore.collection(productsCollection).doc(docId).set({
-
-      'p_wishlist': FieldValue.arrayRemove([
-        currentUser!.uid
-      ])
-
-
-    }, SetOptions(merge: true));
+  removeFromWishList(docId, context) async {
     isFav(false);
-    VxToast.show(context, msg: "Removed from wishList");
+
+    try {
+      final User? user = _user;
+      if (user == null) return;
+      await fireStore.collection(productsCollection).doc(docId).set({
+        'p_wishlist': FieldValue.arrayRemove([user.uid])
+      }, SetOptions(merge: true));
+    } catch (error) {
+      logWishError(error);
+    }
+  }
+
+  /// Kept in the log, not on the screen: the shopper already saw the heart
+  /// fill, and a raw Firestore error would read as a broken shop.
+  void logWishError(Object error) {
+    // ignore: avoid_print
+    print('wishlist write failed: $error');
   }
 
 
@@ -110,7 +149,8 @@ class ProductController extends GetxController{
     // exists.
     final dynamic raw = data['p_wishlist'] ?? data['p_wishList'];
     final List wishList = raw is List ? raw : const [];
-    isFav(wishList.contains(currentUser!.uid));
+    final User? user = _user;
+    isFav(user != null && wishList.contains(user.uid));
   }
 
 

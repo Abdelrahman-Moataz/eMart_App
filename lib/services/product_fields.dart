@@ -10,11 +10,26 @@ int productPrice(dynamic data) => _asInt(data is Map ? data['p_price'] : null);
 int productStock(dynamic data) =>
     _asInt(data is Map ? data['p_quantity'] : null);
 
+/// The product's description, or an empty string when it has none.
+///
+/// A missing field used to print the word "null" on the product screen. An
+/// empty answer lets the screen hide the whole section instead.
+String productDesc(dynamic data) {
+  if (data is! Map) return '';
+  final dynamic raw = data['p_desc'];
+  if (raw == null) return '';
+  final String text = '$raw'.trim();
+  return text.toLowerCase() == 'null' ? '' : text;
+}
+
+/// The raw number behind a price or a stock figure, for money formatting.
+int moneyValue(dynamic raw) => _asInt(raw);
+
 int _asInt(dynamic raw) {
   if (raw is int) return raw;
   if (raw is double) return raw.round();
   if (raw is String) {
-    final String text = raw.trim();
+    final String text = raw.trim().replaceAll(',', '');
     final int dot = text.indexOf('.');
     return int.tryParse(dot < 0 ? text : text.substring(0, dot)) ?? 0;
   }

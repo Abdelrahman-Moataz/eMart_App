@@ -3,6 +3,7 @@ import 'package:emart/controllers/review_controller.dart';
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/services/dates.dart';
 import 'package:emart/services/reviews.dart';
+import 'package:emart/theme/ordbek.dart';
 import 'package:emart/views/auth_screen/login_screen.dart';
 import 'package:emart/widgets_common/review_sheet.dart';
 
@@ -75,7 +76,18 @@ class ProductRating extends StatelessWidget {
               ),
               8.widthBox,
               Expanded(
-                child: label.text.color(fontGrey).size(13).make(),
+                // Arabic reads from the right; a plain Text keeps the line
+                // hugging that edge instead of the box's left side.
+                child: Text(
+                  label,
+                  textAlign: TextAlign.start,
+                  style: TextStyle(
+                    fontFamily: Ordbek.font,
+                    fontSize: 13,
+                    height: 1.35,
+                    color: fontGrey,
+                  ),
+                ),
               ),
             ],
           ),

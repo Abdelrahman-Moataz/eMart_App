@@ -25,6 +25,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
+      // One motion language: pages slide in from the reading edge, which also
+      // gives the card's photo room to grow into the product screen.
+      defaultTransition: Transition.cupertino,
       title: appName,
       locale: const Locale('ar'),
       fallbackLocale: const Locale('en'),

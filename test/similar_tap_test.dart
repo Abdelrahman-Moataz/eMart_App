@@ -59,6 +59,10 @@ void main() {
     expect(find.text('Bluetooth speaker'), findsOneWidget,
         reason: 'the similar card did not render');
 
+    // The shelf is the last block on a long page; bring it above the fixed bar
+    // the way a shopper would before tapping.
+    await tester.ensureVisible(find.text('Bluetooth speaker'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Bluetooth speaker'));
     await tester.pumpAndSettle();
 
@@ -117,6 +121,8 @@ void main() {
     expect(find.text('مكبر صوت بلوتوث'), findsOneWidget,
         reason: 'the similar card did not render');
 
+    await tester.ensureVisible(find.text('مكبر صوت بلوتوث'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('مكبر صوت بلوتوث'));
     await tester.pumpAndSettle();
 
@@ -181,7 +187,10 @@ void main() {
         <Map<String, dynamic>>[current, Map<String, dynamic>.from(other)]);
     await tester.pump(const Duration(milliseconds: 40));
     await gesture.up();
-    await tester.pumpAndSettle();
+    // The new page's shelf keeps its skeleton until the shop answers it, so the
+    // frames are pumped for a fixed time instead of waiting for stillness.
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
 
     expect(
         tester.widget<ItemsDetails>(find.byType(ItemsDetails).last).title,
@@ -237,9 +246,9 @@ void main() {
     expect(find.text('Bluetooth speaker'), findsOneWidget);
 
     // Change the quantity: the product screen rebuilds around the shelf.
-    await tester.tap(find.byIcon(Icons.add).first);
+    await tester.tap(find.byIcon(Icons.add_rounded).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.add).first);
+    await tester.tap(find.byIcon(Icons.add_rounded).first);
     await tester.pumpAndSettle();
 
     expect(asks, 1, reason: 'the shelf resubscribed on a rebuild');

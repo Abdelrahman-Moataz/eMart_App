@@ -458,17 +458,6 @@ class _HomeBodyState extends State<HomeBody> {
               titleSpacing: 16,
               title: Row(
                 children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: const BoxDecoration(
-                      gradient: Ordbek.brandGradient,
-                      borderRadius: BorderRadius.all(Radius.circular(11)),
-                    ),
-                    child: const Icon(Icons.shopping_bag_rounded,
-                        color: whiteColor, size: 19),
-                  ),
-                  10.widthBox,
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -478,7 +467,7 @@ class _HomeBodyState extends State<HomeBody> {
                           'Ordbek',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Ordbek.title.copyWith(fontSize: 17),
+                          style: Ordbek.title.copyWith(fontSize: 20),
                         ),
                         Text(
                           widget.greeting.isEmpty
@@ -512,14 +501,6 @@ class _HomeBodyState extends State<HomeBody> {
                     hintText: tr('Search for a product'),
                     prefixIcon: const Icon(Icons.search_rounded,
                         color: fontGrey, size: 20),
-                    suffixIcon: IconButton(
-                      icon: const Icon(Icons.tune_rounded,
-                          color: brandColor, size: 20),
-                      onPressed: () {
-                        if (!widget.interactive) return;
-                        Get.to(() => const CategoryBrowserShortcut());
-                      },
-                    ),
                     contentPadding: const EdgeInsets.symmetric(vertical: 4),
                   ),
                 ),
@@ -567,7 +548,6 @@ class _HomeBodyState extends State<HomeBody> {
                           width: 168,
                           child: ProductCard(
                             data: p,
-                            heroPrefix: 'featured',
                             wishlisted:
                                 _wishlisted.contains('${p['_id'] ?? ''}'),
                             onWish: () => _toggleWish(p),
@@ -725,12 +705,23 @@ class _CartAction extends StatelessWidget {
                     color: accentColor,
                     borderRadius: Ordbek.pillRadius,
                   ),
-                  child: Text(
-                    '$count',
-                    style: Ordbek.caption.copyWith(
-                      color: inkColor,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 10,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 260),
+                    transitionBuilder: (Widget child, Animation<double> a) =>
+                        ScaleTransition(
+                      scale: Tween<double>(begin: 1.6, end: 1).animate(
+                        CurvedAnimation(parent: a, curve: Curves.elasticOut),
+                      ),
+                      child: child,
+                    ),
+                    child: Text(
+                      '$count',
+                      key: ValueKey<int>(count),
+                      style: Ordbek.caption.copyWith(
+                        color: inkColor,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 10,
+                      ),
                     ),
                   ),
                 ),

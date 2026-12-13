@@ -1,12 +1,23 @@
 import 'package:emart/consts/consts.dart';
 
-Widget ourButton({required Function() onPress, required Color color, required Color textColor,required String? title}) {
+Widget ourButton({
+  required Function() onPress,
+  required Color color,
+  required Color textColor,
+  required String? title,
+  bool enabled = true,
+}) {
   return ElevatedButton(
     style: ElevatedButton.styleFrom(
-        backgroundColor: color,
+      backgroundColor: color,
+      disabledBackgroundColor: textfieldGrey,
       padding: const EdgeInsets.all(12),
     ),
-    onPressed: onPress,
-    child: title?.text.color(textColor).fontFamily(bold).make(),
+    onPressed: enabled ? onPress : null,
+    child: title
+        ?.text
+        .color(enabled ? textColor : darkFontGrey)
+        .fontFamily(bold)
+        .make(),
   );
 }

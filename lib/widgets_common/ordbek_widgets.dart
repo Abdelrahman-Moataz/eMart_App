@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/services/image_helper.dart';
+import 'package:emart/services/money.dart';
 import 'package:emart/theme/ordbek.dart';
 import 'package:emart/services/data_errors.dart';
 
@@ -177,7 +178,7 @@ class _WishHeartState extends State<WishHeart>
 }
 
 // ------------------------------------------------------------- product card
-class ProductCard extends StatelessWidget {
+class ProductCard extends StatefulWidget {
   const ProductCard({
     Key? key,
     required this.data,
@@ -194,73 +195,94 @@ class ProductCard extends StatelessWidget {
   final String heroPrefix;
 
   @override
-  Widget build(BuildContext context) {
-    final String name = '${data['p_name'] ?? data['name'] ?? ''}';
-    final String price = '${data['p_price'] ?? data['price'] ?? ''}';
-    final String heroTag = '$heroPrefix-${data['_id'] ?? name}';
+  State<ProductCard> createState() => _ProductCardState();
+}
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: Ordbek.cardRadius,
-        child: Container(
-          decoration: BoxDecoration(
-            color: whiteColor,
-            borderRadius: Ordbek.cardRadius,
-            boxShadow: Ordbek.softShadow,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Hero(
-                      tag: heroTag,
-                      child: productImage(data,
-                          width: double.infinity,
-                          height: double.infinity,
-                          fit: BoxFit.cover),
-                    ),
-                    PositionedDirectional(
-                      top: 8,
-                      start: 8,
-                      child: WishHeart(
-                        active: wishlisted,
-                        onTap: onWish ?? () {},
+class _ProductCardState extends State<ProductCard> {
+  /// True while a finger is on the card, so it dips a little and comes back.
+  bool _down = false;
+
+  void _setDown(bool value) {
+    if (_down == value) return;
+    setState(() => _down = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Map<String, dynamic> data = widget.data;
+    final String name = '${data['p_name'] ?? data['name'] ?? ''}';
+    final String heroTag = 'product-${data['_id'] ?? name}';
+
+    return AnimatedScale(
+      scale: _down ? 0.965 : 1,
+      duration: const Duration(milliseconds: 130),
+      curve: Curves.easeOut,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: widget.onTap,
+          onTapDown: (_) => _setDown(true),
+          onTapUp: (_) => _setDown(false),
+          onTapCancel: () => _setDown(false),
+          borderRadius: Ordbek.cardRadius,
+          child: Container(
+            decoration: BoxDecoration(
+              color: whiteColor,
+              borderRadius: Ordbek.cardRadius,
+              boxShadow: Ordbek.softShadow,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Hero(
+                        tag: heroTag,
+                        child: productImage(data,
+                            width: double.infinity,
+                            height: double.infinity,
+                            fit: BoxFit.cover),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Ordbek.body.copyWith(
-                        color: inkColor,
-                        fontWeight: FontWeight.w500,
+                      PositionedDirectional(
+                        top: 8,
+                        start: 8,
+                        child: WishHeart(
+                          active: widget.wishlisted,
+                          onTap: widget.onWish ?? () {},
+                        ),
                       ),
-                    ),
-                    6.heightBox,
-                    Text(
-                      'EGP $price',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Ordbek.price,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Ordbek.body.copyWith(
+                          color: inkColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      6.heightBox,
+                      Text(
+                        productMoney(data),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Ordbek.price,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -287,22 +309,7 @@ class SectionHeader extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(16, 18, 16, 10),
       child: Row(
         children: [
-          Expanded(
-            child: Row(
-              children: [
-                Container(
-                  width: 4,
-                  height: 18,
-                  decoration: const BoxDecoration(
-                    color: accentColor,
-                    borderRadius: BorderRadius.all(Radius.circular(4)),
-                  ),
-                ),
-                8.widthBox,
-                Flexible(child: Text(title, style: Ordbek.title)),
-              ],
-            ),
-          ),
+          Expanded(child: Text(title, style: Ordbek.title)),
           if (actionLabel != null)
             GestureDetector(
               onTap: onAction,
@@ -515,7 +522,7 @@ class CategoryPills extends StatelessWidget {
                 boxShadow: active ? Ordbek.liftShadow : Ordbek.softShadow,
               ),
               child: Text(
-                items[i],
+                tr(items[i]),
                 style: Ordbek.caption.copyWith(
                   color: active ? whiteColor : darkFontGrey,
                   fontWeight: active ? FontWeight.w700 : FontWeight.w500,
