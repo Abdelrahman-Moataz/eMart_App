@@ -24,6 +24,11 @@ end
 $buckets$;
 
 -- ------------------------------------------------------------- policies ----
+-- The product path is products/<vendor_id>/<file>, so a shop's id is the SECOND
+-- folder of the path. Checking the first folder compared the literal 'products'
+-- to a uuid, which no shop could satisfy: every product photo upload was
+-- refused. The profile path is profiles/<uid>/<file>, where the id is also the
+-- second folder, so both buckets check the same position.
 -- On a hosted project storage.objects belongs to the storage admin, and the
 -- SQL editor may not be allowed to add policies to it. Each policy is created
 -- on its own so that a refusal is reported as a notice instead of stopping the
@@ -40,17 +45,17 @@ declare
   with check (
     bucket_id = 'product-images'
     and auth.uid() is not null
-    and (storage.foldername(name))[1] = auth.uid()::text
+    and (storage.foldername(name))[2] = auth.uid()::text
   )$p$,
     $p$create policy product_images_update on storage.objects for update
   using (
     bucket_id = 'product-images'
-    and (storage.foldername(name))[1] = auth.uid()::text
+    and (storage.foldername(name))[2] = auth.uid()::text
   )$p$,
     $p$create policy product_images_delete on storage.objects for delete
   using (
     bucket_id = 'product-images'
-    and (storage.foldername(name))[1] = auth.uid()::text
+    and (storage.foldername(name))[2] = auth.uid()::text
   )$p$,
     $p$create policy profile_images_read on storage.objects for select
   using (bucket_id = 'profile-images')$p$,
