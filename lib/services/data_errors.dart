@@ -18,6 +18,8 @@ const String _missing = 'This is no longer available.';
 const String _unexpected = 'Something unexpected happened';
 const String _duplicate = 'That already exists.';
 const String _tooLong = 'That is too long to save.';
+const String _soldOut =
+    'Some of these are sold out now. Lower the quantity and try again.';
 
 String friendlyDataError(Object error) {
   debugPrint('data error: $error');
@@ -35,6 +37,8 @@ String friendlyDataError(Object error) {
     if (error.code == '23505') return tr(_duplicate);
     if (error.code == '23503') return tr(_missing);
     if (error.code == '23514' || error.code == '22001') return tr(_tooLong);
+    // The stock trigger refused a line for asking more than is left.
+    if (error.code == '22023') return tr(_soldOut);
     return tr(_unexpected);
   }
   if (error is AuthException) return tr(_noAccess);

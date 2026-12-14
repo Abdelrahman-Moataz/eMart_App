@@ -291,6 +291,11 @@ const Map<String, String> arStrings = <String, String>{
   "Colours": "الألوان",
   "Message the shopper": "مراسلة العميل",
   "This order has no shopper attached": "هذا الطلب بلا عميل مرتبط",
+  "Some of these are sold out now. Lower the quantity and try again.": "بعض الكميات خلصت. قلل العدد وجرب تاني.",
+  "Light": "فاتح",
+  "Dark": "غامق",
+  "System": "حسب النظام",
+  "Appearance": "المظهر",
 };
 
 /// True when the app is showing Arabic.
