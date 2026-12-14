@@ -218,32 +218,19 @@ begin
   raise notice 'ok: a stranger sees the catalogue and nothing else';
 end $$;
 
--- The stranger cannot put a product in someone else's shop.
+-- The stranger cannot claim a product by writing themselves into it: only a
+-- real vendor has a vendors row, and the foreign key needs one. 0014 would make
+-- that row on demand; it is parked, see parked/README.md.
 savepoint s6;
 do $$
 begin
   insert into public.products (id, vendor_id, p_name, p_price)
-  values ('PROD0000000000000002', '11111111-1111-1111-1111-111111111111', 'Not mine', '1');
-  raise exception 'FAIL: a stranger created a product in another shop';
+  values ('PROD0000000000000002', '33333333-3333-3333-3333-333333333333', 'Mine', '1');
+  raise exception 'FAIL: a stranger created a product without a vendor row';
 exception when insufficient_privilege or foreign_key_violation then
-  raise notice 'ok: a stranger cannot create a product in another shop';
+  raise notice 'ok: only a real vendor can create a product';
 end $$;
 rollback to savepoint s6;
-
--- Under their own id they open a shop of their own: 0014 writes the vendors
--- row, so a new shop's first product is not refused for want of one.
-savepoint s7;
-do $$
-begin
-  insert into public.products (id, vendor_id, p_name, p_price)
-  values ('PROD0000000000000003', '33333333-3333-3333-3333-333333333333', 'Mine', '1');
-  if not exists (select 1 from public.vendors
-                  where id = '33333333-3333-3333-3333-333333333333') then
-    raise exception 'FAIL: the product was written with no vendors row';
-  end if;
-  raise notice 'ok: an account that lists a product opens a shop of its own';
-end $$;
-rollback to savepoint s7;
 
 \echo '== the order view still looks like a Firestore order'
 reset role;

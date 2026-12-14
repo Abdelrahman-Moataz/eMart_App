@@ -21,12 +21,16 @@ insert into public.products (id, vendor_id, p_name, p_price, p_quantity, p_imgs,
 values ('profile-test-p1', 'aaaaaaaa-1111-1111-1111-111111111111', 'Phone', '10', '5',
         array['data:image/jpeg;base64,/9j/4AAQ'], array[4294198070::bigint]);
 
--- The shopper deliberately has no profiles row.
+-- The shopper deliberately has no profiles row: 0013's trigger makes one for
+-- every new account, so it is removed here to stand for an account that
+-- predates it.
+delete from public.profiles where id = 'bbbbbbbb-2222-2222-2222-222222222222';
+
 do $$
 begin
   if exists (select 1 from public.profiles
              where id = 'bbbbbbbb-2222-2222-2222-222222222222') then
-    raise exception 'setup: the shopper already has a profile';
+    raise exception 'setup: the shopper still has a profile';
   end if;
 end $$;
 

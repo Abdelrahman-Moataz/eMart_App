@@ -1,3 +1,5 @@
+-- PARKED, NOT APPLIED. See parked/README.md for why.
+--
 -- A shop that has never had a vendors row can still add its first product.
 --
 -- products.vendor_id points at vendors, and the seller app writes that row at
