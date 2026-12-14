@@ -30,7 +30,10 @@ void main() async {
 
   // The language chosen last time, so the app opens in it.
   final String language = await loadLanguage();
-  final ThemeMode appearance = await loadAppearance();
+  // Dark mode is not shippable until every screen is swept: following the
+  // phone's setting with half the screens converted gave black pages with
+  // white cards. Light until the sweep is done.
+  const ThemeMode appearance = ThemeMode.light;
 
   runApp(RestartWidget(
       child: MyApp(languageCode: language, appearance: appearance)));

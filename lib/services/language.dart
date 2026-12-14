@@ -64,67 +64,62 @@ class _RestartWidgetState extends State<RestartWidget> {
 }
 
 /// Opens the list of languages and restarts the app in the one chosen.
+/// Opening the language list.
+///
+/// It is a screen, not a bottom sheet: on the phone a sheet came up empty and
+/// the tap looked like it did nothing. A screen always paints.
 Future<void> chooseLanguage(BuildContext context) async {
-  final String current = (Get.locale ?? const Locale('ar')).languageCode;
-  final String? picked = await showModalBottomSheet<String>(
-    context: context,
-    backgroundColor: Colors.transparent,
-    builder: (BuildContext sheet) {
-      return SafeArea(
-        child: Container(
-          margin: const EdgeInsets.all(12),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: whiteColor,
-            borderRadius: Ordbek.cardRadius,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: Row(
-                  children: <Widget>[
-                    const Icon(Icons.language, color: inkColor, size: 20),
-                    const SizedBox(width: 8),
-                    Text(
-                      tr('Language'),
-                      style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: inkColor),
-                    ),
-                  ],
+  await Get.to(() => const LanguageScreen());
+}
+
+class LanguageScreen extends StatelessWidget {
+  const LanguageScreen({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final String current = (Get.locale ?? const Locale('ar')).languageCode;
+    return Scaffold(
+      backgroundColor: surfaceColor,
+      appBar: AppBar(
+        leading: IconButton(
+          onPressed: () => Get.back(),
+          icon: const Icon(Icons.arrow_back_rounded, color: inkColor),
+        ),
+        title: Text(tr('Language'),
+            style: Ordbek.title.copyWith(fontSize: 16)),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        children: <Widget>[
+          for (final String code in kLanguages)
+            ListTile(
+              onTap: () async {
+                if (code == current) {
+                  Get.back();
+                  return;
+                }
+                await saveLanguage(code);
+                Get.updateLocale(Locale(code));
+                if (context.mounted) RestartWidget.restartApp(context);
+              },
+              leading: Icon(
+                code == current
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_off,
+                color: code == current ? brandColor : fontGrey,
+              ),
+              title: Text(
+                languageLabel(code),
+                style: TextStyle(
+                  fontSize: 15,
+                  color: inkColor,
+                  fontWeight:
+                      code == current ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
-              for (final String code in kLanguages)
-                ListTile(
-                  onTap: () => Navigator.of(sheet).pop(code),
-                  leading: Icon(
-                    code == current
-                        ? Icons.radio_button_checked
-                        : Icons.radio_button_off,
-                    color: code == current ? brandColor : fontGrey,
-                  ),
-                  title: Text(
-                    languageLabel(code),
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: inkColor,
-                      fontWeight:
-                          code == current ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      );
-    },
-  );
-
-  if (picked == null || picked == current) return;
-  await saveLanguage(picked);
-  Get.updateLocale(Locale(picked));
-  RestartWidget.restartApp(context);
+            ),
+        ],
+      ),
+    );
+  }
 }
