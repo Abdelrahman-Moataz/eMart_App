@@ -118,7 +118,9 @@ class _ChatScreenState extends State<ChatScreen> {
         }
         return ChatMessageList(
           docs: docs,
-          senderName: '${controller.senderName}',
+          // The other side's name, not the shopper's own: the shopper's
+          // messages are labelled "You".
+          senderName: '${controller.friendName}',
         );
       },
     );
@@ -155,7 +157,8 @@ class ChatMessageList extends StatelessWidget {
           alignment: mine
               ? AlignmentDirectional.centerEnd
               : AlignmentDirectional.centerStart,
-          child: senderBubble(data, senderName: senderName, isMine: mine),
+          child: senderBubble(data,
+              senderName: mine ? tr('You') : senderName, isMine: mine),
         );
       },
     );

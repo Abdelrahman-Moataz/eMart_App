@@ -45,6 +45,11 @@ Widget _app(dynamic data) => GetMaterialApp(
     );
 
 Future<void> _pump(WidgetTester tester, dynamic data) async {
+  // The order timeline runs a short one-shot animation when it appears. Clear
+  // the previous test's tree first so no ticker from it is still alive when
+  // this test's clock starts at zero.
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump();
   Get.updateLocale(const Locale('ar'));
   tester.binding.window.physicalSizeTestValue = const Size(1200, 4800);
   tester.binding.window.devicePixelRatioTestValue = 3.0;

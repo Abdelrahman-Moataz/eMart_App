@@ -6,6 +6,7 @@ import 'package:emart/widgets_common/ordbek_widgets.dart';
 
 import 'components/order_place_details.dart';
 import 'components/order_status.dart';
+import 'components/order_status_timeline.dart';
 
 /// One order, in full.
 ///
@@ -21,6 +22,21 @@ class OrdersDetails extends StatelessWidget {
   final dynamic data;
 
   const OrdersDetails({Key? key, this.data}) : super(key: key);
+
+  /// Which stage the order is at: the first one that has not happened yet.
+  /// -1 when every stage is done.
+  int _currentStage(dynamic order) {
+    const List<String> keys = <String>[
+      'order_placed',
+      'order_confirmed',
+      'order_on_delivery',
+      'order_delivered',
+    ];
+    for (int i = 0; i < keys.length; i++) {
+      if (!docFlag(order, keys[i])) return i;
+    }
+    return -1;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,30 +70,32 @@ class OrdersDetails extends StatelessWidget {
         padding: const EdgeInsets.all(8.0),
         child: Column(
           children: [
-            orderStatus(
-              color: redColor,
-              icon: Icons.done,
-              title: tr('Placed'),
-              showDone: docFlag(order, 'order_placed'),
-            ),
-            orderStatus(
-              color: Colors.blue,
-              icon: Icons.thumb_up,
-              title: tr('Confirmed'),
-              showDone: docFlag(order, 'order_confirmed'),
-            ),
-            orderStatus(
-              color: Colors.yellow,
-              icon: Icons.car_crash,
-              title: tr('On delivery'),
-              showDone: docFlag(order, 'order_on_delivery'),
-            ),
-            orderStatus(
-              color: Colors.purple,
-              icon: Icons.done_all_rounded,
-              title: tr('Delivered'),
-              showDone: docFlag(order, 'order_delivered'),
-            ),
+            OrderStatusTimeline(stages: <OrderStage>[
+              OrderStage(
+                title: tr('Placed'),
+                icon: Icons.receipt_long_rounded,
+                done: docFlag(order, 'order_placed'),
+                current: _currentStage(order) == 0,
+              ),
+              OrderStage(
+                title: tr('Confirmed'),
+                icon: Icons.thumb_up_alt_rounded,
+                done: docFlag(order, 'order_confirmed'),
+                current: _currentStage(order) == 1,
+              ),
+              OrderStage(
+                title: tr('On delivery'),
+                icon: Icons.local_shipping_rounded,
+                done: docFlag(order, 'order_on_delivery'),
+                current: _currentStage(order) == 2,
+              ),
+              OrderStage(
+                title: tr('Delivered'),
+                icon: Icons.done_all_rounded,
+                done: docFlag(order, 'order_delivered'),
+                current: _currentStage(order) == 3,
+              ),
+            ]),
             if (docFlag(order, 'order_returned'))
               orderStatus(
                 color: redColor,
