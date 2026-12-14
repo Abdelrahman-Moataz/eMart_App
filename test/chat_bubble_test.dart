@@ -70,6 +70,9 @@ void main() {
 
     final RenderRepaintBoundary boundary =
         key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    // The screenshot is for this machine only; a build runner has no
+    // /downloads, and a missing folder must not fail the build.
+    if (!Directory('/downloads').existsSync()) return;
     await tester.runAsync(() async {
       final ui.Image image = await boundary.toImage(pixelRatio: 2);
       final ByteData? png =
