@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/services/image_helper.dart';
+import 'package:emart/services/product_fields.dart';
 import 'package:emart/services/money.dart';
 import 'package:emart/theme/ordbek.dart';
 import 'package:emart/services/data_errors.dart';
@@ -272,11 +273,25 @@ class _ProductCardState extends State<ProductCard> {
                         ),
                       ),
                       6.heightBox,
-                      Text(
-                        productMoney(data),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Ordbek.price,
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              productMoney(data),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Ordbek.price,
+                            ),
+                          ),
+                          if (productStock(data) > 0 && productStock(data) <= 5)
+                            Text(
+                              '${tr('Only')} ${productStock(data)} ${tr('left')}',
+                              style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: redColor),
+                            ),
+                        ],
                       ),
                     ],
                   ),

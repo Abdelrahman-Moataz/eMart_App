@@ -284,6 +284,13 @@ const Map<String, String> arStrings = <String, String>{
   "The reviews could not load": "تعذر تحميل التقييمات",
   "A shopper": "أحد المتسوقين",
   "Ratings are not available right now. Please try again later.": "التقييم غير متاح الآن. حاول مرة أخرى لاحقًا.",
+  "Only": "باقي",
+  "left": "فقط",
+  "Edit product": "تعديل المنتج",
+  "How many are left": "الكمية المتبقية",
+  "Colours": "الألوان",
+  "Message the shopper": "مراسلة العميل",
+  "This order has no shopper attached": "هذا الطلب بلا عميل مرتبط",
 };
 
 /// True when the app is showing Arabic.

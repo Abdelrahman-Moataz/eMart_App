@@ -405,6 +405,7 @@ class _ItemsDetailsState extends State<ItemsDetails> {
                           .clamp(0, colors.length - 1)],
                   context: context,
                   vendorId: product['vendor_id'],
+                  productId: productId,
                   img: productImageUrl(data) ?? '',
                   qty: controller.quantity.value,
                   sellerName: product['p_name'],
@@ -428,7 +429,9 @@ class _ItemsDetailsState extends State<ItemsDetails> {
         borderRadius: Ordbek.pillRadius,
       ),
       child: Text(
-        inStock ? '${tr('In stock')}: $stock' : tr('Out of stock'),
+        !inStock
+            ? tr('Out of stock')
+            : (stock <= 5 ? '${tr('Only')} $stock ${tr('left')}' : '${tr('In stock')}: $stock'),
         style: Ordbek.caption.copyWith(
           color: inStock ? brandColor : redColor,
           fontWeight: FontWeight.w700,

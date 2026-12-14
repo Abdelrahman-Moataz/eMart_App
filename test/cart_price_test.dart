@@ -31,6 +31,17 @@ void main() {
     expect(cart.totalP.value, 3850);
   });
 
+  test('several lines add up, mixed text and numbers included', () {
+    final CartController cart = CartController();
+    cart.calculate(<dynamic>[
+      row('t_price', '3400'),
+      row('t_price', 450),
+      row('t_price', '1,299'),
+      row('t_price', '90'),
+    ]);
+    expect(cart.totalP.value, 5239);
+  });
+
   test('a row that still carries the view name is priced too', () {
     expect(cartPrice(row('tPrice', '250')), '250');
   });

@@ -1,4 +1,5 @@
 import 'package:emart/consts/colors.dart';
+import 'package:emart/theme/palette.dart';
 import 'package:flutter/material.dart';
 
 /// Ordbek's look in one place: type, colour, corners and shadow.
@@ -81,32 +82,42 @@ class Ordbek {
         color: brandColor,
       );
 
-  static ThemeData theme() {
-    final base = ThemeData.light();
+  /// The theme for one brightness.
+  ///
+  /// Light is exactly what the app drew before the palette existed: the same
+  /// constants, handed to the screens through the theme so dark mode can hand
+  /// them different ones.
+  static ThemeData theme([Brightness brightness = Brightness.light]) {
+    final bool dark = brightness == Brightness.dark;
+    final Palette p = dark ? Palette.dark : Palette.light;
+    final base = dark ? ThemeData.dark() : ThemeData.light();
     return base.copyWith(
+      brightness: brightness,
+      extensions: <ThemeExtension<dynamic>>[p],
       colorScheme: base.colorScheme.copyWith(
-        primary: brandColor,
-        secondary: accentColor,
-        surface: whiteColor,
+        brightness: brightness,
+        primary: p.brand,
+        secondary: p.accent,
+        surface: p.card,
       ),
-      scaffoldBackgroundColor: surfaceColor,
-      appBarTheme: const AppBarTheme(
+      scaffoldBackgroundColor: p.surface,
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        iconTheme: IconThemeData(color: inkColor),
+        iconTheme: IconThemeData(color: p.ink),
         titleTextStyle: TextStyle(
           fontFamily: font,
           fontSize: 18,
           fontWeight: FontWeight.w700,
-          color: inkColor,
+          color: p.ink,
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: brandColor,
-          foregroundColor: whiteColor,
+          backgroundColor: p.brand,
+          foregroundColor: p.onBrand,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: const RoundedRectangleBorder(borderRadius: pillRadius),
@@ -119,7 +130,7 @@ class Ordbek {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: whiteColor,
+        fillColor: p.card,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
@@ -132,15 +143,15 @@ class Ordbek {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: pillRadius,
-          borderSide: const BorderSide(color: brandColor, width: 1.4),
+          borderSide: BorderSide(color: p.brand, width: 1.4),
         ),
-        hintStyle: const TextStyle(fontFamily: font, color: fontGrey),
+        hintStyle: TextStyle(fontFamily: font, color: p.muted),
       ),
-      snackBarTheme: const SnackBarThemeData(
+      snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: inkColor,
-        contentTextStyle: TextStyle(fontFamily: font, color: whiteColor),
-        shape: RoundedRectangleBorder(borderRadius: cardRadius),
+        backgroundColor: p.ink,
+        contentTextStyle: TextStyle(fontFamily: font, color: p.card),
+        shape: const RoundedRectangleBorder(borderRadius: cardRadius),
       ),
       textTheme: base.textTheme.apply(
         fontFamily: font,
@@ -151,8 +162,8 @@ class Ordbek {
         fontFamilyFallback: const ['sans_regular', 'Roboto'],
       ),
       chipTheme: base.chipTheme.copyWith(
-        backgroundColor: whiteColor,
-        selectedColor: brandColor,
+        backgroundColor: p.card,
+        selectedColor: p.brand,
         labelStyle: const TextStyle(fontFamily: font, fontWeight: FontWeight.w500),
         shape: const RoundedRectangleBorder(borderRadius: pillRadius),
         side: BorderSide.none,

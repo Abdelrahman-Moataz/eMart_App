@@ -1,5 +1,7 @@
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:emart/app_guard.dart';
+import 'package:emart/services/appearance.dart';
+import 'package:emart/services/language.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/theme/ordbek.dart';
 import 'package:emart/views/splash_screen/splash_screen.dart';
@@ -26,11 +28,22 @@ void main() async {
     // No Firebase config on this build: the shop does not need it.
   }
 
-  runApp(const MyApp());
+  // The language chosen last time, so the app opens in it.
+  final String language = await loadLanguage();
+  final ThemeMode appearance = await loadAppearance();
+
+  runApp(RestartWidget(
+      child: MyApp(languageCode: language, appearance: appearance)));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.languageCode = 'ar', this.appearance = ThemeMode.system});
+
+  /// The language the shop opens in, from the choice saved on the device.
+  final String languageCode;
+
+  /// Light, dark, or the phone's own setting.
+  final ThemeMode appearance;
 
   // This widget is the root of your application.
   @override
@@ -41,7 +54,7 @@ class MyApp extends StatelessWidget {
       // gives the card's photo room to grow into the product screen.
       defaultTransition: Transition.cupertino,
       title: appName,
-      locale: const Locale('ar'),
+      locale: Locale(languageCode),
       fallbackLocale: const Locale('en'),
       supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: const [
@@ -49,7 +62,9 @@ class MyApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: Ordbek.theme(),
+      theme: Ordbek.theme(Brightness.light),
+      darkTheme: Ordbek.theme(Brightness.dark),
+      themeMode: appearance,
       home: const SplashScreen(),
     );
   }

@@ -79,7 +79,8 @@ class ProductController extends GetxController {
       qty,
       tPrice,
       context,
-      vendorId}) async {
+      vendorId,
+      productId}) async {
     final bool authReady = _authReady;
     final AppUser? user = authReady ? _user : null;
     if (user == null) {
@@ -93,6 +94,8 @@ class ProductController extends GetxController {
     }
     try {
       await Store.addToCart(<String, dynamic>{
+        // Which product this line is, so the order can take the stock off it.
+        'product_id': (productId == null || '$productId'.isEmpty) ? null : '$productId',
         'title': '$title',
         'img': '$img',
         'seller_name': '$sellerName',

@@ -97,7 +97,9 @@ class CartController extends GetxController {
     for (var i = 0; i < productSnapshot.length; i++) {
       final Map<String, dynamic> row = productSnapshot[i];
       final String vendorId = '${docField(row, 'vendor_id') ?? ''}';
+      final String productId = '${docField(row, 'product_id') ?? ''}';
       products.add(<String, dynamic>{
+        'product_id': productId.isEmpty ? null : productId,
         'vendor_id': vendorId.isEmpty ? null : vendorId,
         'title': '${docField(row, 'title') ?? ''}',
         'img': '${docField(row, 'img') ?? ''}',

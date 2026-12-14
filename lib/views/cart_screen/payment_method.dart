@@ -33,7 +33,10 @@ class PaymentMethods extends StatelessWidget {
                     orderPaymentMethod: cashOnDelivery,
                     totalAmount: controller.totalP.value,
                   );
-                  await controller.clearCart();
+                  // The order exists now; emptying the cart is cleanup and does
+                  // not need to hold the shopper on this screen for another
+                  // round trip.
+                  controller.clearCart();
                   VxToast.show(context, msg: tr("Order placed. Pay on delivery."));
                   Get.offAll(const Home());
                 },

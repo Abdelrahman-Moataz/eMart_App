@@ -2,6 +2,7 @@ import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/auth_controller.dart';
 import 'package:emart/controllers/profile_controller.dart';
 import 'package:emart/l10n/tr.dart';
+import 'package:emart/services/language.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/services/image_helper.dart';
 import 'package:emart/theme/ordbek.dart';
@@ -69,7 +70,7 @@ class ProfileScreen extends StatelessWidget {
                     await Get.put(AuthController()).signOutMethod(context);
                     Get.offAll(() => const LoginScreen());
                   },
-                  onLanguage: toggleLanguage,
+                  onLanguage: () => chooseLanguage(context),
                   onOrders: () => Get.to(() => const OrdersScreen()),
                   onWishlist: () => Get.to(() => const WishListScreen()),
                   onMessages: () => Get.to(() => const MessagesScreen()),
