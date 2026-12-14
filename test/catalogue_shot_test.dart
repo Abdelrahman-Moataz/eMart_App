@@ -130,6 +130,7 @@ void main() {
       onLogout: () {},
       onLanguage: () {},
       onAppearance: () {},
+      onNotifications: () {},
       onOrders: () {},
       onWishlist: () {},
       onMessages: () {},

@@ -3,6 +3,7 @@ import 'package:emart/controllers/auth_controller.dart';
 import 'package:emart/controllers/profile_controller.dart';
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/services/appearance.dart';
+import 'package:emart/services/push.dart';
 import 'package:emart/services/language.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/services/image_helper.dart';
@@ -88,6 +89,7 @@ class ProfileScreen extends StatelessWidget {
                     Get.to(() => EditProfilePassword(data: data));
                   },
                   onAppearance: () => chooseAppearance(context),
+                  onNotifications: () => Push.askFromSettings(context),
                 );
               },
             );
@@ -116,6 +118,7 @@ class ProfileBody extends StatelessWidget {
     required this.onChangeName,
     required this.onChangePassword,
     required this.onAppearance,
+    required this.onNotifications,
   }) : super(key: key);
 
   final String name;
@@ -134,6 +137,7 @@ class ProfileBody extends StatelessWidget {
   final VoidCallback onChangeName;
   final VoidCallback onChangePassword;
   final VoidCallback onAppearance;
+  final VoidCallback onNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -237,6 +241,10 @@ class ProfileBody extends StatelessWidget {
                   icon: Icons.brightness_6_outlined,
                   label: tr('Appearance'),
                   onTap: onAppearance),
+              _Row(
+                  icon: Icons.notifications_none_rounded,
+                  label: tr('Notifications'),
+                  onTap: onNotifications),
             ],
           ),
           const SizedBox(height: 14),

@@ -41,6 +41,8 @@ dependencies:
   cupertino_icons: ^1.0.2
   # Dates and times in the app's language.
   intl: ^0.17.0
+  firebase_messaging: ^14.7.10
+  flutter_local_notifications: ^17.2.4
 
 dev_dependencies:
   flutter_test:

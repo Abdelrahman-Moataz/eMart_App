@@ -1,4 +1,6 @@
+import 'package:emart/services/push.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:emart/app_guard.dart';
 import 'package:emart/services/appearance.dart';
@@ -28,6 +30,10 @@ void main() async {
     // No Firebase config on this build: notifications are off, the shop is not.
   }
 
+  // A notification that arrives while the app is not running is handled in its
+  // own isolate, so the handler is registered before anything else starts.
+  FirebaseMessaging.onBackgroundMessage(pushBackgroundHandler);
+
   // The language chosen last time, so the app opens in it.
   final String language = await loadLanguage();
   // The appearance chosen last time. Light unless the shop picked otherwise.
@@ -35,6 +41,10 @@ void main() async {
 
   runApp(RestartWidget(
       child: MyApp(languageCode: language, appearance: appearance)));
+
+  // After the first screen exists: the permission dialog needs something to sit
+  // on, and a build without Firebase config must still open.
+  Future<void>.delayed(const Duration(milliseconds: 400), Push.start);
 }
 
 class MyApp extends StatefulWidget {

@@ -45,6 +45,9 @@ android {
     ndkVersion flutter.ndkVersion
 
     compileOptions {
+        // The local-notification plugin needs the newer Java time classes,
+        // which this turns on for the older Android versions too.
+        coreLibraryDesugaringEnabled true
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
@@ -95,4 +98,5 @@ flutter {
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
     implementation platform('com.google.firebase:firebase-bom:32.0.0')
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
 }
