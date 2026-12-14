@@ -43,7 +43,7 @@ class Ordbek {
     colors: [Color(0x00000000), Color(0xB3000000)],
   );
 
-  static TextStyle get display => const TextStyle(
+  static TextStyle get display => TextStyle(
         fontFamily: font,
         fontSize: 26,
         height: 1.25,
@@ -51,7 +51,7 @@ class Ordbek {
         color: inkColor,
       );
 
-  static TextStyle get title => const TextStyle(
+  static TextStyle get title => TextStyle(
         fontFamily: font,
         fontSize: 18,
         height: 1.3,
@@ -59,7 +59,7 @@ class Ordbek {
         color: inkColor,
       );
 
-  static TextStyle get body => const TextStyle(
+  static TextStyle get body => TextStyle(
         fontFamily: font,
         fontSize: 14,
         height: 1.45,
@@ -67,7 +67,7 @@ class Ordbek {
         color: darkFontGrey,
       );
 
-  static TextStyle get caption => const TextStyle(
+  static TextStyle get caption => TextStyle(
         fontFamily: font,
         fontSize: 12,
         height: 1.3,
@@ -75,7 +75,7 @@ class Ordbek {
         color: fontGrey,
       );
 
-  static TextStyle get price => const TextStyle(
+  static TextStyle get price => TextStyle(
         fontFamily: font,
         fontSize: 16,
         fontWeight: FontWeight.w700,

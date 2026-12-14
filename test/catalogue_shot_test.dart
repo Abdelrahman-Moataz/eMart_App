@@ -129,6 +129,7 @@ void main() {
       counts: const [2, 5, 3],
       onLogout: () {},
       onLanguage: () {},
+      onAppearance: () {},
       onOrders: () {},
       onWishlist: () {},
       onMessages: () {},

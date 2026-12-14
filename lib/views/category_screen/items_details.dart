@@ -101,7 +101,7 @@ class _ItemsDetailsState extends State<ItemsDetails> {
               controller.resetValues();
               Get.back();
             },
-            icon: const Icon(Icons.arrow_back, color: inkColor),
+            icon: Icon(Icons.arrow_back, color: inkColor),
           ),
           title: Text(
             '${title ?? ''}',
@@ -112,7 +112,7 @@ class _ItemsDetailsState extends State<ItemsDetails> {
           actions: [
             IconButton(
               onPressed: () {},
-              icon: const Icon(Icons.ios_share_rounded, color: inkColor),
+              icon: Icon(Icons.ios_share_rounded, color: inkColor),
             ),
             Obx(() => IconButton(
                   onPressed: () {
@@ -508,7 +508,7 @@ class _AddToCartBarState extends State<_AddToCartBar> {
   Widget build(BuildContext context) {
     final bool live = widget.inStock;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: whiteColor,
         border: Border(top: BorderSide(color: Color(0xFFEDEFF1))),
       ),
@@ -566,16 +566,16 @@ class _AddToCartBarState extends State<_AddToCartBar> {
                               key: const ValueKey<String>('added'),
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.check_circle_rounded,
-                                    color: whiteColor, size: 22),
+                                Icon(Icons.check_circle_rounded,
+                                    color: onBrand, size: 22),
                                 10.widthBox,
                                 Text(
                                   tr('Added to cart'),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontFamily: Ordbek.font,
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
-                                    color: whiteColor,
+                                    color: onBrand,
                                     letterSpacing: 0.2,
                                   ),
                                 ),
@@ -614,11 +614,11 @@ class _AddToCartBarState extends State<_AddToCartBar> {
                                   Text(
                                     widget.total,
                                     maxLines: 1,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontFamily: Ordbek.font,
                                       fontSize: 15,
                                       fontWeight: FontWeight.w700,
-                                      color: whiteColor,
+                                      color: onBrand,
                                     ),
                                   ),
                                 const SizedBox(width: 4),

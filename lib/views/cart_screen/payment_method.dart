@@ -38,7 +38,7 @@ class PaymentMethods extends StatelessWidget {
                   // round trip.
                   controller.clearCart();
                   VxToast.show(context, msg: tr("Order placed. Pay on delivery."));
-                  Get.offAll(const Home());
+                  Get.offAll(Home());
                 },
                 color: redColor,
                 textColor: whiteColor,

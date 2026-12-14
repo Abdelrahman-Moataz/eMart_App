@@ -102,7 +102,7 @@ class AppErrorScreen extends StatelessWidget {
                       child: Text(
                         tr('Restart'),
                         style: Ordbek.caption.copyWith(
-                          color: whiteColor,
+                          color: onBrand,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

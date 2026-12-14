@@ -30,17 +30,16 @@ void main() async {
 
   // The language chosen last time, so the app opens in it.
   final String language = await loadLanguage();
-  // Dark mode is not shippable until every screen is swept: following the
-  // phone's setting with half the screens converted gave black pages with
-  // white cards. Light until the sweep is done.
-  const ThemeMode appearance = ThemeMode.light;
+  // The appearance chosen last time. Light unless the shop picked otherwise.
+  final ThemeMode appearance = await loadAppearance();
 
   runApp(RestartWidget(
       child: MyApp(languageCode: language, appearance: appearance)));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key, this.languageCode = 'ar', this.appearance = ThemeMode.system});
+class MyApp extends StatefulWidget {
+  const MyApp(
+      {super.key, this.languageCode = 'ar', this.appearance = ThemeMode.light});
 
   /// The language the shop opens in, from the choice saved on the device.
   final String languageCode;
@@ -48,16 +47,47 @@ class MyApp extends StatelessWidget {
   /// Light, dark, or the phone's own setting.
   final ThemeMode appearance;
 
-  // This widget is the root of your application.
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp>
+    with WidgetsBindingObserver {
+  late ThemeMode _mode = widget.appearance;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Every screen reads its colours from this, so it is set before the first
+    // screen builds, and again whenever the phone's own setting changes.
+    ordbekBrightness = brightnessOf(_mode);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    if (_mode != ThemeMode.system) return;
+    setState(() => ordbekBrightness = brightnessOf(_mode));
+  }
+
   @override
   Widget build(BuildContext context) {
+    // The mode can be changed from the appearance row while the app runs.
+    final ThemeMode mode = Get.isRegistered<ThemeMode>() ? _mode : _mode;
+    ordbekBrightness = brightnessOf(mode);
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
       // One motion language: pages slide in from the reading edge, which also
       // gives the card's photo room to grow into the product screen.
       defaultTransition: Transition.cupertino,
       title: appName,
-      locale: Locale(languageCode),
+      locale: Locale(widget.languageCode),
       fallbackLocale: const Locale('en'),
       supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: const [
@@ -67,7 +97,7 @@ class MyApp extends StatelessWidget {
       ],
       theme: Ordbek.theme(Brightness.light),
       darkTheme: Ordbek.theme(Brightness.dark),
-      themeMode: appearance,
+      themeMode: mode,
       home: const SplashScreen(),
     );
   }

@@ -2,6 +2,7 @@ import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/auth_controller.dart';
 import 'package:emart/controllers/profile_controller.dart';
 import 'package:emart/l10n/tr.dart';
+import 'package:emart/services/appearance.dart';
 import 'package:emart/services/language.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/services/image_helper.dart';
@@ -25,12 +26,12 @@ import 'package:emart/services/doc.dart';
 /// screen used to print white labels onto a white background, so none of it
 /// could be read.
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({Key? key}) : super(key: key);
+  ProfileScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     if (signedInUser == null) {
-      return const SignInRequired(what: 'Your account');
+      return SignInRequired(what: 'Your account');
     }
     final ProfileController controller = Get.put(ProfileController());
 
@@ -42,7 +43,7 @@ class ProfileScreen extends StatelessWidget {
           builder: (context,
               AsyncSnapshot<List<Map<String, dynamic>>> snapshot) {
             if (!snapshot.hasData) {
-              return const Center(
+              return Center(
                 child: CircularProgressIndicator(
                   valueColor: AlwaysStoppedAnimation(whiteColor),
                 ),
@@ -59,7 +60,7 @@ class ProfileScreen extends StatelessWidget {
                     ? (countsSnapshot.data as List)
                         .map((e) => int.tryParse('$e') ?? 0)
                         .toList()
-                    : const [];
+                    : [];
 
                 return ProfileBody(
                   name: name,
@@ -68,10 +69,10 @@ class ProfileScreen extends StatelessWidget {
                   counts: counts,
                   onLogout: () async {
                     await Get.put(AuthController()).signOutMethod(context);
-                    Get.offAll(() => const LoginScreen());
+                    Get.offAll(() => LoginScreen());
                   },
                   onLanguage: () => chooseLanguage(context),
-                  onOrders: () => Get.to(() => const OrdersScreen()),
+                  onOrders: () => Get.to(() => OrdersScreen()),
                   onWishlist: () => Get.to(() => const WishListScreen()),
                   onMessages: () => Get.to(() => const MessagesScreen()),
                   onChangePicture: () {
@@ -86,6 +87,7 @@ class ProfileScreen extends StatelessWidget {
                     controller.nameController.text = name;
                     Get.to(() => EditProfilePassword(data: data));
                   },
+                  onAppearance: () => chooseAppearance(context),
                 );
               },
             );
@@ -113,6 +115,7 @@ class ProfileBody extends StatelessWidget {
     required this.onChangePicture,
     required this.onChangeName,
     required this.onChangePassword,
+    required this.onAppearance,
   }) : super(key: key);
 
   final String name;
@@ -130,6 +133,7 @@ class ProfileBody extends StatelessWidget {
   final VoidCallback onChangePicture;
   final VoidCallback onChangeName;
   final VoidCallback onChangePassword;
+  final VoidCallback onAppearance;
 
   @override
   Widget build(BuildContext context) {
@@ -147,7 +151,7 @@ class ProfileBody extends StatelessWidget {
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: whiteColor, width: 2),
+                  border: Border.all(color: onBrand, width: 2),
                 ),
                 child: ClipOval(
                   child: imageUrl.isEmpty
@@ -166,7 +170,7 @@ class ProfileBody extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Ordbek.title
-                          .copyWith(color: whiteColor, fontSize: 19),
+                          .copyWith(color: onBrand, fontSize: 19),
                     ),
                     const SizedBox(height: 3),
                     Text(
@@ -174,7 +178,7 @@ class ProfileBody extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Ordbek.caption
-                          .copyWith(color: whiteColor.withOpacity(0.8)),
+                          .copyWith(color: onBrand.withOpacity(0.8)),
                     ),
                   ],
                 ),
@@ -182,13 +186,13 @@ class ProfileBody extends StatelessWidget {
               IconButton(
                 tooltip: tr('Language'),
                 onPressed: onLanguage,
-                icon: const Icon(Icons.language, color: whiteColor, size: 20),
+                icon: Icon(Icons.language, color: onBrand, size: 20),
               ),
               IconButton(
                 tooltip: tr('Logout'),
                 onPressed: onLogout,
                 icon:
-                    const Icon(Icons.logout_rounded, color: whiteColor, size: 20),
+                    Icon(Icons.logout_rounded, color: onBrand, size: 20),
               ),
             ],
           ),
@@ -229,6 +233,10 @@ class ProfileBody extends StatelessWidget {
                   icon: Icons.chat_bubble_rounded,
                   label: tr('Messages'),
                   onTap: onMessages),
+              _Row(
+                  icon: Icons.brightness_6_outlined,
+                  label: tr('Appearance'),
+                  onTap: onAppearance),
             ],
           ),
           const SizedBox(height: 14),
@@ -318,7 +326,7 @@ class _Row extends StatelessWidget {
                     .copyWith(color: inkColor, fontWeight: FontWeight.w500),
               ),
             ),
-            const Icon(Icons.chevron_left, size: 20, color: fontGrey),
+            Icon(Icons.chevron_left, size: 20, color: fontGrey),
           ],
         ),
       ),

@@ -79,7 +79,7 @@ class LoginScreen extends StatelessWidget {
                                       .then((value) {
                                     if (value != null) {
                                       VxToast.show(context, msg: loggedIn);
-                                      Get.offAll(() => const Home());
+                                      Get.offAll(() => Home());
                                     } else {
                                       controller.isLoading(false);
                                     }

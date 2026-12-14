@@ -156,7 +156,7 @@ class _LoadingPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(
+          SizedBox(
             height: 12,
             width: 12,
             child: CircularProgressIndicator(
@@ -290,7 +290,7 @@ class _ShopMessage extends StatelessWidget {
                     child: Text(
                       tr('Try again'),
                       style: Ordbek.caption.copyWith(
-                        color: whiteColor,
+                        color: onBrand,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -496,7 +496,7 @@ class _HomeBodyState extends State<HomeBody> {
                   },
                   decoration: InputDecoration(
                     hintText: tr('Search for a product'),
-                    prefixIcon: const Icon(Icons.search_rounded,
+                    prefixIcon: Icon(Icons.search_rounded,
                         color: fontGrey, size: 20),
                     contentPadding: const EdgeInsets.symmetric(vertical: 4),
                   ),
@@ -674,7 +674,7 @@ class _CartAction extends StatelessWidget {
     if (user == null) {
       return IconButton(
         tooltip: tr('Cart'),
-        icon: const Icon(Icons.shopping_cart_outlined, color: inkColor),
+        icon: Icon(Icons.shopping_cart_outlined, color: inkColor),
         onPressed: () => interactive ? Get.to(() => const CartScreen()) : null,
       );
     }
@@ -689,7 +689,7 @@ class _CartAction extends StatelessWidget {
           children: [
             IconButton(
               tooltip: tr('Cart'),
-              icon: const Icon(Icons.shopping_cart_outlined, color: inkColor),
+              icon: Icon(Icons.shopping_cart_outlined, color: inkColor),
               onPressed: () => interactive ? Get.to(() => const CartScreen()) : null,
             ),
             if (count > 0)

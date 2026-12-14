@@ -12,9 +12,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 
 Widget _app(Widget child) => GetMaterialApp(
-      locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar'), Locale('en')],
-      localizationsDelegates: const [
+      locale: Locale('ar'),
+      supportedLocales: [Locale('ar'), Locale('en')],
+      localizationsDelegates: [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
@@ -28,15 +28,15 @@ void main() {
   setUp(() {
     ShopApi.signedIn = () => true;
     ReviewsSource.watch =
-        (String id) => Stream<List<Review>>.value(const <Review>[]);
+        (String id) => Stream<List<Review>>.value(<Review>[]);
     ShopApi.products =
-        () => Stream<List<Map<String, dynamic>>>.value(const []);
+        () => Stream<List<Map<String, dynamic>>>.value([]);
   });
 
   testWidgets('an order missing half its fields still renders',
       (WidgetTester tester) async {
-    Get.updateLocale(const Locale('ar'));
-    tester.binding.window.physicalSizeTestValue = const Size(1080, 2400);
+    Get.updateLocale(Locale('ar'));
+    tester.binding.window.physicalSizeTestValue = Size(1080, 2400);
     tester.binding.window.devicePixelRatioTestValue = 3.0;
     addTearDown(tester.binding.window.clearPhysicalSizeTestValue);
     addTearDown(tester.binding.window.clearDevicePixelRatioTestValue);
@@ -55,7 +55,7 @@ void main() {
           ],
         );
 
-    await tester.pumpWidget(_app(const OrdersScreen()));
+    await tester.pumpWidget(_app(OrdersScreen()));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
@@ -70,22 +70,22 @@ void main() {
   });
 
   testWidgets('no orders says so in Arabic', (WidgetTester tester) async {
-    Get.updateLocale(const Locale('ar'));
-    ShopApi.orders = () => Stream<List<Map<String, dynamic>>>.value(const []);
-    await tester.pumpWidget(_app(const OrdersScreen()));
+    Get.updateLocale(Locale('ar'));
+    ShopApi.orders = () => Stream<List<Map<String, dynamic>>>.value([]);
+    await tester.pumpWidget(_app(OrdersScreen()));
     await tester.pumpAndSettle();
     expect(find.byType(EmptyState), findsOneWidget);
     // Dispose the tree: the skeleton's shimmer repeats and would tick into the
     // next test.
-    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(SizedBox());
   });
 
   testWidgets('a refused read says so instead of crashing',
       (WidgetTester tester) async {
-    Get.updateLocale(const Locale('ar'));
+    Get.updateLocale(Locale('ar'));
     ShopApi.orders = () => Stream<List<Map<String, dynamic>>>.error(
         StateError('permission-denied'));
-    await tester.pumpWidget(_app(const OrdersScreen()));
+    await tester.pumpWidget(_app(OrdersScreen()));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.byType(EmptyState), findsOneWidget);

@@ -44,14 +44,14 @@ class _CategoryDetailsState extends State<CategoryDetails> {
         appBar: AppBar(
           title: Text(
             tr(widget.title ?? ''),
-            style: Ordbek.title.copyWith(color: whiteColor, fontSize: 18),
+            style: Ordbek.title.copyWith(color: onBrand, fontSize: 18),
           ),
         ),
         body: StreamBuilder<List<Map<String, dynamic>>>(
           stream: _products,
           builder: (context, snapshot) {
             if (!snapshot.hasData) {
-              return const Center(
+              return Center(
                 child: CircularProgressIndicator(
                   valueColor: AlwaysStoppedAnimation(whiteColor),
                 ),
@@ -64,7 +64,7 @@ class _CategoryDetailsState extends State<CategoryDetails> {
             if (data.isEmpty) {
               return tr('No products found!')
                   .text
-                  .color(whiteColor)
+                  .color(onBrand)
                   .makeCentered();
             }
             return GridView.builder(

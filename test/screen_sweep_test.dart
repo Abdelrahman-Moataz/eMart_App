@@ -43,19 +43,19 @@ Widget _app(Widget child, Locale locale) => GetMaterialApp(
 /// One entry per screen the shopper can reach.
 final Map<String, Widget Function()> screens = <String, Widget Function()>{
   'splash': () => const SplashScreen(),
-  'sign in': () => const LoginScreen(),
-  'sign up': () => const SignupScreen(),
-  'change name': () => const EditProfileName(data: <String, dynamic>{}),
+  'sign in': () => LoginScreen(),
+  'sign up': () => SignupScreen(),
+  'change name': () => EditProfileName(data: <String, dynamic>{}),
   'change password': () =>
-      const EditProfilePassword(data: <String, dynamic>{}),
-  'home': () => const HomeScreen(),
-  'sections': () => const CategoryScreen(),
-  'search': () => const SearchScreen(title: 'a'),
-  'wishlist': () => const WishListScreen(),
-  'cart': () => const CartScreen(),
-  'orders': () => const OrdersScreen(),
-  'messages': () => const MessagesScreen(),
-  'profile': () => const ProfileScreen(),
+      EditProfilePassword(data: <String, dynamic>{}),
+  'home': () => HomeScreen(),
+  'sections': () => CategoryScreen(),
+  'search': () => SearchScreen(title: 'a'),
+  'wishlist': () => WishListScreen(),
+  'cart': () => CartScreen(),
+  'orders': () => OrdersScreen(),
+  'messages': () => MessagesScreen(),
+  'profile': () => ProfileScreen(),
   'legal': () => const LegalScreen(kind: 'terms'),
 };
 

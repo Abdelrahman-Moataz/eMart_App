@@ -24,13 +24,13 @@ class SignInRequired extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.lock_outline, size: 56, color: whiteColor),
+              Icon(Icons.lock_outline, size: 56, color: onBrand),
               16.heightBox,
-              what.text.fontFamily(semibold).size(18).color(whiteColor).makeCentered(),
+              what.text.fontFamily(semibold).size(18).color(onBrand).makeCentered(),
               8.heightBox,
               tr("Sign in to see this page.")
                   .text
-                  .color(whiteColor)
+                  .color(onBrand)
                   .makeCentered(),
               24.heightBox,
               ourButton(

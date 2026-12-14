@@ -47,7 +47,7 @@ class _FieldBodyState extends State<_FieldBody> {
       controller: widget.controller,
       scrollPadding: keyboardScrollPadding(context),
       decoration: InputDecoration(
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           fontFamily: semibold,
           color: textfieldGrey,
         ),

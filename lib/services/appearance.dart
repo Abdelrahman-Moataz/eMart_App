@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:emart/consts/consts.dart';
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/theme/ordbek.dart';
@@ -47,15 +49,30 @@ String appearanceOf(ThemeMode mode) {
   }
 }
 
+/// The brightness a mode resolves to right now. "System" asks the phone.
+Brightness brightnessOf(ThemeMode mode) {
+  switch (mode) {
+    case ThemeMode.dark:
+      return Brightness.dark;
+    case ThemeMode.light:
+      return Brightness.light;
+    default:
+      return PlatformDispatcher.instance.platformBrightness;
+  }
+}
+
+/// The saved choice. Nothing saved means light: the shop is built light, and
+/// following the phone's setting before that was finished is what gave the
+/// black pages with white cards.
 Future<ThemeMode> loadAppearance() async {
   try {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? saved = prefs.getString(kAppearanceKey);
     if (saved != null && kAppearances.contains(saved)) return themeModeOf(saved);
   } catch (_) {
-    // No storage here: follow the phone.
+    // No storage here: stay light.
   }
-  return ThemeMode.system;
+  return ThemeMode.light;
 }
 
 Future<void> saveAppearance(ThemeMode mode) async {
@@ -135,5 +152,9 @@ Future<void> chooseAppearance(BuildContext context) async {
   if (picked == null) return;
   final ThemeMode mode = themeModeOf(picked);
   await saveAppearance(mode);
+  // The screens read their neutrals from this, so it moves before the theme
+  // does: otherwise the half of the app that uses the constants would stay on
+  // the old brightness for a frame.
+  ordbekBrightness = brightnessOf(mode);
   Get.changeThemeMode(mode);
 }

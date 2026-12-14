@@ -15,12 +15,12 @@ import 'package:emart/services/doc.dart';
 /// here goes through orderField, so a missing value is an absent value and
 /// never a crash. An empty list and a refused read each say what they are.
 class OrdersScreen extends StatelessWidget {
-  const OrdersScreen({Key? key}) : super(key: key);
+  OrdersScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     if (!ShopApi.signedIn()) {
-      return const SignInRequired(what: 'Your orders');
+      return SignInRequired(what: 'Your orders');
     }
     return Scaffold(
       backgroundColor: surfaceColor,
@@ -38,7 +38,7 @@ class OrdersScreen extends StatelessWidget {
               subtitle: tr('Pull down to try again'),
             );
           }
-          if (!snapshot.hasData) return const ListSkeleton(rows: 4);
+          if (!snapshot.hasData) return ListSkeleton(rows: 4);
           final List<Map<String, dynamic>> orders = snapshot.data!;
           if (orders.isEmpty) {
             return EmptyState(
@@ -109,7 +109,7 @@ class OrdersScreen extends StatelessWidget {
                   4.heightBox,
                   Row(
                     children: [
-                      const Icon(Icons.calendar_month_rounded,
+                      Icon(Icons.calendar_month_rounded,
                           color: fontGrey, size: 14),
                       6.widthBox,
                       Flexible(

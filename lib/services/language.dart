@@ -83,7 +83,7 @@ class LanguageScreen extends StatelessWidget {
       appBar: AppBar(
         leading: IconButton(
           onPressed: () => Get.back(),
-          icon: const Icon(Icons.arrow_back_rounded, color: inkColor),
+          icon: Icon(Icons.arrow_back_rounded, color: inkColor),
         ),
         title: Text(tr('Language'),
             style: Ordbek.title.copyWith(fontSize: 16)),

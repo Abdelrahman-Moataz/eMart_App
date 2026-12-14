@@ -79,7 +79,7 @@ class ProductCardSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Skeleton(
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: whiteColor,
           borderRadius: Ordbek.cardRadius,
         ),
@@ -150,7 +150,7 @@ class _WishHeartState extends State<WishHeart>
         height: 34,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: whiteColor.withOpacity(0.92),
+          color: onBrand.withOpacity(0.92),
           shape: BoxShape.circle,
           boxShadow: Ordbek.softShadow,
         ),
@@ -455,7 +455,7 @@ class _PromoCarouselState extends State<PromoCarousel> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: Ordbek.title.copyWith(
-                                  color: whiteColor,
+                                  color: onBrand,
                                   fontSize: 20,
                                 ),
                               ),
@@ -465,7 +465,7 @@ class _PromoCarouselState extends State<PromoCarousel> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: Ordbek.caption
-                                      .copyWith(color: whiteColor.withOpacity(0.85)),
+                                      .copyWith(color: onBrand.withOpacity(0.85)),
                                 ),
                             ],
                           ),
@@ -615,7 +615,7 @@ class LoadFailed extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.cloud_off_rounded, size: 40, color: fontGrey),
+            Icon(Icons.cloud_off_rounded, size: 40, color: fontGrey),
             12.heightBox,
             Text(
               title ?? tr('Could not load this'),
@@ -634,11 +634,23 @@ class LoadFailed extends StatelessWidget {
             ],
             if (onRetry != null) ...[
               12.heightBox,
+              // A filled pill, not coloured text: this button lands on the
+              // brand gradient on some screens and on a card on others, and
+              // teal text on the teal backdrop is invisible.
               TextButton(
                 onPressed: onRetry,
+                style: TextButton.styleFrom(
+                  backgroundColor: accentColor,
+                  foregroundColor: const Color(0xFF0F1B1A),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                  shape: const RoundedRectangleBorder(
+                      borderRadius: Ordbek.pillRadius),
+                ),
                 child: Text(tr('Try again'),
                     style: Ordbek.caption.copyWith(
-                        color: brandColor, fontWeight: FontWeight.w700)),
+                        color: const Color(0xFF0F1B1A),
+                        fontWeight: FontWeight.w700)),
               ),
             ],
           ],
@@ -657,19 +669,19 @@ class RowSkeleton extends StatelessWidget {
     return Builder(
       builder: (BuildContext context) => Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(12),
-        decoration: const BoxDecoration(
+        padding: EdgeInsets.all(12),
+        decoration: BoxDecoration(
           color: whiteColor,
           borderRadius: Ordbek.cardRadius,
         ),
         child: Row(
           children: [
-            const SkeletonBox(width: 44, height: 44, radius: 22),
+            SkeletonBox(width: 44, height: 44, radius: 22),
             12.widthBox,
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
+                children: [
                   SkeletonBox(width: 140, height: 12),
                   SizedBox(height: 8),
                   SkeletonBox(width: 90, height: 12),
@@ -684,33 +696,35 @@ class RowSkeleton extends StatelessWidget {
 }
 
 class ListSkeleton extends StatelessWidget {
-  const ListSkeleton({Key? key, this.rows = 4}) : super(key: key);
+  ListSkeleton({Key? key, this.rows = 4}) : super(key: key);
   final int rows;
 
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(16, 12, 16, 24),
+      physics: NeverScrollableScrollPhysics(),
       itemCount: rows,
-      itemBuilder: (_, __) => const RowSkeleton(),
+      itemBuilder: (_, __) => RowSkeleton(),
     );
   }
 }
 
 /// A card that dips a little while a finger is on it.
 class PressCard extends StatefulWidget {
-  const PressCard({
+  PressCard({
     Key? key,
     required this.child,
     this.onTap,
-    this.color = whiteColor,
+    this.color,
     this.padding = const EdgeInsets.all(12),
   }) : super(key: key);
 
   final Widget child;
   final VoidCallback? onTap;
-  final Color color;
+
+  /// Null means the card colour of the theme in use.
+  final Color? color;
   final EdgeInsets padding;
 
   @override
@@ -732,7 +746,7 @@ class _PressCardState extends State<PressCard> {
       duration: const Duration(milliseconds: 130),
       curve: Curves.easeOut,
       child: Material(
-        color: widget.color,
+        color: widget.color ?? whiteColor,
         borderRadius: Ordbek.cardRadius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(

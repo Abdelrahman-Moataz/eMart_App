@@ -50,11 +50,11 @@ class MessagesScreen extends StatelessWidget {
                               ],
                             );
                           },
-                          leading: const CircleAvatar(
+                          leading: CircleAvatar(
                             backgroundColor: redColor,
                             child: Icon(
                               Icons.person,
-                              color: whiteColor,
+                              color: onBrand,
                             ),
                           ),
                           title: docText(data[index], 'friend_name')

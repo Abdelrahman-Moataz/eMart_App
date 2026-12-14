@@ -140,7 +140,7 @@ style: TextStyle(
                                    );
                                  }).then((value) {
                                    VxToast.show(context, msg: loggedIn);
-                                   Get.offAll(()=>const Home());
+                                   Get.offAll(()=>Home());
                                  });
                                }catch (e){
                                  await supabase.auth.signOut();

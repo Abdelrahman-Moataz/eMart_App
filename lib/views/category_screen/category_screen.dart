@@ -52,7 +52,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
         appBar: AppBar(
           title: Text(
             tr('Categories'),
-            style: Ordbek.title.copyWith(color: whiteColor, fontSize: 18),
+            style: Ordbek.title.copyWith(color: onBrand, fontSize: 18),
           ),
         ),
         body: StreamBuilder<List<Map<String, dynamic>>>(
@@ -66,7 +66,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
               );
             }
             if (!snapshot.hasData) {
-              return const Center(
+              return Center(
                 child: CircularProgressIndicator(
                   valueColor: AlwaysStoppedAnimation(whiteColor),
                 ),
@@ -207,12 +207,12 @@ class _CategoryMessage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.storefront_rounded, color: whiteColor, size: 40),
+            Icon(Icons.storefront_rounded, color: onBrand, size: 40),
             12.heightBox,
             Text(
               text,
               textAlign: TextAlign.center,
-              style: Ordbek.title.copyWith(color: whiteColor, fontSize: 16),
+              style: Ordbek.title.copyWith(color: onBrand, fontSize: 16),
             ),
             if (detail != null) ...[
               6.heightBox,
@@ -221,7 +221,7 @@ class _CategoryMessage extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: Ordbek.caption.copyWith(color: whiteColor),
+                style: Ordbek.caption.copyWith(color: onBrand),
               ),
             ],
             16.heightBox,
@@ -230,7 +230,7 @@ class _CategoryMessage extends StatelessWidget {
               child: Text(
                 tr('Try again'),
                 style: Ordbek.caption.copyWith(
-                  color: whiteColor,
+                  color: onBrand,
                   fontWeight: FontWeight.w700,
                 ),
               ),

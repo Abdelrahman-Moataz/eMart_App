@@ -10,7 +10,7 @@ import 'package:emart/widgets_common/exit_dialog.dart';
 import 'package:emart/widgets_common/sign_in_required.dart';
 
 class Home extends StatelessWidget {
-  const Home({Key? key}) : super(key: key);
+  Home({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -21,11 +21,11 @@ class Home extends StatelessWidget {
     final signedIn = signedInUser != null;
 
     final navBody = [
-      const HomeScreen(),
-      const CategoryScreen(),
-      signedIn ? const CartScreen() : const SignInRequired(what: 'Your cart'),
+      HomeScreen(),
+      CategoryScreen(),
+      signedIn ? CartScreen() : SignInRequired(what: 'Your cart'),
       signedIn
-          ? const ProfileScreen()
+          ? ProfileScreen()
           : const SignInRequired(what: 'Your account'),
     ];
 

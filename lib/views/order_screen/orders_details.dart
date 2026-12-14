@@ -230,7 +230,7 @@ class OrdersDetails extends StatelessWidget {
                     // ("Nile Street, Apt 4 12") unless its own direction is
                     // stated. Arabic lines keep the page's direction.
                     textDirection: _lineDirection(line),
-                    style: const TextStyle(color: darkFontGrey),
+                    style: TextStyle(color: darkFontGrey),
                   ),
             ],
           ),
