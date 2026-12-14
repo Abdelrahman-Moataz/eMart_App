@@ -192,6 +192,17 @@ class Push {
 
   static void _fromMessage(RemoteMessage m) => _open(_payloadOf(m));
 
+  /// Where a tapped notification should go, as `type:id`. Split out so the
+  /// routing can be tested without a phone.
+  static String routeFor(String payload) {
+    final List<String> parts = payload.split('|');
+    final String type = parts.isNotEmpty ? parts[0] : '';
+    final String id = parts.length > 1 ? parts[1] : '';
+    if (type == 'chat') return 'chat:$id';
+    if (type == 'order') return 'order:$id';
+    return 'home:';
+  }
+
   /// `type|id`: a chat opens the conversation, an order opens the order.
   static void _open(String payload) {
     final List<String> parts = payload.split('|');
