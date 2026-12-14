@@ -13,12 +13,16 @@ create extension if not exists pg_net;
 create or replace function public.push_notify(payload jsonb) returns void
 language plpgsql security definer set search_path = public, net as $$
 declare
-  url text := current_setting('app.push_url', true);
-  key text := current_setting('app.push_key', true);
+  -- The function's own URL and the app's public key, with an override for a
+  -- different project. Both are public values: the key is the one the apps
+  -- already ship, and the URL is the function's address.
+  url text := coalesce(
+    nullif(current_setting('app.push_url', true), ''),
+    'https://vlauhoffzecvrmzqslxc.supabase.co/functions/v1/send-push');
+  key text := coalesce(
+    nullif(current_setting('app.push_key', true), ''),
+    'sb_publishable_olh_oTeuLwWoN_myn0I2cQ_SkenYm4X');
 begin
-  if url is null or url = '' then
-    return;                       -- not configured yet: nothing to call
-  end if;
   perform net.http_post(
     url := url,
     headers := jsonb_build_object(
