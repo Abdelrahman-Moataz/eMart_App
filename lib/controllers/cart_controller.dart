@@ -32,9 +32,9 @@ class CartController extends GetxController {
   calculate(data) {
     totalP.value = 0;
     for (var i = 0; i < data.length; i++) {
-      // tPrice is a number in some cart rows and text in others, and it can be
-      // missing. int.parse on "1,299" throws, which froze the cart.
-      totalP.value = totalP.value + moneyValue(docField(data[i], 'tPrice'));
+      // The price is a number in some cart rows and text in others, and it can
+      // be missing. int.parse on "1,299" throws, which froze the cart.
+      totalP.value = totalP.value + moneyValue(cartPrice(data[i]));
     }
   }
 
@@ -103,7 +103,7 @@ class CartController extends GetxController {
         'img': '${docField(row, 'img') ?? ''}',
         'color': docField(row, 'color'),
         'qty': docField(row, 'qty') ?? 1,
-        'tPrice': '${docField(row, 'tPrice') ?? ''}',
+        'tPrice': '${cartPrice(row) ?? ''}',
       });
       if (vendorId.isNotEmpty) vendors.add(vendorId);
     }

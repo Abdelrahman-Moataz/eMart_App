@@ -25,6 +25,18 @@ String productDesc(dynamic data) {
 /// The raw number behind a price or a stock figure, for money formatting.
 int moneyValue(dynamic raw) => _asInt(raw);
 
+/// A cart row's line price.
+///
+/// The cart table keeps it in `t_price`, and the order view that rebuilds the
+/// same rows calls it `tPrice`. Reading only one of the two priced every cart
+/// line, every cart total and every order written from the cart at zero, so
+/// both are accepted and `t_price` wins when both are there.
+dynamic cartPrice(dynamic row) {
+  final dynamic snake = docField(row, 't_price');
+  if (snake != null && '$snake'.trim().isNotEmpty) return snake;
+  return docField(row, 'tPrice');
+}
+
 int _asInt(dynamic raw) {
   if (raw is int) return raw;
   if (raw is double) return raw.round();

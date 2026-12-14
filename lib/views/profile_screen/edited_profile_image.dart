@@ -31,7 +31,7 @@ class EditProfileImage extends StatelessWidget {
               children: [
                 /// if data image url and controller path is empty
 
-                docText(data, 'imageUrl').isEmpty &&
+                docText(data, 'image_url').isEmpty &&
                         controller.profileImPath.isEmpty
                     ? Image.asset(
                         emptyProfile,
@@ -41,9 +41,9 @@ class EditProfileImage extends StatelessWidget {
 
                     ///if data is not empty but controller path in empty
 
-                    : docText(data, 'imageUrl').isNotEmpty &&
+                    : docText(data, 'image_url').isNotEmpty &&
                             controller.profileImPath.isEmpty
-                        ? avatarImage(docText(data, 'imageUrl'), width: 100)
+                        ? avatarImage(docText(data, 'image_url'), width: 100)
                             .box
                             .roundedFull
                             .clip(Clip.antiAlias)
@@ -91,7 +91,7 @@ class EditProfileImage extends StatelessWidget {
                                 controller.isLoading(false);
                               } else {
                                 controller.profileImageLink =
-                                    docText(data, 'imageUrl');
+                                    docText(data, 'image_url');
                                 VxToast.show(context, msg: tr("Wrong one"));
                                 controller.isLoading(false);
                               }

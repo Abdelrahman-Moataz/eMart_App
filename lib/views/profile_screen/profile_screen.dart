@@ -63,7 +63,7 @@ class ProfileScreen extends StatelessWidget {
                 return ProfileBody(
                   name: name,
                   email: docText(data, 'email'),
-                  imageUrl: docText(data, 'imageUrl'),
+                  imageUrl: docText(data, 'image_url'),
                   counts: counts,
                   onLogout: () async {
                     await Get.put(AuthController()).signOutMethod(context);

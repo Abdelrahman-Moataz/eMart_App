@@ -10,6 +10,7 @@ import 'package:emart/widgets_common/our_button.dart';
 import 'package:emart/widgets_common/sign_in_required.dart';
 import 'package:emart/services/doc.dart';
 import 'package:emart/services/money.dart';
+import 'package:emart/services/product_fields.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({Key? key}) : super(key: key);
@@ -85,7 +86,7 @@ class CartScreen extends StatelessWidget {
                                       .fontFamily(semibold)
                                       .size(16)
                                       .make(),
-                              subtitle: money(docField(data[index], 'tPrice'))
+                              subtitle: money(cartPrice(data[index]))
                                   .text
                                   .color(redColor)
                                   .fontFamily(semibold)

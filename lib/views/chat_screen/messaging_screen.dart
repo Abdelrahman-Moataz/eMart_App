@@ -45,7 +45,8 @@ class MessagesScreen extends StatelessWidget {
                             Get.to(()=> const ChatScreen(),
                               arguments: [
                                 docText(data[index], 'friend_name'),
-                                docText(data[index], 'toId'),
+                                docText(data[index], 'to_id',
+                                    fallback: docText(data[index], 'toId')),
                               ],
                             );
                           },
