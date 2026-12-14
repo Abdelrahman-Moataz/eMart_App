@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
@@ -6,7 +5,7 @@ import 'package:intl/intl.dart';
 ///
 /// intl's Arabic data is loaded once in main(). Every helper here falls back to
 /// the English pattern rather than throwing if it is not, and every one of them
-/// accepts whatever the database actually stored: a Timestamp, a DateTime, an
+/// accepts whatever the database actually stored: a DateTime, an
 /// ISO string, or epoch milliseconds. A date the app cannot read shows as
 /// nothing instead of crashing the screen it is on.
 
@@ -19,7 +18,6 @@ String _locale() {
 DateTime? asDateTime(dynamic raw) {
   if (raw == null) return null;
   if (raw is DateTime) return raw;
-  if (raw is Timestamp) return raw.toDate();
   if (raw is int) return DateTime.fromMillisecondsSinceEpoch(raw);
   if (raw is String) return DateTime.tryParse(raw);
   try {

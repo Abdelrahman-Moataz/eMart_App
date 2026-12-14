@@ -6,7 +6,6 @@
 // resizeToAvoidBottomInset: false, or keeps its fields in a fixed Column,
 // fails here.
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:emart/controllers/cart_controller.dart';
 import 'package:emart/controllers/profile_controller.dart';
 import 'package:emart/l10n/tr.dart';

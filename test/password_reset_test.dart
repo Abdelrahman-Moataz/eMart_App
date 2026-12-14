@@ -3,7 +3,6 @@
 
 import 'package:emart/services/auth_errors.dart';
 import 'package:emart/widgets_common/password_reset_dialog.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -25,30 +24,40 @@ Widget _opener(Future<String?> Function(String email) sender,
   );
 }
 
+/// A failure that carries a code, the way the auth layer reports one.
+class _AuthError implements Exception {
+  _AuthError(this.code);
+
+  final String code;
+
+  @override
+  String toString() => 'AuthException: $code';
+}
+
 void main() {
   test('an address with no account is answered as sent', () {
-    expect(passwordResetError(FirebaseAuthException(code: 'user-not-found')),
+    expect(passwordResetError(_AuthError( 'user-not-found')),
         isNull);
     expect(
-        passwordResetError(FirebaseAuthException(code: 'auth/user-not-found')),
+        passwordResetError(_AuthError( 'auth/user-not-found')),
         isNull);
     expect(passwordResetError('PlatformException(user-not-found)'), isNull);
   });
 
   test('a real failure keeps its own sentence', () {
-    expect(passwordResetError(FirebaseAuthException(code: 'invalid-email')),
+    expect(passwordResetError(_AuthError( 'invalid-email')),
         'That email address is not valid. Check it and try again.');
-    expect(passwordResetError(FirebaseAuthException(code: 'too-many-requests')),
+    expect(passwordResetError(_AuthError( 'too-many-requests')),
         'Too many attempts. Wait a minute and try again.');
     expect(
         passwordResetError(
-            FirebaseAuthException(code: 'network-request-failed')),
+            _AuthError( 'network-request-failed')),
         'The connection failed, not your details. Check your internet and try again.');
   });
 
-  test('a code nobody mapped still names itself', () {
-    expect(passwordResetError(FirebaseAuthException(code: 'brand-new')),
-        'Something unexpected happened (auth/brand-new)');
+  test('a code nobody mapped says so without leaking the code', () {
+    expect(passwordResetError(_AuthError('brand-new')),
+        'Something unexpected happened');
   });
 
   test('the confirmation never says whether the address exists', () {

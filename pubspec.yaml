@@ -48,6 +48,7 @@ dev_dependencies:
   # For tool/smoke.dart: the client without the Flutter plugin, so the live
   # flows can be run headlessly.
   supabase: ^1.11.11
+  firebase_core: ^2.13.0
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -57,10 +58,6 @@ dev_dependencies:
   flutter_lints: ^2.0.0
   velocity_x: ^3.6.0
   get: ^4.6.5
-  firebase_core: ^2.13.0
-  firebase_auth: ^4.6.1
-  firebase_storage: ^11.2.1
-  cloud_firestore: ^4.7.1
   image_picker: ^0.8.7+5
   # The new backend. Firebase stays in the build until this one is verified on
   # his phone, so both packages are present for now.

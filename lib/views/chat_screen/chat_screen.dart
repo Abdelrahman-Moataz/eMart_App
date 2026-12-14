@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/controllers/chat_controller.dart';

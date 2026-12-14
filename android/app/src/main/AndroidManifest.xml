@@ -1,5 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.ordbek.buyer">
+    <!-- The shop is online: every screen reads and writes over the network.
+         This used to arrive through a Firebase plugin's manifest, so removing
+         Firebase would have taken the release build's internet with it. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
    <application
         android:label="Ordbek"
         android:name="${applicationName}"

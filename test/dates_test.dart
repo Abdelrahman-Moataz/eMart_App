@@ -4,12 +4,20 @@
 // as an ISO string while the app expected a Timestamp: toDate() threw inside the
 // list and nothing was drawn. Every date on both apps now goes through here.
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:emart/services/dates.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:intl/date_symbol_data_local.dart';
+
+/// Something that carries a date the way a database timestamp does.
+class _Stamp {
+  _Stamp(this.date);
+
+  final DateTime date;
+
+  DateTime toDate() => date;
+}
 
 void main() {
   setUpAll(() async {
@@ -27,7 +35,7 @@ void main() {
 
   test('a date is read from a timestamp, a string, a DateTime or millis', () {
     final DateTime when = DateTime(2026, 12, 11, 15, 45);
-    expect(asDateTime(Timestamp.fromDate(when)), when);
+    expect(asDateTime(_Stamp(when)), when);
     expect(asDateTime('2026-12-11T15:45:00'), when);
     expect(asDateTime(when), when);
     expect(asDateTime(when.millisecondsSinceEpoch), when);

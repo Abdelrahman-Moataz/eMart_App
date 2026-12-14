@@ -1,5 +1,4 @@
 import 'package:emart/l10n/tr.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/foundation.dart';
 
@@ -205,15 +204,14 @@ String? _supabaseSentence(String text, String? status) {
   return null;
 }
 
-/// The Firebase code behind a failure, or '' when there is none to be found.
+/// The code behind a failure, or '' when there is none to be found.
+///
+/// Supabase's AuthException carries a human sentence and a status code, not a
+/// code, so the reason is read out of the error's own text. Underscores are
+/// normalised first: the native side says INVALID_LOGIN_CREDENTIALS, the Dart
+/// code is invalid-login-credentials. Longest first, so
+/// "invalid-login-credentials" is not mistaken for "invalid-credential".
 String _codeOf(Object error) {
-  if (error is FirebaseAuthException) return _normalise(error.code);
-
-  // Anything that is not a FirebaseAuthException (a PlatformException from the
-  // native side, a wrapped string) is read for a known code. Underscores are
-  // normalised first: the native side says INVALID_LOGIN_CREDENTIALS, the Dart
-  // code is invalid-login-credentials. Longest first, so
-  // "invalid-login-credentials" is not mistaken for "invalid-credential".
   final String text = '$error'.toLowerCase().replaceAll('_', '-');
   final List<String> codes = _sentenceForCode.keys.toList()
     ..sort((String a, String b) => b.length.compareTo(a.length));

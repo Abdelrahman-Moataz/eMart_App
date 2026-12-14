@@ -1,5 +1,4 @@
 import 'package:emart/l10n/tr.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:emart/services/write_guard.dart';
@@ -79,7 +78,6 @@ const List<String> _codes = <String>[
 ];
 
 String _codeOf(Object error) {
-  if (error is FirebaseException) return error.code;
   // The native side says PERMISSION_DENIED; the Dart code is permission-denied.
   final String text = '$error'.toLowerCase().replaceAll('_', '-');
   for (final String code in _codes) {

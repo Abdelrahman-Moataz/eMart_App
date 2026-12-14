@@ -22,7 +22,6 @@ import 'package:emart/views/profile_screen/edite_profile_name.dart';
 import 'package:emart/views/profile_screen/edited_profile_password.dart';
 import 'package:emart/views/splash_screen/splash_screen.dart';
 import 'package:emart/views/wishlist_screen/wishlist_screen.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -89,8 +88,10 @@ void main() {
         // Screens that read the signed-in account cannot work without
         // Firebase. That is expected here and is reported, not hidden: any
         // other exception fails the sweep.
-        final bool firebaseOnly = thrown is FirebaseException ||
-            '$thrown'.contains('Firebase') ||
+        // A screen that needs a signed-in account cannot work without one.
+        // That is expected here and is reported, not hidden: any other
+        // exception fails the sweep.
+        final bool firebaseOnly = '$thrown'.contains('Firebase') ||
             '$thrown'.contains('no-app') ||
             '$thrown'.contains('currentUser') ||
             '$thrown'.contains('Null check operator');

@@ -4,7 +4,6 @@
 // result to a list was never typed, so the cast happened at runtime on the
 // device. These tests hold the types down: every read hands back plain rows.
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:emart/services/firestore_services.dart';
 import 'package:emart/services/shop_api.dart';
 import 'package:flutter_test/flutter_test.dart';

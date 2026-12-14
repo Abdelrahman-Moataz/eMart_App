@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:emart/app_guard.dart';
 import 'package:emart/services/appearance.dart';
@@ -5,7 +6,6 @@ import 'package:emart/services/language.dart';
 import 'package:emart/consts/consts.dart';
 import 'package:emart/theme/ordbek.dart';
 import 'package:emart/views/splash_screen/splash_screen.dart';
-import 'package:firebase_core/firebase_core.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,13 +19,13 @@ void main() async {
   // The shop reads and writes through Supabase.
   await Supabase.initialize(url: supabaseUrl, anonKey: supabaseKey);
 
-  // Firebase is still initialised while the two backends overlap: the build has
-  // to keep working on his phone until the new one is verified there. Nothing
-  // reads it, and a failure to start it must not stop the app.
+  // Firebase is started for one reason: the notification pipe (FCM). No data
+  // and no sign-in goes through it any more. A build with no Firebase config
+  // must still open.
   try {
     await Firebase.initializeApp();
   } catch (_) {
-    // No Firebase config on this build: the shop does not need it.
+    // No Firebase config on this build: notifications are off, the shop is not.
   }
 
   // The language chosen last time, so the app opens in it.
