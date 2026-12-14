@@ -35,10 +35,10 @@ jobs:
       - name: Run the tests
         run: flutter test
 
-      # A build from main is the shop's build and goes to apk-latest, the tag
-      # his phone installs from. A build from any other branch is a preview of
-      # the other backend and goes to its own tag, so it can never replace the
-      # build he is working with.
+      # A build from main is the shop's build: it goes to apk-latest AND to the
+      # preview tag, because both releases are built from the same code now and
+      # the preview link is the one his phone installs. A build from any other
+      # branch publishes only to the preview tag.
       - name: Choose where this build publishes
         run: |
           if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
@@ -98,3 +98,18 @@ jobs:
           gh release delete-asset "$PUBLISH_TAG" "$ASSET" -y >/dev/null 2>&1 || true
           gh release upload "$PUBLISH_TAG" "$ASSET" --clobber
           echo "Published $ASSET to $PUBLISH_TAG"
+
+          # The same APK, to the preview release, from a main push: one build
+          # serves both links, so a preview can never be an older commit than
+          # the shop's own build.
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            PREVIEW_TAG="apk-supabase-preview"
+            PREVIEW_ASSET="ordbek-buyer-supabase.apk"
+            gh release view "$PREVIEW_TAG" >/dev/null 2>&1 || gh release create "$PREVIEW_TAG" \
+              --title "Ordbek buyer app - Supabase preview" \
+              --notes "Built from main by GitHub Actions: the same APK as apk-latest."
+            cp build/app/outputs/flutter-apk/app-release.apk "$PREVIEW_ASSET"
+            gh release delete-asset "$PREVIEW_TAG" "$PREVIEW_ASSET" -y >/dev/null 2>&1 || true
+            gh release upload "$PREVIEW_TAG" "$PREVIEW_ASSET" --clobber
+            echo "Published $PREVIEW_ASSET to $PREVIEW_TAG from main"
+          fi
