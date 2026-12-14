@@ -97,7 +97,9 @@ class _MyAppState extends State<MyApp>
       // gives the card's photo room to grow into the product screen.
       defaultTransition: Transition.cupertino,
       title: appName,
-      locale: Locale(widget.languageCode),
+      // The language in use, which changes when one is picked; the saved choice
+      // is only the starting point.
+      locale: Get.locale ?? Locale(widget.languageCode),
       fallbackLocale: const Locale('en'),
       supportedLocales: const [Locale('en'), Locale('ar')],
       localizationsDelegates: const [

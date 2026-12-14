@@ -64,62 +64,58 @@ class _RestartWidgetState extends State<RestartWidget> {
 }
 
 /// Opens the list of languages and restarts the app in the one chosen.
-/// Opening the language list.
+/// The language popup: two choices, an OK button, and the app comes back in the
+/// one that was picked.
 ///
-/// It is a screen, not a bottom sheet: on the phone a sheet came up empty and
-/// the tap looked like it did nothing. A screen always paints.
+/// It used to be a screen with a tap-to-pick list, and picking changed nothing:
+/// the app pinned its language at start-up, so the choice was saved and then
+/// ignored. The popup asks, and the restart below rebuilds every screen in the
+/// language that was chosen.
 Future<void> chooseLanguage(BuildContext context) async {
-  await Get.to(() => const LanguageScreen());
-}
+  final String current = (Get.locale ?? const Locale('ar')).languageCode;
+  String picked = current;
 
-class LanguageScreen extends StatelessWidget {
-  const LanguageScreen({Key? key}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    final String current = (Get.locale ?? const Locale('ar')).languageCode;
-    return Scaffold(
-      backgroundColor: surfaceColor,
-      appBar: AppBar(
-        leading: IconButton(
-          onPressed: () => Get.back(),
-          icon: Icon(Icons.arrow_back_rounded, color: inkColor),
-        ),
-        title: Text(tr('Language'),
-            style: Ordbek.title.copyWith(fontSize: 16)),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        children: <Widget>[
-          for (final String code in kLanguages)
-            ListTile(
-              onTap: () async {
-                if (code == current) {
-                  Get.back();
-                  return;
-                }
-                await saveLanguage(code);
-                Get.updateLocale(Locale(code));
-                if (context.mounted) RestartWidget.restartApp(context);
-              },
-              leading: Icon(
-                code == current
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_off,
-                color: code == current ? brandColor : fontGrey,
+  final String? chosen = await showDialog<String>(
+    context: context,
+    builder: (BuildContext dialog) => StatefulBuilder(
+      builder: (BuildContext dialog, void Function(void Function()) setLocal) {
+        return AlertDialog(
+          title: Text(tr('Language'),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              RadioListTile<String>(
+                value: 'ar',
+                groupValue: picked,
+                onChanged: (String? v) => setLocal(() => picked = v ?? picked),
+                title: const Text('العربية'),
               ),
-              title: Text(
-                languageLabel(code),
-                style: TextStyle(
-                  fontSize: 15,
-                  color: inkColor,
-                  fontWeight:
-                      code == current ? FontWeight.w700 : FontWeight.w500,
-                ),
+              RadioListTile<String>(
+                value: 'en',
+                groupValue: picked,
+                onChanged: (String? v) => setLocal(() => picked = v ?? picked),
+                title: const Text('English'),
               ),
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(),
+              child: Text(tr('Cancel')),
             ),
-        ],
-      ),
-    );
-  }
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(picked),
+              child: Text(tr('OK')),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+
+  if (chosen == null || chosen == current) return;
+  await saveLanguage(chosen);
+  Get.updateLocale(Locale(chosen));
+  RestartWidget.restartApp(context);
 }

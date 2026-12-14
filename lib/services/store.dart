@@ -102,12 +102,24 @@ class Store {
       channel = ch;
     }
 
+    /// A channel that joins before the session exists stays anonymous for the
+    /// rest of its life, so a screen built while a saved session was still
+    /// being restored never heard a change. A channel is opened only once there
+    /// is a session; the auth listener below opens it when the session arrives.
+    void openWhenSignedIn() {
+      if (db.auth.currentSession == null) {
+        debugPrint('live: waiting for the session before subscribing');
+        return;
+      }
+      openChannel();
+    }
+
     void reopen() {
       final RealtimeChannel? old = channel;
       channel = null;
       if (old != null) db.removeChannel(old);
       try {
-        openChannel();
+        openWhenSignedIn();
       } catch (error) {
         debugPrint('live: no realtime channel ($error)');
       }
@@ -122,7 +134,7 @@ class Store {
         // backend (a widget test) the screen shows the read's own error instead
         // of crashing on the way to a channel it cannot open.
         try {
-          openChannel();
+          openWhenSignedIn();
         } catch (error) {
           debugPrint('live: no realtime channel ($error)');
         }

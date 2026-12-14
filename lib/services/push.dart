@@ -109,6 +109,17 @@ class Push {
       FirebaseMessaging.instance.onTokenRefresh.listen((String token) {
         _writeToken(token);
       });
+
+      // The app can start before the saved session is restored, and the token
+      // cannot be written without an account. So it is written again the moment
+      // a session appears: that is what was missing when the shopper's phone
+      // never registered.
+      supabase.auth.onAuthStateChange.listen((AuthState state) {
+        if (state.event == AuthChangeEvent.signedIn ||
+            state.event == AuthChangeEvent.tokenRefreshed) {
+          saveToken();
+        }
+      });
     } catch (error) {
       // A build without Firebase config must still open: notifications are an
       // extra, the shop is not.
