@@ -90,12 +90,16 @@ begin
   if n <> 1 then raise exception 'the shop must see one line item, saw %', n; end if;
 end $$;
 
--- The vendor reads the profile of nobody: profiles are self-only.
+-- The vendor reads one profile row, their own: profiles are self-only.
 do $$
-declare n int;
+declare n int; own int;
 begin
   select count(*) into n from public.profiles;
-  if n <> 0 then raise exception 'a vendor must not read shopper profiles, saw %', n; end if;
+  select count(*) into own from public.profiles
+   where id = '11111111-1111-1111-1111-111111111111';
+  if n <> 1 or own <> 1 then
+    raise exception 'a vendor must see only their own profile, saw % rows (% own)', n, own;
+  end if;
 end $$;
 
 \echo '== as the shopper: their own order, their own profile'
