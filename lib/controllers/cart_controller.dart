@@ -6,6 +6,7 @@ import 'package:emart/controllers/home_controller.dart';
 import 'dart:math';
 import 'package:emart/services/doc.dart';
 import 'package:emart/services/product_fields.dart';
+import 'package:emart/services/delivery.dart';
 import 'package:emart/services/store.dart';
 
 class CartController extends GetxController {
@@ -28,6 +29,41 @@ class CartController extends GetxController {
   var vendors = [];
 
   var placingOrder = false.obs;
+
+  /// Where the order is going, and what that costs. The fee is read from the
+  /// database's delivery_zones table, never typed into the app.
+  final RxList<DeliveryZone> zones = <DeliveryZone>[].obs;
+  final RxString governorate = ''.obs;
+  final RxDouble deliveryFee = 0.0.obs;
+  final RxBool zonesLoading = false.obs;
+
+  /// Why the prices could not load, shown on the shipping screen instead of a
+  /// snackbar: the customer needs the line where the list should be, not a
+  /// message that disappears.
+  final RxString zonesError = ''.obs;
+
+  DeliveryZone? get chosenZone => Delivery.byCode(governorate.value);
+
+  /// Items plus delivery: what the customer actually pays.
+  int get grandTotal => totalP.value + deliveryFee.value.round();
+
+  Future<void> loadDeliveryZones({bool force = false}) async {
+    if (zones.isNotEmpty && !force) return;
+    zonesLoading(true);
+    zonesError('');
+    try {
+      zones.assignAll(await Delivery.load());
+    } catch (e) {
+      zonesError(friendlyDataError(e));
+    } finally {
+      zonesLoading(false);
+    }
+  }
+
+  void chooseGovernorate(String code) {
+    governorate.value = code;
+    deliveryFee.value = Delivery.byCode(code)?.fee ?? 0;
+  }
 
   calculate(data) {
     totalP.value = 0;
@@ -64,6 +100,9 @@ class CartController extends GetxController {
           'order_by_phone': phoneController.text,
           'order_by_postalcode': postalCodeController.text,
           'shipping_method': 'Home Delivery',
+          // The database prices the delivery from this, and computes the total
+          // itself: the number sent here is only a display value.
+          'delivery_governorate': governorate.value,
           'payment_method': orderPaymentMethod,
           // Nothing is charged in the app. The order is paid in cash to the
           // courier, so it starts as unpaid and only the vendor marks it paid.

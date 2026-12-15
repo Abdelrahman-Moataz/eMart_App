@@ -1,12 +1,15 @@
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
+import 'package:emart/theme/ordbek.dart';
 import 'package:emart/services/doc.dart';
 import 'package:emart/services/money.dart';
+import 'package:emart/services/product_fields.dart';
 import 'package:emart/widgets_common/ordbek_widgets.dart';
 
 import 'components/order_place_details.dart';
 import 'components/order_status.dart';
 import 'components/order_status_timeline.dart';
+import 'invoice_screen.dart';
 
 /// One order, in full.
 ///
@@ -70,6 +73,17 @@ class OrdersDetails extends StatelessWidget {
         padding: const EdgeInsets.all(8.0),
         child: Column(
           children: [
+            // The invoice: the whole order itemised, and a PDF he can keep.
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton.icon(
+                onPressed: () => Get.to(() => InvoiceScreen(order: order)),
+                icon: Icon(Icons.receipt_long_rounded, size: 18, color: brandColor),
+                label: Text(tr('Invoice'),
+                    style: Ordbek.caption.copyWith(
+                        color: brandColor, fontWeight: FontWeight.w700)),
+              ),
+            ),
             OrderStatusTimeline(stages: <OrderStage>[
               OrderStage(
                 title: tr('Placed'),
@@ -249,6 +263,11 @@ class OrdersDetails extends StatelessWidget {
                     .color(redColor)
                     .fontFamily(bold)
                     .make(),
+                if (moneyValue(docField(order, 'delivery_fee') ?? 0) > 0)
+                  Text(
+                    '${tr('Delivery')} ${money(docField(order, 'delivery_fee'))}',
+                    style: Ordbek.caption.copyWith(fontSize: 11),
+                  ),
               ],
             ),
           ),

@@ -1,5 +1,7 @@
 import 'package:emart/l10n/tr.dart';
 import 'package:emart/consts/consts.dart';
+import 'package:emart/services/money.dart';
+import 'package:emart/theme/ordbek.dart';
 import 'package:emart/controllers/cart_controller.dart';
 import 'package:emart/views/home_screen/home.dart';
 import 'package:emart/widgets_common/loading_indecator.dart';
@@ -31,7 +33,7 @@ class PaymentMethods extends StatelessWidget {
                 onPress: () async {
                   await controller.placeMyOrder(
                     orderPaymentMethod: cashOnDelivery,
-                    totalAmount: controller.totalP.value,
+                    totalAmount: controller.grandTotal,
                   );
                   // The order exists now; emptying the cart is cleanup and does
                   // not need to hold the shopper on this screen for another
@@ -56,6 +58,47 @@ class PaymentMethods extends StatelessWidget {
                 .color(darkFontGrey)
                 .make(),
             10.heightBox,
+            // What the customer is about to pay, with delivery in it.
+            Obx(() => Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  margin: const EdgeInsets.only(bottom: 14),
+                  decoration: BoxDecoration(
+                      color: whiteColor, borderRadius: Ordbek.cardRadius),
+                  child: Column(
+                    children: <Widget>[
+                      Row(children: [
+                        Expanded(
+                            child: Text(tr('Items'),
+                                style: Ordbek.body.copyWith(fontSize: 14))),
+                        Text(money(controller.totalP.value),
+                            style: Ordbek.body.copyWith(fontSize: 14)),
+                      ]),
+                      6.heightBox,
+                      Row(children: [
+                        Expanded(
+                            child: Text(
+                                '${tr('Delivery')} · ${controller.chosenZone?.name ?? ''}',
+                                style: Ordbek.body.copyWith(fontSize: 14))),
+                        Text(money(controller.deliveryFee.value.round()),
+                            style: Ordbek.body.copyWith(fontSize: 14)),
+                      ]),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Divider(height: 1),
+                      ),
+                      Row(children: [
+                        Expanded(
+                            child: Text(tr('Total'),
+                                style: Ordbek.title.copyWith(fontSize: 15))),
+                        Text(money(controller.grandTotal),
+                            style: Ordbek.title.copyWith(
+                                fontSize: 16, color: brandColor)),
+                      ]),
+                    ],
+                  ),
+                )),
+
             Container(
               width: double.infinity,
               decoration: BoxDecoration(

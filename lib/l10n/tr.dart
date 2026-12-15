@@ -296,6 +296,23 @@ const Map<String, String> arStrings = <String, String>{
   "Dark": "غامق",
   "System": "حسب النظام",
   "Appearance": "المظهر",
+  "Invoice": "الفاتورة",
+  "Save the invoice": "تنزيل الفاتورة",
+  "The invoice could not be saved": "تعذر حفظ الفاتورة",
+  "Customer": "العميل",
+  "Phone": "الهاتف",
+  "Items": "المنتجات",
+  "Item": "منتج",
+  "Delivery": "التوصيل",
+  "Delivery fee": "مصاريف التوصيل",
+  "Not charged": "لم تُحسب",
+  "Total": "الإجمالي",
+  "Payment status": "حالة الدفع",
+  "refunded": "مسترد",
+  "No governorate on this order": "لا توجد محافظة على هذا الطلب",
+  "Choose your governorate": "اختر محافظتك",
+  "Delivery price": "سعر التوصيل",
+  "The shop delivers to all 27 governorates": "المتجر يوصّل لكل محافظات مصر الـ27",
 };
 
 /// True when the app is showing Arabic.

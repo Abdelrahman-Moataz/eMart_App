@@ -337,6 +337,26 @@ class Store {
     );
   }
 
+  /// Every governorate the shop delivers to, with its price.
+  static Future<List<Map<String, dynamic>>> deliveryZones() async {
+    final dynamic data = await db
+        .from('delivery_zones')
+        .select()
+        .eq('active', true)
+        .order('fee')
+        .order('name_en');
+    return rows(data);
+  }
+
+  /// What the shop charges to deliver to one governorate, asked of the
+  /// database so the app can never quote a price the order will not honour.
+  static Future<Map<String, dynamic>?> deliveryQuote(String governorate) async {
+    final dynamic data =
+        await db.rpc('delivery_quote', params: <String, dynamic>{'p_governorate': governorate});
+    if (data is Map) return Map<String, dynamic>.from(data);
+    return null;
+  }
+
   static Future<void> removeFromCart(String id) async {
     await guardedWrite(
       () => db.from('cart').delete().eq('id', id).select(),
