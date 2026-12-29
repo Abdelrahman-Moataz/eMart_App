@@ -1,0 +1,30 @@
+name: Apply the upgrade payload
+
+# One-shot helper: unpacks upgrade.b64 over the working tree, commits the
+# result on this branch, then removes the payload and itself. It exists
+# because the change is far too large to type into the web editor.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack the payload and commit it
+        run: |
+          set -euo pipefail
+          test -f upgrade.b64
+          base64 -d upgrade.b64 > /tmp/upgrade.tgz
+          tar -tzf /tmp/upgrade.tgz | wc -l
+          tar -xzf /tmp/upgrade.tgz -C .
+          rm -f upgrade.b64 .github/workflows/apply-upgrade.yml
+          git config user.name "Ordbek build"
+          git config user.email "build@ordbek.app"
+          git add -A
+          git commit -m "Move the app to Flutter 3.50.4" -m "Dart 3, Gradle 9.5.0 / AGP 9.3.1 / Kotlin 2.4.20, supabase_flutter 2, flutter_local_notifications 22.3.3, Material 2 kept, screenshots regenerated."
+          git push origin HEAD:refs/heads/$GITHUB_REF_NAME
