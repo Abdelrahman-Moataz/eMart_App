@@ -21,11 +21,15 @@ Future<void> loadFont(String family, List<String> paths) async {
 void main() {
   testWidgets('the two sides of a chat look different and say who wrote them',
       (tester) async {
-    await loadFont('Tajawal', <String>[
-      'assets/fonts/Tajawal-Regular.ttf',
-      'assets/fonts/Tajawal-Bold.ttf',
-      'assets/fonts/Tajawal-Medium.ttf',
-    ]);
+    // Inside runAsync: the loader reads real files, and the engine answers with
+    // a system-fonts relayout that must not outlive the widget tree.
+    await tester.runAsync(() async {
+      await loadFont('Tajawal', <String>[
+        'assets/fonts/Tajawal-Regular.ttf',
+        'assets/fonts/Tajawal-Bold.ttf',
+        'assets/fonts/Tajawal-Medium.ttf',
+      ]);
+    });
 
     final GlobalKey key = GlobalKey();
     await tester.pumpWidget(MaterialApp(
