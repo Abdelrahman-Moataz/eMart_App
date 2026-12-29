@@ -1,8 +1,7 @@
 name: Apply the upgrade payload
 
-# One-shot helper: unpacks upgrade.b64 over the working tree, commits the
-# result on this branch, then removes the payload and itself. It exists
-# because the change is far too large to type into the web editor.
+# One-shot helper: unpacks the payload over the working tree, commits the
+# result on this branch, then removes the payload and itself.
 on:
   push:
     branches: [flutter-3.50]
@@ -20,12 +19,16 @@ jobs:
       - name: Unpack the payload and commit it
         run: |
           set -euo pipefail
-          test -f upgrade.b64
-          base64 -d upgrade.b64 > /tmp/upgrade.tgz
-          tar -tzf /tmp/upgrade.tgz | wc -l
+          PAYLOAD=""
+          for f in upgrade.b64 "upgrade (2).b64"; do
+            if [ -f "$f" ]; then PAYLOAD="$f"; fi
+          done
+          test -n "$PAYLOAD"
+          echo "payload: $PAYLOAD"
+          base64 -d "$PAYLOAD" > /tmp/upgrade.tgz
           tar -xzf /tmp/upgrade.tgz -C .
-          rm -rf .github/workflows/.github
-          rm -f upgrade.b64 .github/workflows/apply-upgrade.yml
+          rm -f upgrade.b64 "upgrade (2).b64" .github/workflows/apply-upgrade.yml
+          git config core.fileMode false
           git config user.name "Ordbek build"
           git config user.email "build@ordbek.app"
           git add -A
