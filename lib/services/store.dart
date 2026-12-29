@@ -92,10 +92,11 @@ class Store {
     void openChannel() {
       final RealtimeChannel ch = db.channel('store-live-${_channelSeq++}');
       for (final String table in watch) {
-        ch.on(
-          RealtimeListenTypes.postgresChanges,
-          ChannelFilter(event: '*', schema: 'public', table: table),
-          (dynamic payload, [dynamic ref]) => refresh(),
+        ch.onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: table,
+          callback: (PostgresChangePayload payload) => refresh(),
         );
       }
       ch.subscribe();
@@ -367,7 +368,7 @@ class Store {
   static Future<void> clearCart(List<String> ids) async {
     if (ids.isEmpty) return;
     await guardedWrite(
-      () => db.from('cart').delete().in_('id', ids).select(),
+      () => db.from('cart').delete().inFilter('id', ids).select(),
       what: 'empty the cart',
     );
   }

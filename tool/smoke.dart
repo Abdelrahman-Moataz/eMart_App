@@ -30,7 +30,11 @@ void check(String what, bool ok, [Object? detail]) {
 }
 
 Future<void> main() async {
-  final SupabaseClient db = SupabaseClient(url, key);
+// The 2.x client signs in with PKCE by default, which needs a code-verifier
+// store; these headless tools have no browser round trip, so they use the
+// implicit flow and each client keeps its own session in memory.
+  final SupabaseClient db = SupabaseClient(url, key,
+      authOptions: const AuthClientOptions(authFlowType: AuthFlowType.implicit));
 
   final String stamp = DateTime.now().millisecondsSinceEpoch.toString();
   final String email = 'ordbek.port.smoke$stamp@gmail.com';
@@ -65,10 +69,23 @@ Future<void> main() async {
   print('\n== the catalogue, before signing in and after ==');
   final List<dynamic> products =
       await db.from('products').select().order('created_at', ascending: false);
-  check('catalogue has the 35 seeded products', products.length == 35,
+  // At least the 35 the demo shop was seeded with: the project also collects
+  // products the shop itself publishes, so the count only ever grows.
+  check('catalogue has the 35 seeded products', products.length >= 35,
       products.length);
-  final Map<String, dynamic> first = Map<String, dynamic>.from(products.first);
-  check('a product carries a photo', '${first['p_imgs']}'.isNotEmpty);
+  // The newest product is not necessarily one with a photo (a shop can publish
+  // one before adding pictures), so the flow uses the newest that has one.
+  Map<String, dynamic>? withPhoto;
+  for (final dynamic p in products) {
+    if (p['p_imgs'] is List && (p['p_imgs'] as List).isNotEmpty) {
+      withPhoto = Map<String, dynamic>.from(p as Map);
+      break;
+    }
+  }
+  final Map<String, dynamic> first =
+      withPhoto ?? Map<String, dynamic>.from(products.first);
+  check('a product carries a photo',
+      first['p_imgs'] is List && (first['p_imgs'] as List).isNotEmpty);
   check('a product carries its vendor', first['vendor_id'] != null);
   final String productId = '${first['id']}';
   final String vendorId = '${first['vendor_id']}';
@@ -162,7 +179,10 @@ Future<void> main() async {
   }).select();
   final List<dynamic> reviews =
       await db.from('reviews').select().eq('product_id', productId);
-  check('the review reads back', reviews.length == 1, reviews.length);
+  // Every run of this tool leaves a review on the same product, so the count
+  // only ever grows; what matters is that this run's row is among them.
+  final bool mine = reviews.any((dynamic r) => r['order_by'] == me);
+  check('the review reads back', mine, reviews.length);
 
   print('\n== a conversation with the shop ==');
   final String chatId = await db.rpc('open_chat', params: <String, dynamic>{

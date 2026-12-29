@@ -90,7 +90,13 @@ class Ordbek {
   static ThemeData theme([Brightness brightness = Brightness.light]) {
     final bool dark = brightness == Brightness.dark;
     final Palette p = dark ? Palette.dark : Palette.light;
-    final base = dark ? ThemeData.dark() : ThemeData.light();
+    // Pinned to Material 2 on purpose. The app was built on it, and the newer
+    // SDKs default ThemeData to Material 3, which would restyle every button,
+    // field and card under the shop's feet. This upgrade moves the SDK, not the
+    // look.
+    final base = dark
+        ? ThemeData.dark(useMaterial3: false)
+        : ThemeData.light(useMaterial3: false);
     return base.copyWith(
       brightness: brightness,
       extensions: <ThemeExtension<dynamic>>[p],
