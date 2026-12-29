@@ -7,5 +7,5 @@ export './backend.dart';
 export 'package:supabase_flutter/supabase_flutter.dart';
 export 'package:velocity_x/velocity_x.dart';
 export 'package:flutter/material.dart';
-export 'package:get/get.dart';
+export 'package:get/get.dart' hide MultipartFile;
 export 'package:image_picker/image_picker.dart';

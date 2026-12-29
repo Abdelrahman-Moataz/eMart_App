@@ -24,7 +24,11 @@ Future<void> main(List<String> args) async {
   final String productId = args.firstWhere((String a) => a.startsWith('--product=')).split('=').last;
   final String vendorId = args.firstWhere((String a) => a.startsWith('--vendor=')).split('=').last;
 
-  final SupabaseClient client = SupabaseClient(url, key);
+// The 2.x client signs in with PKCE by default, which needs a code-verifier
+// store; these headless tools have no browser round trip, so they use the
+// implicit flow and each client keeps its own session in memory.
+  final SupabaseClient client = SupabaseClient(url, key,
+      authOptions: const AuthClientOptions(authFlowType: AuthFlowType.implicit));
   final AuthResponse auth = await client.auth
       .signInWithPassword(email: email, password: password);
   log(<String, dynamic>{'role': role, 'signed_in': auth.user?.id});
@@ -36,23 +40,24 @@ Future<void> main(List<String> args) async {
     final Completer<void> ready = Completer<void>();
     subscribed.add(ready);
     final RealtimeChannel ch = client.channel('probe-$role-$table-${DateTime.now().microsecondsSinceEpoch}');
-    ch.on(
-      RealtimeListenTypes.postgresChanges,
-      ChannelFilter(event: '*', schema: 'public', table: table),
-      (dynamic payload, [dynamic ref]) {
-        final Map<String, dynamic> data = Map<String, dynamic>.from(payload as Map);
-        final dynamic record = data['record'] ?? data['new'] ?? data['old'];
+    ch.onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: table,
+      callback: (PostgresChangePayload p) {
+        final Map<String, dynamic> record =
+            p.eventType == PostgresChangeEvent.delete ? p.oldRecord : p.newRecord;
         log(<String, dynamic>{
           'role': role,
           'table': table,
-          'event': data['eventType'] ?? data['event'] ?? '?',
-          'row': record is Map ? Map<String, dynamic>.from(record) : record,
+          'event': p.eventType.name,
+          'row': record,
         });
       },
     );
-    ch.subscribe((String status, [Object? error]) {
-      log(<String, dynamic>{'role': role, 'channel': table, 'status': status.toString(), 'error': '$error'});
-      if (status == 'SUBSCRIBED' && !ready.isCompleted) ready.complete();
+    ch.subscribe((RealtimeSubscribeStatus status, Object? error) {
+      log(<String, dynamic>{'role': role, 'channel': table, 'status': status.name, 'error': '$error'});
+      if (status == RealtimeSubscribeStatus.subscribed && !ready.isCompleted) ready.complete();
     });
     channels.add(ch);
   }

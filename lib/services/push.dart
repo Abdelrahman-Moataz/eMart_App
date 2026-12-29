@@ -72,7 +72,7 @@ class Push {
     _started = true;
     try {
       await _local.initialize(
-        const InitializationSettings(
+        settings: const InitializationSettings(
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
         ),
         onDidReceiveNotificationResponse: (NotificationResponse r) {
@@ -180,10 +180,10 @@ class Push {
     final String body = n?.body ?? '${m.data['body'] ?? ''}';
     if (title.isEmpty && body.isEmpty) return;
     await _local.show(
-      m.hashCode,
-      title,
-      body,
-      const NotificationDetails(
+      id: m.hashCode,
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           channelId,
           channelName,

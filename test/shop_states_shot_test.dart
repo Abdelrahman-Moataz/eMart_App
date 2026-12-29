@@ -18,7 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _loadFonts() async {
   final File icons = File(
-      '/tmp/fl/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+      '${Platform.environment['FLUTTER_ROOT'] ?? '/tmp/fl/flutter'}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (icons.existsSync()) {
     final ByteData data = ByteData.view(icons.readAsBytesSync().buffer);
     await (FontLoader('MaterialIcons')..addFont(Future.value(data))).load();
