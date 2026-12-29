@@ -20,18 +20,24 @@ Future<void> loadFont(String family, List<String> paths) async {
 
 void main() {
   testWidgets('the order stages draw as a timeline and settle', (tester) async {
-    final Directory material = Directory(
-        '${Platform.environment['FLUTTER_ROOT'] ?? '/home/sandbox/flutter'}/bin/cache/artifacts/material_fonts');
-    if (material.existsSync()) {
-      await loadFont('MaterialIcons', <String>[
-        '${material.path}/MaterialIcons-Regular.otf',
+    // Fonts are loaded inside runAsync: the loader reads real files, and the
+    // engine answers with a system-fonts relayout. Outside a real async zone
+    // that relayout can land after the tree is torn down, and the framework
+    // then fails the test for a callback left behind.
+    await tester.runAsync(() async {
+      final Directory material = Directory(
+          '${Platform.environment['FLUTTER_ROOT'] ?? '/home/sandbox/flutter'}/bin/cache/artifacts/material_fonts');
+      if (material.existsSync()) {
+        await loadFont('MaterialIcons', <String>[
+          '${material.path}/MaterialIcons-Regular.otf',
+        ]);
+      }
+      await loadFont('Tajawal', <String>[
+        'assets/fonts/Tajawal-Regular.ttf',
+        'assets/fonts/Tajawal-Bold.ttf',
+        'assets/fonts/Tajawal-Medium.ttf',
       ]);
-    }
-    await loadFont('Tajawal', <String>[
-      'assets/fonts/Tajawal-Regular.ttf',
-      'assets/fonts/Tajawal-Bold.ttf',
-      'assets/fonts/Tajawal-Medium.ttf',
-    ]);
+    });
 
     final GlobalKey key = GlobalKey();
     await tester.pumpWidget(MaterialApp(
