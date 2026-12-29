@@ -4,6 +4,8 @@ name: Apply the upgrade payload
 # result on this branch, then removes the payload and itself. It exists
 # because the change is far too large to type into the web editor.
 on:
+  push:
+    branches: [flutter-3.50]
   workflow_dispatch:
 
 permissions:
