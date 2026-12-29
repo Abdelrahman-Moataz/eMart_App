@@ -67,11 +67,17 @@ void main() {
       (WidgetTester tester) async {
     await _open(tester, _product());
 
+    // The stepper sits at the bottom of the page, below the default 800x600
+    // test surface, so it has to be scrolled into view before it can be hit.
+    await tester.ensureVisible(find.byIcon(Icons.add_rounded));
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.add_rounded));
     await tester.pump();
     expect(find.text('2'), findsOneWidget);
     expect(find.text('240 ج.م'), findsOneWidget);
 
+    await tester.ensureVisible(find.byIcon(Icons.remove_rounded));
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.remove_rounded));
     await tester.pump();
     expect(find.text('1'), findsOneWidget);
@@ -83,6 +89,8 @@ void main() {
     await _open(tester, _product(price: '1299', stock: '10'));
 
     expect(find.text('1,299 ج.م'), findsWidgets);
+    await tester.ensureVisible(find.byIcon(Icons.add_rounded));
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.add_rounded));
     await tester.pump();
     expect(find.text('2,598 ج.م'), findsOneWidget);
